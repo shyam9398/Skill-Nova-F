@@ -1,0 +1,292 @@
+[
+  {
+    "id": "08f581e6-ce03-4296-ad23-7cfe05611955",
+    "quiz_id": "6e0328ad-ca68-4dfa-9f5f-c981688b6fdf",
+    "question": "What is the output of print(\"Hello, World!\")?",
+    "options": [
+      {
+        "key": "A",
+        "text": "Hello, World!"
+      },
+      {
+        "key": "B",
+        "text": "\"Hello, World!\""
+      },
+      {
+        "key": "C",
+        "text": "print Hello, World!"
+      },
+      {
+        "key": "D",
+        "text": "Nothing is displayed"
+      }
+    ],
+    "marks": 5,
+    "order_index": 5,
+    "is_published": true,
+    "created_at": "2026-12-04T15:05:20.008206+00:00",
+    "code_snippet": null,
+    "code_language": null
+  },
+  {
+    "id": "30261402-83b4-42c8-9dc5-e1ca3e1d272b",
+    "quiz_id": "6e0328ad-ca68-4dfa-9f5f-c981688b6fdf",
+    "question": "Which statement is written correctly?",
+    "options": [
+      {
+        "key": "A",
+        "text": "print(\"Hello')"
+      },
+      {
+        "key": "B",
+        "text": "print('Hello\")"
+      },
+      {
+        "key": "C",
+        "text": "print(Hello\")"
+      },
+      {
+        "key": "D",
+        "text": "print('Hello')"
+      }
+    ],
+    "marks": 5,
+    "order_index": 6,
+    "is_published": true,
+    "created_at": "2026-12-04T15:05:20.008206+00:00",
+    "code_snippet": null,
+    "code_language": null
+  },
+  {
+    "id": "3c3bd106-f2cb-48cd-b353-34c612b3401b",
+    "quiz_id": "6e0328ad-ca68-4dfa-9f5f-c981688b6fdf",
+    "question": "What is the output of print(25 + 15)?",
+    "options": [
+      {
+        "key": "A",
+        "text": "25 + 15"
+      },
+      {
+        "key": "B",
+        "text": "40"
+      },
+      {
+        "key": "C",
+        "text": "2515"
+      },
+      {
+        "key": "D",
+        "text": "An error message"
+      }
+    ],
+    "marks": 5,
+    "order_index": 7,
+    "is_published": true,
+    "created_at": "2026-12-04T15:05:20.008206+00:00",
+    "code_snippet": null,
+    "code_language": null
+  },
+  {
+    "id": "4f949547-6be4-4ccf-ae0b-bdefe58876d0",
+    "quiz_id": "6e0328ad-ca68-4dfa-9f5f-c981688b6fdf",
+    "question": "Which symbol starts a single-line comment in Python?",
+    "options": [
+      {
+        "key": "A",
+        "text": "#"
+      },
+      {
+        "key": "B",
+        "text": "//"
+      },
+      {
+        "key": "C",
+        "text": "--"
+      },
+      {
+        "key": "D",
+        "text": "/*"
+      }
+    ],
+    "marks": 5,
+    "order_index": 8,
+    "is_published": true,
+    "created_at": "2026-12-04T15:05:20.008206+00:00",
+    "code_snippet": null,
+    "code_language": null
+  },
+  {
+    "id": "9aeb0c2a-764b-4526-81f0-a9143fb86665",
+    "quiz_id": "6e0328ad-ca68-4dfa-9f5f-c981688b6fdf",
+    "question": "Which set of tools is used for cleaning datasets and creating charts in data science?",
+    "options": [
+      {
+        "key": "A",
+        "text": "Django, Flask and FastAPI"
+      },
+      {
+        "key": "B",
+        "text": "Pygame and Selenium"
+      },
+      {
+        "key": "C",
+        "text": "Pandas, NumPy and Matplotlib"
+      },
+      {
+        "key": "D",
+        "text": "os and pathlib"
+      }
+    ],
+    "marks": 5,
+    "order_index": 4,
+    "is_published": true,
+    "created_at": "2026-12-04T15:05:20.008206+00:00",
+    "code_snippet": null,
+    "code_language": null
+  },
+  {
+    "id": "b37da031-30a5-4f99-9b7b-5723e956db61",
+    "quiz_id": "6e0328ad-ca68-4dfa-9f5f-c981688b6fdf",
+    "question": "Which statement best defines a programming language?",
+    "options": [
+      {
+        "key": "A",
+        "text": "A spoken language used between programmers"
+      },
+      {
+        "key": "B",
+        "text": "A tool used only for drawing charts"
+      },
+      {
+        "key": "C",
+        "text": "A hardware part that stores data"
+      },
+      {
+        "key": "D",
+        "text": "A formal language using defined words, symbols and syntax that a computer can"
+      }
+    ],
+    "marks": 5,
+    "order_index": 2,
+    "is_published": true,
+    "created_at": "2026-12-04T15:05:20.008206+00:00",
+    "code_snippet": null,
+    "code_language": null
+  },
+  {
+    "id": "bccdb2e9-b48b-43a5-8b5d-456c2b342bfa",
+    "quiz_id": "6e0328ad-ca68-4dfa-9f5f-c981688b6fdf",
+    "question": "Which error does Print(\"Welcome\") produce?",
+    "options": [
+      {
+        "key": "A",
+        "text": "SyntaxError"
+      },
+      {
+        "key": "B",
+        "text": "NameError"
+      },
+      {
+        "key": "C",
+        "text": "IndentationError"
+      },
+      {
+        "key": "D",
+        "text": "No error"
+      }
+    ],
+    "marks": 5,
+    "order_index": 10,
+    "is_published": true,
+    "created_at": "2026-12-04T15:05:20.008206+00:00",
+    "code_snippet": null,
+    "code_language": null
+  },
+  {
+    "id": "d102754d-baf8-45b4-8e48-3bdbd2d8e237",
+    "quiz_id": "6e0328ad-ca68-4dfa-9f5f-c981688b6fdf",
+    "question": "In which year was Python first released?",
+    "options": [
+      {
+        "key": "A",
+        "text": "1991"
+      },
+      {
+        "key": "B",
+        "text": "1981"
+      },
+      {
+        "key": "C",
+        "text": "2001"
+      },
+      {
+        "key": "D",
+        "text": "2011"
+      }
+    ],
+    "marks": 5,
+    "order_index": 3,
+    "is_published": true,
+    "created_at": "2026-12-04T15:05:20.008206+00:00",
+    "code_snippet": null,
+    "code_language": null
+  },
+  {
+    "id": "eaf29674-2ded-4a8f-a67d-4251bc51ba54",
+    "quiz_id": "6e0328ad-ca68-4dfa-9f5f-c981688b6fdf",
+    "question": "What is programming?",
+    "options": [
+      {
+        "key": "A",
+        "text": "Designing how a computer looks"
+      },
+      {
+        "key": "B",
+        "text": "Writing step-by-step instructions that tell a computer how to perform a task"
+      },
+      {
+        "key": "C",
+        "text": "Repairing computer hardware"
+      },
+      {
+        "key": "D",
+        "text": "Installing software on a computer"
+      }
+    ],
+    "marks": 5,
+    "order_index": 1,
+    "is_published": true,
+    "created_at": "2026-12-04T15:05:20.008206+00:00",
+    "code_snippet": null,
+    "code_language": null
+  },
+  {
+    "id": "f3554178-3b75-4c0f-b9d8-bad84b4ee4c0",
+    "quiz_id": "6e0328ad-ca68-4dfa-9f5f-c981688b6fdf",
+    "question": "Which error does print(\"Hello Python) produce?",
+    "options": [
+      {
+        "key": "A",
+        "text": "NameError"
+      },
+      {
+        "key": "B",
+        "text": "IndentationError"
+      },
+      {
+        "key": "C",
+        "text": "SyntaxError"
+      },
+      {
+        "key": "D",
+        "text": "No error"
+      }
+    ],
+    "marks": 5,
+    "order_index": 9,
+    "is_published": true,
+    "created_at": "2026-12-04T15:05:20.008206+00:00",
+    "code_snippet": null,
+    "code_language": null
+  }
+]

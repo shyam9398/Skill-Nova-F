@@ -1,0 +1,72 @@
+[
+  {
+    "id": "d387c84a-b583-4697-98b0-21e4ba78e732",
+    "user_id": "2d2fd197-d2d8-48a7-88ab-0672e7607376",
+    "role": "student",
+    "assigned_by": "6c1e1aca-b160-42e0-83db-8bc804b6e69b",
+    "created_at": "2026-12-08T13:52:45.464013+00:00"
+  },
+  {
+    "id": "e987dbbd-1708-4aa5-a6c1-3e5f96f33287",
+    "user_id": "2f2531bc-3415-45f3-81b7-8f0dfd3225de",
+    "role": "student",
+    "assigned_by": null,
+    "created_at": "2026-12-08T10:21:40.245594+00:00"
+  },
+  {
+    "id": "1db8a337-7a83-41a6-8797-a8c2d0de0a4f",
+    "user_id": "3ed7f66c-fd3c-4c4a-ad8d-fff281af411e",
+    "role": "student",
+    "assigned_by": "6c1e1aca-b160-42e0-83db-8bc804b6e69b",
+    "created_at": "2026-11-05T19:28:29.716458+00:00"
+  },
+  {
+    "id": "83df39ab-24da-4c72-a164-6c9d3b780b1d",
+    "user_id": "5482b0f9-1a03-4e99-a130-966dcbe46a1e",
+    "role": "student",
+    "assigned_by": "6c1e1aca-b160-42e0-83db-8bc804b6e69b",
+    "created_at": "2026-12-08T16:34:34.342709+00:00"
+  },
+  {
+    "id": "81821623-44fe-4862-8e7f-4007afbe25b4",
+    "user_id": "54f258c1-d6a8-4d98-b80a-a1a71df9af66",
+    "role": "student",
+    "assigned_by": "6c1e1aca-b160-42e0-83db-8bc804b6e69b",
+    "created_at": "2026-12-08T16:43:54.953469+00:00"
+  },
+  {
+    "id": "ae3cf5a0-2c2d-499e-93c0-59970c32ddd6",
+    "user_id": "62a38e17-901e-46c2-9453-6007f761f356",
+    "role": "student",
+    "assigned_by": "6c1e1aca-b160-42e0-83db-8bc804b6e69b",
+    "created_at": "2026-12-08T13:53:39.872499+00:00"
+  },
+  {
+    "id": "88457899-af99-4b3e-b05e-f2640c70c8df",
+    "user_id": "6c1e1aca-b160-42e0-83db-8bc804b6e69b",
+    "role": "admin",
+    "assigned_by": null,
+    "created_at": "2026-11-02T17:38:59.40526+00:00"
+  },
+  {
+    "id": "a861c5c0-4262-4920-a3e4-512d43f28fd4",
+    "user_id": "6cdb5bbd-2c5b-428b-a70c-8c2e959711bd",
+    "role": "student",
+    "assigned_by": "6c1e1aca-b160-42e0-83db-8bc804b6e69b",
+    "created_at": "2026-11-21T06:19:02.724237+00:00"
+  },
+  {
+    "id": "f90b54fb-e401-4d1f-b012-f7432eacabc4",
+    "user_id": "7c86b098-a2c1-4efd-b92c-debbb2f0d4b2",
+    "role": "student",
+    "assigned_by": "6c1e1aca-b160-42e0-83db-8bc804b6e69b",
+    "created_at": "2026-12-08T16:50:18.916495+00:00"
+  },
+  {
+    "id": "ca4745ac-ec5a-460d-bcdc-7ea2e8b758a0",
+    "user_id": "a1aadf6a-349f-4fdb-9f10-8b2be22209b5",
+    "role": "student",
+    "assigned_by": "6c1e1aca-b160-42e0-83db-8bc804b6e69b",
+    "created_at": "2026-11-16T15:03:57.742217+00:00"
+  }
+]

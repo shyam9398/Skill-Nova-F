@@ -1,0 +1,589 @@
+{
+  "course-materials": {
+    "isPublic": false,
+    "fileCount": 0,
+    "files": []
+  },
+  "course-roadmaps": {
+    "isPublic": true,
+    "fileCount": 0,
+    "files": []
+  },
+  "saturday-special-materials": {
+    "isPublic": false,
+    "fileCount": 0,
+    "files": []
+  },
+  "project-showcase": {
+    "isPublic": true,
+    "fileCount": 0,
+    "files": []
+  },
+  "user-avatars": {
+    "isPublic": true,
+    "fileCount": 2,
+    "files": [
+      {
+        "bucket": "user-avatars",
+        "path": "3ed7f66c-fd3c-4c4a-ad8d-fff281af411e.jpeg",
+        "id": "c229e0c2-5a92-46b2-b0e0-6970c9d45d90",
+        "metadata": {
+          "eTag": "\"3aefb50b997b7c8cd70260fddaa6cb54\"",
+          "size": 182103,
+          "mimetype": "image/jpeg",
+          "cacheControl": "max-age=86400",
+          "lastModified": "2026-11-06T10:30:46.000Z",
+          "contentLength": 182103,
+          "httpStatusCode": 200
+        },
+        "updated_at": "2026-11-06T10:30:45.748Z",
+        "created_at": "2026-11-06T10:30:45.748Z"
+      },
+      {
+        "bucket": "user-avatars",
+        "path": "78c670d7-c653-4b33-b5ec-18b6e179de61.png",
+        "id": "934d74be-3c13-417f-8b19-13d35764034c",
+        "metadata": {
+          "eTag": "\"e1b86f7228666573a30da12ad0a0dbf2\"",
+          "size": 64690,
+          "mimetype": "image/png",
+          "cacheControl": "max-age=86400",
+          "lastModified": "2026-11-03T15:54:00.000Z",
+          "contentLength": 64690,
+          "httpStatusCode": 200
+        },
+        "updated_at": "2026-11-03T15:53:59.444Z",
+        "created_at": "2026-11-03T15:53:59.444Z"
+      }
+    ]
+  },
+  "ai-docs": {
+    "isPublic": false,
+    "fileCount": 0,
+    "files": []
+  },
+  "skillnova-form-submissions": {
+    "isPublic": false,
+    "fileCount": 24,
+    "files": [
+      {
+        "bucket": "skillnova-form-submissions",
+        "path": "817b27e5-9b89-43b8-952d-47e2a3b9b598/payments/1795863420632-ckw4yd-photo.jpeg",
+        "id": "6969a92d-7a1a-4c3e-8ba9-687542c68070",
+        "metadata": {
+          "eTag": "\"1ee4531ebe2b47db96482b5d6102784f\"",
+          "size": 98808,
+          "mimetype": "image/jpeg",
+          "cacheControl": "max-age=3600",
+          "lastModified": "2026-11-28T10:57:04.000Z",
+          "contentLength": 98808,
+          "httpStatusCode": 200
+        },
+        "updated_at": "2026-11-28T10:57:03.366Z",
+        "created_at": "2026-11-28T10:57:03.366Z"
+      },
+      {
+        "bucket": "skillnova-form-submissions",
+        "path": "817b27e5-9b89-43b8-952d-47e2a3b9b598/payments/1795863805498-onpt65-photo.jpeg",
+        "id": "b2e52529-c5c5-4a65-b58f-3f472efe5fd5",
+        "metadata": {
+          "eTag": "\"1ee4531ebe2b47db96482b5d6102784f\"",
+          "size": 98808,
+          "mimetype": "image/jpeg",
+          "cacheControl": "max-age=3600",
+          "lastModified": "2026-11-28T11:03:29.000Z",
+          "contentLength": 98808,
+          "httpStatusCode": 200
+        },
+        "updated_at": "2026-11-28T11:03:28.255Z",
+        "created_at": "2026-11-28T11:03:28.255Z"
+      },
+      {
+        "bucket": "skillnova-form-submissions",
+        "path": "817b27e5-9b89-43b8-952d-47e2a3b9b598/payments/1795863856623-ymzyzm-WhatsApp_Image_2026-11-24_at_10.18.05_PM.jpeg",
+        "id": "cdd1e87e-571e-44c4-a0ed-87b6570533e6",
+        "metadata": {
+          "eTag": "\"09689f63af983077c08f13483a03d4d1\"",
+          "size": 89798,
+          "mimetype": "image/jpeg",
+          "cacheControl": "max-age=3600",
+          "lastModified": "2026-11-28T11:04:20.000Z",
+          "contentLength": 89798,
+          "httpStatusCode": 200
+        },
+        "updated_at": "2026-11-28T11:04:19.171Z",
+        "created_at": "2026-11-28T11:04:19.171Z"
+      },
+      {
+        "bucket": "skillnova-form-submissions",
+        "path": "817b27e5-9b89-43b8-952d-47e2a3b9b598/payments/1795863898390-k5w1p2-WhatsApp_Image_2026-11-16_at_7.51.30_AM.jpeg",
+        "id": "31ad746f-92c5-45c4-a2a5-95acd1eb077a",
+        "metadata": {
+          "eTag": "\"ffc956a87f5651256f3db1b6edef8bdf\"",
+          "size": 70438,
+          "mimetype": "image/jpeg",
+          "cacheControl": "max-age=3600",
+          "lastModified": "2026-11-28T11:05:01.000Z",
+          "contentLength": 70438,
+          "httpStatusCode": 200
+        },
+        "updated_at": "2026-11-28T11:05:00.470Z",
+        "created_at": "2026-11-28T11:05:00.470Z"
+      },
+      {
+        "bucket": "skillnova-form-submissions",
+        "path": "817b27e5-9b89-43b8-952d-47e2a3b9b598/payments/1795864349070-nnpa8b-1000136078.jpg",
+        "id": "469ad333-0302-4f83-b0ba-b5d7bb626134",
+        "metadata": {
+          "eTag": "\"7d8749aebba23771c94ecceecfdc0c1b\"",
+          "size": 52247,
+          "mimetype": "image/jpeg",
+          "cacheControl": "max-age=3600",
+          "lastModified": "2026-11-28T11:12:31.000Z",
+          "contentLength": 52247,
+          "httpStatusCode": 200
+        },
+        "updated_at": "2026-11-28T11:12:30.083Z",
+        "created_at": "2026-11-28T11:12:30.083Z"
+      },
+      {
+        "bucket": "skillnova-form-submissions",
+        "path": "817b27e5-9b89-43b8-952d-47e2a3b9b598/payments/1795923639381-tvokm9-pay.jpeg",
+        "id": "d79f3c05-8d70-42cd-8f40-8c47cab5be11",
+        "metadata": {
+          "eTag": "\"c4d0651b31b78e282af077b1f2c9fe00\"",
+          "size": 107227,
+          "mimetype": "image/jpeg",
+          "cacheControl": "max-age=3600",
+          "lastModified": "2026-11-29T03:40:43.000Z",
+          "contentLength": 107227,
+          "httpStatusCode": 200
+        },
+        "updated_at": "2026-11-29T03:40:42.523Z",
+        "created_at": "2026-11-29T03:40:42.523Z"
+      },
+      {
+        "bucket": "skillnova-form-submissions",
+        "path": "817b27e5-9b89-43b8-952d-47e2a3b9b598/payments/1795924396282-vkeo6k-pay.jpeg",
+        "id": "ad45206b-7ac4-4f29-9ab2-afaccb9f0d2b",
+        "metadata": {
+          "eTag": "\"c4d0651b31b78e282af077b1f2c9fe00\"",
+          "size": 107227,
+          "mimetype": "image/jpeg",
+          "cacheControl": "max-age=3600",
+          "lastModified": "2026-11-29T03:53:20.000Z",
+          "contentLength": 107227,
+          "httpStatusCode": 200
+        },
+        "updated_at": "2026-11-29T03:53:19.596Z",
+        "created_at": "2026-11-29T03:53:19.596Z"
+      },
+      {
+        "bucket": "skillnova-form-submissions",
+        "path": "817b27e5-9b89-43b8-952d-47e2a3b9b598/payments/1795925554316-g3c7ol-pay.jpeg",
+        "id": "e3696296-26a3-4c3d-95f3-1f199f0a8f79",
+        "metadata": {
+          "eTag": "\"c4d0651b31b78e282af077b1f2c9fe00\"",
+          "size": 107227,
+          "mimetype": "image/jpeg",
+          "cacheControl": "max-age=3600",
+          "lastModified": "2026-11-29T04:12:37.000Z",
+          "contentLength": 107227,
+          "httpStatusCode": 200
+        },
+        "updated_at": "2026-11-29T04:12:37.040Z",
+        "created_at": "2026-11-29T04:12:37.040Z"
+      },
+      {
+        "bucket": "skillnova-form-submissions",
+        "path": "817b27e5-9b89-43b8-952d-47e2a3b9b598/payments/1795926555568-6pqikb-photo.jpeg",
+        "id": "18dd7bd9-aa77-4604-b83d-190a0927cf72",
+        "metadata": {
+          "eTag": "\"1ee4531ebe2b47db96482b5d6102784f\"",
+          "size": 98808,
+          "mimetype": "image/jpeg",
+          "cacheControl": "max-age=3600",
+          "lastModified": "2026-11-29T04:29:19.000Z",
+          "contentLength": 98808,
+          "httpStatusCode": 200
+        },
+        "updated_at": "2026-11-29T04:29:18.622Z",
+        "created_at": "2026-11-29T04:29:18.622Z"
+      },
+      {
+        "bucket": "skillnova-form-submissions",
+        "path": "817b27e5-9b89-43b8-952d-47e2a3b9b598/payments/1795927019087-9v9xid-AIIENS_CAMPUS1.png",
+        "id": "7088a4bd-aac2-48d1-8243-94f0f50a6ae2",
+        "metadata": {
+          "eTag": "\"ab127920efe223d34c6af7301de5903e\"",
+          "size": 1076821,
+          "mimetype": "image/png",
+          "cacheControl": "max-age=3600",
+          "lastModified": "2026-11-29T04:37:09.000Z",
+          "contentLength": 1076821,
+          "httpStatusCode": 200
+        },
+        "updated_at": "2026-11-29T04:37:08.278Z",
+        "created_at": "2026-11-29T04:37:08.278Z"
+      },
+      {
+        "bucket": "skillnova-form-submissions",
+        "path": "934f0631-8990-4891-9489-a4751a9fa869/payments/1795927674711-m90qyx-pay.jpeg",
+        "id": "4f0714c5-faf9-4ed9-93bd-35b483f1d58b",
+        "metadata": {
+          "eTag": "\"c4d0651b31b78e282af077b1f2c9fe00\"",
+          "size": 107227,
+          "mimetype": "image/jpeg",
+          "cacheControl": "max-age=3600",
+          "lastModified": "2026-11-29T04:47:59.000Z",
+          "contentLength": 107227,
+          "httpStatusCode": 200
+        },
+        "updated_at": "2026-11-29T04:47:58.380Z",
+        "created_at": "2026-11-29T04:47:58.380Z"
+      },
+      {
+        "bucket": "skillnova-form-submissions",
+        "path": "934f0631-8990-4891-9489-a4751a9fa869/payments/1795928363502-pf4h28-1000136080.jpg",
+        "id": "381f79fa-a135-4452-b7d0-d30ab6876635",
+        "metadata": {
+          "eTag": "\"17e554affe54b8bc67508faeab12bc7e\"",
+          "size": 421336,
+          "mimetype": "image/jpeg",
+          "cacheControl": "max-age=3600",
+          "lastModified": "2026-11-29T04:59:26.000Z",
+          "contentLength": 421336,
+          "httpStatusCode": 200
+        },
+        "updated_at": "2026-11-29T04:59:25.391Z",
+        "created_at": "2026-11-29T04:59:25.391Z"
+      },
+      {
+        "bucket": "skillnova-form-submissions",
+        "path": "934f0631-8990-4891-9489-a4751a9fa869/payments/1795928560575-uf597e-1000136080.jpg",
+        "id": "f8916dec-d001-4890-acbf-c6be88a9246e",
+        "metadata": {
+          "eTag": "\"17e554affe54b8bc67508faeab12bc7e\"",
+          "size": 421336,
+          "mimetype": "image/jpeg",
+          "cacheControl": "max-age=3600",
+          "lastModified": "2026-11-29T05:02:43.000Z",
+          "contentLength": 421336,
+          "httpStatusCode": 200
+        },
+        "updated_at": "2026-11-29T05:02:42.212Z",
+        "created_at": "2026-11-29T05:02:42.212Z"
+      },
+      {
+        "bucket": "skillnova-form-submissions",
+        "path": "934f0631-8990-4891-9489-a4751a9fa869/payments/1795930688131-m6wb0r-pay.jpeg",
+        "id": "451bd7a3-cccc-4074-8855-9bd018480015",
+        "metadata": {
+          "eTag": "\"c4d0651b31b78e282af077b1f2c9fe00\"",
+          "size": 107227,
+          "mimetype": "image/jpeg",
+          "cacheControl": "max-age=3600",
+          "lastModified": "2026-11-29T05:38:12.000Z",
+          "contentLength": 107227,
+          "httpStatusCode": 200
+        },
+        "updated_at": "2026-11-29T05:38:11.396Z",
+        "created_at": "2026-11-29T05:38:11.396Z"
+      },
+      {
+        "bucket": "skillnova-form-submissions",
+        "path": "934f0631-8990-4891-9489-a4751a9fa869/payments/1795931552158-yip5gf-pay.jpeg",
+        "id": "60606283-fbf9-4f2b-ba76-a8db4b040bcf",
+        "metadata": {
+          "eTag": "\"c4d0651b31b78e282af077b1f2c9fe00\"",
+          "size": 107227,
+          "mimetype": "image/jpeg",
+          "cacheControl": "max-age=3600",
+          "lastModified": "2026-11-29T05:52:57.000Z",
+          "contentLength": 107227,
+          "httpStatusCode": 200
+        },
+        "updated_at": "2026-11-29T05:52:56.486Z",
+        "created_at": "2026-11-29T05:52:56.486Z"
+      },
+      {
+        "bucket": "skillnova-form-submissions",
+        "path": "934f0631-8990-4891-9489-a4751a9fa869/payments/1795932498546-2b3ewf-photo.jpeg",
+        "id": "6728c065-3767-458a-a56c-f895474e5492",
+        "metadata": {
+          "eTag": "\"1ee4531ebe2b47db96482b5d6102784f\"",
+          "size": 98808,
+          "mimetype": "image/jpeg",
+          "cacheControl": "max-age=3600",
+          "lastModified": "2026-11-29T06:08:23.000Z",
+          "contentLength": 98808,
+          "httpStatusCode": 200
+        },
+        "updated_at": "2026-11-29T06:08:22.201Z",
+        "created_at": "2026-11-29T06:08:22.201Z"
+      },
+      {
+        "bucket": "skillnova-form-submissions",
+        "path": "934f0631-8990-4891-9489-a4751a9fa869/payments/1795933027220-1zlukr-1000136080.jpg",
+        "id": "9e554602-fe5b-4313-a76e-c240aa41b2d6",
+        "metadata": {
+          "eTag": "\"17e554affe54b8bc67508faeab12bc7e\"",
+          "size": 421336,
+          "mimetype": "image/jpeg",
+          "cacheControl": "max-age=3600",
+          "lastModified": "2026-11-29T06:17:10.000Z",
+          "contentLength": 421336,
+          "httpStatusCode": 200
+        },
+        "updated_at": "2026-11-29T06:17:09.149Z",
+        "created_at": "2026-11-29T06:17:09.149Z"
+      },
+      {
+        "bucket": "skillnova-form-submissions",
+        "path": "934f0631-8990-4891-9489-a4751a9fa869/payments/1795933671458-gxgmgz-pay.jpeg",
+        "id": "45f8ea9b-cfba-41f6-8fce-c72857c71209",
+        "metadata": {
+          "eTag": "\"4a56ddd3d60d8eeec6f2953a72eb6224\"",
+          "size": 71892,
+          "mimetype": "image/jpeg",
+          "cacheControl": "max-age=3600",
+          "lastModified": "2026-11-29T06:27:55.000Z",
+          "contentLength": 71892,
+          "httpStatusCode": 200
+        },
+        "updated_at": "2026-11-29T06:27:54.656Z",
+        "created_at": "2026-11-29T06:27:54.656Z"
+      },
+      {
+        "bucket": "skillnova-form-submissions",
+        "path": "934f0631-8990-4891-9489-a4751a9fa869/payments/1796179632236-oxci27-7934.jpg",
+        "id": "e61ceb02-bca5-4bc2-9763-65b338db2fa2",
+        "metadata": {
+          "eTag": "\"8b3b3e96d111501e7c9c88d63a9a25f9\"",
+          "size": 96985,
+          "mimetype": "image/jpeg",
+          "cacheControl": "max-age=3600",
+          "lastModified": "2026-12-02T02:47:13.000Z",
+          "contentLength": 96985,
+          "httpStatusCode": 200
+        },
+        "updated_at": "2026-12-02T02:47:12.442Z",
+        "created_at": "2026-12-02T02:47:12.442Z"
+      },
+      {
+        "bucket": "skillnova-form-submissions",
+        "path": "934f0631-8990-4891-9489-a4751a9fa869/payments/1796222002779-zsfw4j-1000090277.jpg",
+        "id": "1f246320-3416-48b8-8182-2e010d81fd1a",
+        "metadata": {
+          "eTag": "\"67aeaf2707893347318d8a0d71535464\"",
+          "size": 471445,
+          "mimetype": "image/jpeg",
+          "cacheControl": "max-age=3600",
+          "lastModified": "2026-12-02T14:33:26.000Z",
+          "contentLength": 471445,
+          "httpStatusCode": 200
+        },
+        "updated_at": "2026-12-02T14:33:25.421Z",
+        "created_at": "2026-12-02T14:33:25.421Z"
+      },
+      {
+        "bucket": "skillnova-form-submissions",
+        "path": "934f0631-8990-4891-9489-a4751a9fa869/payments/1796271475130-9htafo-1000089475.jpg",
+        "id": "cc7a59f8-2cc7-41fb-8320-3d543e428b8d",
+        "metadata": {
+          "eTag": "\"cafcdaa355a86cc22af20cd2010598cf\"",
+          "size": 60497,
+          "mimetype": "image/jpeg",
+          "cacheControl": "max-age=3600",
+          "lastModified": "2026-12-03T04:18:09.000Z",
+          "contentLength": 60497,
+          "httpStatusCode": 200
+        },
+        "updated_at": "2026-12-03T04:18:08.354Z",
+        "created_at": "2026-12-03T04:18:08.354Z"
+      },
+      {
+        "bucket": "skillnova-form-submissions",
+        "path": "934f0631-8990-4891-9489-a4751a9fa869/payments/1796278793000-k5cqwg-1000105347.jpg",
+        "id": "d9495e05-5d02-4e6a-a381-6578acd0fa6d",
+        "metadata": {
+          "eTag": "\"944a687d3d673a85ee014952e304b487\"",
+          "size": 442377,
+          "mimetype": "image/jpeg",
+          "cacheControl": "max-age=3600",
+          "lastModified": "2026-12-03T06:19:57.000Z",
+          "contentLength": 442377,
+          "httpStatusCode": 200
+        },
+        "updated_at": "2026-12-03T06:19:56.813Z",
+        "created_at": "2026-12-03T06:19:56.813Z"
+      },
+      {
+        "bucket": "skillnova-form-submissions",
+        "path": "934f0631-8990-4891-9489-a4751a9fa869/payments/1796288798817-2aqzqu-1000105402.jpg",
+        "id": "0b1e6c3b-9be0-4cf0-abd1-23d2e0b9d244",
+        "metadata": {
+          "eTag": "\"15a00ee3022cc4866d5e8f50840aba69\"",
+          "size": 103068,
+          "mimetype": "image/jpeg",
+          "cacheControl": "max-age=3600",
+          "lastModified": "2026-12-03T09:06:41.000Z",
+          "contentLength": 103068,
+          "httpStatusCode": 200
+        },
+        "updated_at": "2026-12-03T09:06:40.558Z",
+        "created_at": "2026-12-03T09:06:40.558Z"
+      },
+      {
+        "bucket": "skillnova-form-submissions",
+        "path": "934f0631-8990-4891-9489-a4751a9fa869/payments/1796389109326-5i8uvg-1000115006.jpg",
+        "id": "2a87a7e0-dff1-4a5d-8aab-3d5643c49f23",
+        "metadata": {
+          "eTag": "\"196e5d9d010ed827f79d1ff7a52f60fa\"",
+          "size": 78624,
+          "mimetype": "image/jpeg",
+          "cacheControl": "max-age=3600",
+          "lastModified": "2026-12-04T12:58:32.000Z",
+          "contentLength": 78624,
+          "httpStatusCode": 200
+        },
+        "updated_at": "2026-12-04T12:58:31.261Z",
+        "created_at": "2026-12-04T12:58:31.261Z"
+      }
+    ]
+  },
+  "skillnova-forms-assets": {
+    "isPublic": true,
+    "fileCount": 8,
+    "files": [
+      {
+        "bucket": "skillnova-forms-assets",
+        "path": "817b27e5-9b89-43b8-952d-47e2a3b9b598/covers/1795883921707-ewder-SkillNova__Journey_to_the_Summit.png",
+        "id": "d293140d-bcd9-41d8-976d-d01180529f76",
+        "metadata": {
+          "eTag": "\"311b9f80ec7b81e4c577b3ea31611f71\"",
+          "size": 2319832,
+          "mimetype": "image/png",
+          "cacheControl": "max-age=3600",
+          "lastModified": "2026-11-28T16:38:45.000Z",
+          "contentLength": 2319832,
+          "httpStatusCode": 200
+        },
+        "updated_at": "2026-11-28T16:38:44.065Z",
+        "created_at": "2026-11-28T16:38:44.065Z"
+      },
+      {
+        "bucket": "skillnova-forms-assets",
+        "path": "817b27e5-9b89-43b8-952d-47e2a3b9b598/qr/1795861418279-0jmcn-WhatsApp_Image_2026-10-01_at_9.52.07_AM.jpeg",
+        "id": "985f81bc-221d-425d-ae6a-639e53d55e97",
+        "metadata": {
+          "eTag": "\"6406e23485f3e93bb4171db08ef46ec0\"",
+          "size": 66077,
+          "mimetype": "image/jpeg",
+          "cacheControl": "max-age=3600",
+          "lastModified": "2026-11-28T10:24:01.000Z",
+          "contentLength": 66077,
+          "httpStatusCode": 200
+        },
+        "updated_at": "2026-11-28T10:24:00.796Z",
+        "created_at": "2026-11-28T10:24:00.796Z"
+      },
+      {
+        "bucket": "skillnova-forms-assets",
+        "path": "817b27e5-9b89-43b8-952d-47e2a3b9b598/qr/1795865100532-ahbjw-WhatsApp_Image_2026-10-01_at_9.52.07_AM.jpeg",
+        "id": "07d0e17c-c712-4ac0-a5a8-e4ea2db6ad21",
+        "metadata": {
+          "eTag": "\"6406e23485f3e93bb4171db08ef46ec0\"",
+          "size": 66077,
+          "mimetype": "image/jpeg",
+          "cacheControl": "max-age=3600",
+          "lastModified": "2026-11-28T11:25:04.000Z",
+          "contentLength": 66077,
+          "httpStatusCode": 200
+        },
+        "updated_at": "2026-11-28T11:25:03.101Z",
+        "created_at": "2026-11-28T11:25:03.101Z"
+      },
+      {
+        "bucket": "skillnova-forms-assets",
+        "path": "817b27e5-9b89-43b8-952d-47e2a3b9b598/qr/1795880972014-r8iuz-pay.jpeg",
+        "id": "d81dcdac-8dce-4070-938e-4b57474f3f4a",
+        "metadata": {
+          "eTag": "\"4a56ddd3d60d8eeec6f2953a72eb6224\"",
+          "size": 71892,
+          "mimetype": "image/jpeg",
+          "cacheControl": "max-age=3600",
+          "lastModified": "2026-11-28T15:49:33.000Z",
+          "contentLength": 71892,
+          "httpStatusCode": 200
+        },
+        "updated_at": "2026-11-28T15:49:32.655Z",
+        "created_at": "2026-11-28T15:49:32.655Z"
+      },
+      {
+        "bucket": "skillnova-forms-assets",
+        "path": "817b27e5-9b89-43b8-952d-47e2a3b9b598/qr/1795923486199-lcpki-pay.jpeg",
+        "id": "0417cdfe-18c6-4723-b69c-ca215285b160",
+        "metadata": {
+          "eTag": "\"c4d0651b31b78e282af077b1f2c9fe00\"",
+          "size": 107227,
+          "mimetype": "image/jpeg",
+          "cacheControl": "max-age=3600",
+          "lastModified": "2026-11-29T03:38:10.000Z",
+          "contentLength": 107227,
+          "httpStatusCode": 200
+        },
+        "updated_at": "2026-11-29T03:38:09.736Z",
+        "created_at": "2026-11-29T03:38:09.736Z"
+      },
+      {
+        "bucket": "skillnova-forms-assets",
+        "path": "934f0631-8990-4891-9489-a4751a9fa869/covers/1795927454380-hl7vu-SkillNova__Journey_to_the_Summit.png",
+        "id": "0a40360d-675b-4596-abb8-68d87ccde067",
+        "metadata": {
+          "eTag": "\"311b9f80ec7b81e4c577b3ea31611f71\"",
+          "size": 2319832,
+          "mimetype": "image/png",
+          "cacheControl": "max-age=3600",
+          "lastModified": "2026-11-29T04:44:36.000Z",
+          "contentLength": 2319832,
+          "httpStatusCode": 200
+        },
+        "updated_at": "2026-11-29T04:44:35.627Z",
+        "created_at": "2026-11-29T04:44:35.627Z"
+      },
+      {
+        "bucket": "skillnova-forms-assets",
+        "path": "934f0631-8990-4891-9489-a4751a9fa869/qr/1795927554635-8fp85-pay.jpeg",
+        "id": "3d75dccb-30b8-4d2c-aea9-73f3d083c045",
+        "metadata": {
+          "eTag": "\"4a56ddd3d60d8eeec6f2953a72eb6224\"",
+          "size": 71892,
+          "mimetype": "image/jpeg",
+          "cacheControl": "max-age=3600",
+          "lastModified": "2026-11-29T04:45:59.000Z",
+          "contentLength": 71892,
+          "httpStatusCode": 200
+        },
+        "updated_at": "2026-11-29T04:45:58.156Z",
+        "created_at": "2026-11-29T04:45:58.156Z"
+      },
+      {
+        "bucket": "skillnova-forms-assets",
+        "path": "934f0631-8990-4891-9489-a4751a9fa869/qr/1795927566909-1rpu7-pay.jpeg",
+        "id": "1509691f-fe70-4176-8971-08ee2f690447",
+        "metadata": {
+          "eTag": "\"c4d0651b31b78e282af077b1f2c9fe00\"",
+          "size": 107227,
+          "mimetype": "image/jpeg",
+          "cacheControl": "max-age=3600",
+          "lastModified": "2026-11-29T04:46:11.000Z",
+          "contentLength": 107227,
+          "httpStatusCode": 200
+        },
+        "updated_at": "2026-11-29T04:46:10.208Z",
+        "created_at": "2026-11-29T04:46:10.208Z"
+      }
+    ]
+  }
+}

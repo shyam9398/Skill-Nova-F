@@ -1,0 +1,596 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function tokenRole() {
+      return isSignedIn() ? request.auth.token.get('role', null) : null;
+    }
+
+    function rolesDocRole() {
+      return isSignedIn() && exists(/databases/$(database)/documents/roles/$(request.auth.uid))
+        ? get(/databases/$(database)/documents/roles/$(request.auth.uid)).data.get('role', null)
+        : null;
+    }
+
+    function userRolesDocRole() {
+      return isSignedIn() && exists(/databases/$(database)/documents/user_roles/$(request.auth.uid))
+        ? get(/databases/$(database)/documents/user_roles/$(request.auth.uid)).data.get('role', null)
+        : null;
+    }
+
+    function isTrustedAdminDoc() {
+      let path = /databases/$(database)/documents/admins/$(request.auth.uid);
+      return isSignedIn() && exists(path) && isTrustedAdminData(get(path).data);
+    }
+
+    function isTrustedAdminData(data) {
+      return data.get('active', true) == true &&
+        data.get('status', 'active') == 'active' &&
+        data.get('uid', request.auth.uid) == request.auth.uid &&
+        data.get('role', 'admin') in ['admin', 'super_admin'];
+    }
+
+    // Precedence-safe: a legitimate super_admin cannot be downgraded by a stale/conflicting lower role source.
+    function isSuperAdmin() {
+      return isSignedIn() && (
+        request.auth.token.get('super_admin', false) == true ||
+        tokenRole() == 'super_admin' ||
+        rolesDocRole() == 'super_admin' ||
+        userRolesDocRole() == 'super_admin'
+      );
+    }
+
+    function isAdmin() {
+      return isSignedIn() && (
+        request.auth.token.get('super_admin', false) == true ||
+        tokenRole() in ['super_admin', 'admin'] ||
+        rolesDocRole() in ['super_admin', 'admin'] ||
+        userRolesDocRole() in ['super_admin', 'admin'] ||
+        isTrustedAdminDoc()
+      );
+    }
+
+    function isSubAdminRole() {
+      return isSignedIn() && (
+        tokenRole() == 'sub_admin' ||
+        rolesDocRole() == 'sub_admin' ||
+        userRolesDocRole() == 'sub_admin'
+      );
+    }
+
+    function isSubAdmin() {
+      return isSubAdminRole() && !isAdmin();
+    }
+
+    function isStaff() {
+      return isAdmin() || isSubAdminRole();
+    }
+
+    function subAdminHasCourse(courseId) {
+      return courseId is string && (
+        courseId in request.auth.token.get('assignedCourses', []) ||
+        (exists(/databases/$(database)/documents/sub_admins/$(request.auth.uid)) &&
+          courseId in get(/databases/$(database)/documents/sub_admins/$(request.auth.uid)).data.get('assigned_courses', []))
+      );
+    }
+
+    function canManageCourse(courseId) {
+      return isAdmin() || (isSubAdminRole() && subAdminHasCourse(courseId));
+    }
+
+    function canManageCourseUpdate(oldCourseId, newCourseId) {
+      return isAdmin() || (
+        isSubAdminRole() &&
+        subAdminHasCourse(oldCourseId) &&
+        subAdminHasCourse(newCourseId)
+      );
+    }
+
+    function isReleasedStatus(data) {
+      return data.get('release_status', '') in ['released', 'published', 'active'] &&
+        data.get('is_published', true) == true;
+    }
+
+    function isFormsAdmin() {
+      return isAdmin() || (
+        isSignedIn() && (
+          tokenRole() == 'form_admin' ||
+          rolesDocRole() == 'form_admin' ||
+          userRolesDocRole() == 'form_admin' ||
+          exists(/databases/$(database)/documents/form_admins/$(request.auth.uid))
+        )
+      );
+    }
+
+    function isPublicForm(formData) {
+      return formData.get('status', '') in ['published', 'active', 'open'] &&
+        formData.get('is_published', true) == true &&
+        formData.get('is_public', true) == true;
+    }
+
+    function canReadFormById(formId) {
+      return isFormsAdmin() || (
+        formId is string &&
+        formId != '' &&
+        exists(/databases/$(database)/documents/forms/$(formId)) &&
+        isPublicForm(get(/databases/$(database)/documents/forms/$(formId)).data)
+      );
+    }
+
+    // 1. Identity & Access: profiles, roles, user_roles, admins, students, sub_admins, usernames, batches
+    match /profiles/{userId} {
+      allow read: if isStaff() || (isSignedIn() && request.auth.uid == userId);
+      allow create: if isAdmin() || (
+        isSignedIn() &&
+        request.auth.uid == userId &&
+        request.resource.data.full_name is string &&
+        request.resource.data.email is string
+      );
+      allow update: if isAdmin() || (
+        isSignedIn() &&
+        request.auth.uid == userId &&
+        !request.resource.data.diff(resource.data).affectedKeys().hasAny(['id', 'email', 'username', 'role'])
+      );
+      allow delete: if isAdmin();
+    }
+
+    match /usernames/{lowerUsername} {
+      allow read: if isStaff();
+      allow create, update, delete: if false; // Managed exclusively by Cloud Functions / Admin SDK
+    }
+
+    match /roles/{userId} {
+      allow read: if isStaff() || (isSignedIn() && request.auth.uid == userId);
+      allow create, update, delete: if false; // Managed exclusively by Admin SDK / Cloud Functions
+    }
+
+    match /user_roles/{userId} {
+      allow read: if isStaff() || (isSignedIn() && request.auth.uid == userId);
+      allow create, update, delete: if false; // Managed exclusively by Admin SDK / Cloud Functions
+    }
+
+    match /admins/{userId} {
+      allow read: if isAdmin() || (isSignedIn() && request.auth.uid == userId);
+      allow create, update, delete: if false; // Managed exclusively by Admin SDK / Cloud Functions
+    }
+
+    match /students/{userId} {
+      allow read: if isStaff() || (isSignedIn() && request.auth.uid == userId);
+      allow create, delete: if isAdmin();
+      allow update: if isAdmin() || (
+        isSignedIn() &&
+        request.auth.uid == userId &&
+        !request.resource.data.diff(resource.data).affectedKeys().hasAny(['user_id', 'status', 'batch_id', 'enrollment_no'])
+      );
+    }
+
+    match /sub_admins/{userId} {
+      allow read: if isAdmin() || (isSignedIn() && request.auth.uid == userId);
+      allow create, update, delete: if isAdmin();
+    }
+
+    match /batches/{batchId} {
+      allow read: if isSignedIn();
+      allow create, update, delete: if isStaff();
+    }
+
+    // 2. Courses, Enrollments, Modules & Sub-Modules
+    match /courses/{courseId} {
+      allow read: if isStaff() || resource.data.get('is_published', false) == true;
+      allow create: if isAdmin() || isSubAdmin();
+      allow update: if canManageCourse(courseId) && (
+        isAdmin() || !request.resource.data.diff(resource.data).affectedKeys().hasAny(['created_by'])
+      );
+      allow delete: if isAdmin();
+    }
+
+    match /course_enrollments/{enrollmentId} {
+      allow read: if isStaff() || (isSignedIn() && resource.data.student_id == request.auth.uid);
+      allow create: if canManageCourse(request.resource.data.get('course_id', '')) &&
+        request.resource.data.student_id is string &&
+        request.resource.data.course_id is string;
+      allow update: if canManageCourseUpdate(
+          resource.data.get('course_id', ''),
+          request.resource.data.get('course_id', '')
+        ) && request.resource.data.student_id == resource.data.student_id;
+      allow delete: if canManageCourse(resource.data.get('course_id', ''));
+    }
+
+    match /modules/{moduleId} {
+      allow read: if isSignedIn();
+      allow create: if canManageCourse(request.resource.data.get('course_id', ''));
+      allow update: if canManageCourseUpdate(
+        resource.data.get('course_id', ''),
+        request.resource.data.get('course_id', '')
+      );
+      allow delete: if canManageCourse(resource.data.get('course_id', ''));
+    }
+
+    match /sub_modules/{subModuleId} {
+      allow read: if isSignedIn();
+      allow create: if canManageCourse(request.resource.data.get('course_id', ''));
+      allow update: if canManageCourseUpdate(
+        resource.data.get('course_id', ''),
+        request.resource.data.get('course_id', '')
+      );
+      allow delete: if canManageCourse(resource.data.get('course_id', ''));
+    }
+
+    // 3. Learning Resources & Presentations (unified learning_resources preserved)
+    match /topics/{topicId} {
+      allow read: if isStaff() || (isSignedIn() && isReleasedStatus(resource.data));
+      allow create: if canManageCourse(request.resource.data.get('course_id', ''));
+      allow update: if canManageCourseUpdate(
+        resource.data.get('course_id', ''),
+        request.resource.data.get('course_id', '')
+      );
+      allow delete: if canManageCourse(resource.data.get('course_id', ''));
+    }
+
+    match /learning_resources/{resourceId} {
+      allow read: if isStaff() || (isSignedIn() && isReleasedStatus(resource.data));
+      allow create: if canManageCourse(request.resource.data.get('course_id', ''));
+      allow update: if canManageCourseUpdate(
+        resource.data.get('course_id', ''),
+        request.resource.data.get('course_id', '')
+      );
+      allow delete: if canManageCourse(resource.data.get('course_id', ''));
+    }
+
+    match /presentations/{presentationId} {
+      allow read: if isStaff() || (isSignedIn() && isReleasedStatus(resource.data));
+      allow create: if canManageCourse(request.resource.data.get('course_id', ''));
+      allow update: if canManageCourseUpdate(
+        resource.data.get('course_id', ''),
+        request.resource.data.get('course_id', '')
+      );
+      allow delete: if canManageCourse(resource.data.get('course_id', ''));
+    }
+
+    match /presentation_slide_allocations/{allocId} {
+      allow read: if isStaff() || (isSignedIn() && isReleasedStatus(resource.data));
+      allow create: if canManageCourse(request.resource.data.get('course_id', ''));
+      allow update: if canManageCourseUpdate(
+        resource.data.get('course_id', ''),
+        request.resource.data.get('course_id', '')
+      );
+      allow delete: if canManageCourse(resource.data.get('course_id', ''));
+    }
+
+    match /pdf_page_allocations/{allocId} {
+      allow read: if isStaff() || (isSignedIn() && isReleasedStatus(resource.data));
+      allow create: if canManageCourse(request.resource.data.get('course_id', ''));
+      allow update: if canManageCourseUpdate(
+        resource.data.get('course_id', ''),
+        request.resource.data.get('course_id', '')
+      );
+      allow delete: if canManageCourse(resource.data.get('course_id', ''));
+    }
+
+    match /resource_views/{viewId} {
+      allow read: if isStaff() || (isSignedIn() && resource.data.student_id == request.auth.uid);
+      allow create: if isSignedIn() && request.resource.data.student_id == request.auth.uid;
+      allow update, delete: if isAdmin();
+    }
+
+    // 4. Quizzes, Questions, Answer Keys (Locked!), & Attempts
+    match /quizzes/{quizId} {
+      allow read: if isStaff() || (isSignedIn() && resource.data.get('status', '') in ['active', 'closed', 'upcoming']);
+      allow create: if canManageCourse(request.resource.data.get('course_id', ''));
+      allow update: if canManageCourseUpdate(
+        resource.data.get('course_id', ''),
+        request.resource.data.get('course_id', '')
+      );
+      allow delete: if canManageCourse(resource.data.get('course_id', ''));
+    }
+
+    match /quiz_questions/{questionId} {
+      allow read: if isStaff() || (
+        isSignedIn() &&
+        !resource.data.keys().hasAny(['correct_answer', 'answer_key', 'explanation'])
+      );
+      allow create, update, delete: if isStaff();
+    }
+
+    match /quiz_answer_keys/{questionId} {
+      allow read, create, update, delete: if isStaff();
+    }
+
+    match /quiz_attempts/{attemptId} {
+      allow read: if isStaff() || (isSignedIn() && resource.data.student_id == request.auth.uid);
+      allow create, update: if false; // Server-side evaluation only via submitQuizAttempt Cloud Function
+      allow delete: if isAdmin();
+    }
+
+    // 5. Practice & Python Lab
+    match /flashcards/{flashcardId} {
+      allow read: if isStaff() || (isSignedIn() && isReleasedStatus(resource.data));
+      allow create: if canManageCourse(request.resource.data.get('course_id', ''));
+      allow update: if canManageCourseUpdate(
+        resource.data.get('course_id', ''),
+        request.resource.data.get('course_id', '')
+      );
+      allow delete: if canManageCourse(resource.data.get('course_id', ''));
+    }
+
+    match /interview_questions/{iqId} {
+      allow read: if isStaff() || (isSignedIn() && isReleasedStatus(resource.data));
+      allow create: if canManageCourse(request.resource.data.get('course_id', ''));
+      allow update: if canManageCourseUpdate(
+        resource.data.get('course_id', ''),
+        request.resource.data.get('course_id', '')
+      );
+      allow delete: if canManageCourse(resource.data.get('course_id', ''));
+    }
+
+    match /practical_submissions/{subId} {
+      allow read: if isStaff() || (isSignedIn() && resource.data.student_id == request.auth.uid);
+      allow create: if isSignedIn() &&
+        request.resource.data.student_id == request.auth.uid &&
+        request.resource.data.course_id is string &&
+        request.resource.data.practical_id is string &&
+        !request.resource.data.keys().hasAny(['grade', 'score', 'marks', 'feedback', 'reviewed_by', 'reviewed_at']) &&
+        request.resource.data.get('status', 'draft') in ['draft', 'submitted'];
+      allow update: if (
+        canManageCourse(resource.data.get('course_id', '')) &&
+        !request.resource.data.diff(resource.data).affectedKeys().hasAny(['student_id', 'course_id', 'practical_id', 'code', 'created_at'])
+      ) || (
+        isSignedIn() &&
+        resource.data.student_id == request.auth.uid &&
+        !request.resource.data.diff(resource.data).affectedKeys().hasAny(['student_id', 'course_id', 'practical_id', 'grade', 'score', 'marks', 'feedback', 'reviewed_by', 'reviewed_at']) &&
+        request.resource.data.get('status', 'draft') in ['draft', 'submitted']
+      );
+      allow delete: if isAdmin();
+    }
+
+    match /student_saved_codes/{codeId} {
+      allow read, delete: if isSignedIn() && resource.data.student_id == request.auth.uid;
+      allow create: if isSignedIn() &&
+        request.resource.data.student_id == request.auth.uid &&
+        request.resource.data.code is string;
+      allow update: if isSignedIn() &&
+        resource.data.student_id == request.auth.uid &&
+        request.resource.data.student_id == resource.data.student_id &&
+        request.resource.data.code is string;
+    }
+
+    // 6. Student Tracking
+    match /student_progress/{progressId} {
+      allow read: if isStaff() || (isSignedIn() && resource.data.student_id == request.auth.uid);
+      allow create: if isStaff() || (
+        isSignedIn() &&
+        request.resource.data.student_id == request.auth.uid &&
+        request.resource.data.course_id is string &&
+        !request.resource.data.keys().hasAny(['grade', 'score', 'marks']) &&
+        (
+          !('progress_percentage' in request.resource.data) ||
+          (request.resource.data.progress_percentage is number &&
+            request.resource.data.progress_percentage >= 0 &&
+            request.resource.data.progress_percentage <= 100)
+        )
+      );
+      allow update: if isStaff() || (
+        isSignedIn() &&
+        resource.data.student_id == request.auth.uid &&
+        request.resource.data.student_id == resource.data.student_id &&
+        request.resource.data.course_id == resource.data.course_id &&
+        !request.resource.data.diff(resource.data).affectedKeys().hasAny(['grade', 'score', 'marks']) &&
+        (
+          !('progress_percentage' in request.resource.data) ||
+          (request.resource.data.progress_percentage is number &&
+            request.resource.data.progress_percentage >= 0 &&
+            request.resource.data.progress_percentage <= 100)
+        )
+      );
+      allow delete: if isAdmin();
+    }
+
+    match /student_activities/{activityId} {
+      allow read: if isStaff() || (isSignedIn() && resource.data.student_id == request.auth.uid);
+      allow create: if isSignedIn() &&
+        request.resource.data.student_id == request.auth.uid &&
+        request.resource.data.activity_type is string;
+      allow update, delete: if isAdmin();
+    }
+
+    // 7. Community & Mentorship
+    match /discussion_posts/{postId} {
+      allow read: if isSignedIn();
+      allow create: if isSignedIn() &&
+        request.resource.data.author_id == request.auth.uid &&
+        request.resource.data.title is string &&
+        request.resource.data.content is string;
+      allow update: if isStaff() || (
+        isSignedIn() &&
+        resource.data.author_id == request.auth.uid &&
+        !request.resource.data.diff(resource.data).affectedKeys().hasAny(['author_id', 'likes_count', 'replies_count'])
+      );
+      allow delete: if isStaff() || (isSignedIn() && resource.data.author_id == request.auth.uid);
+    }
+
+    match /discussion_replies/{replyId} {
+      allow read: if isSignedIn();
+      allow create: if isSignedIn() &&
+        request.resource.data.author_id == request.auth.uid &&
+        request.resource.data.post_id is string &&
+        request.resource.data.content is string;
+      allow update: if isStaff();
+      allow delete: if isStaff() || (isSignedIn() && resource.data.author_id == request.auth.uid);
+    }
+
+    match /discussion_likes/{likeId} {
+      allow read: if isSignedIn();
+      allow create, update, delete: if false; // Managed via toggleDiscussionLike Cloud Function
+    }
+
+    match /mentor_requests/{reqId} {
+      allow read: if isStaff() || (isSignedIn() && resource.data.student_id == request.auth.uid);
+      allow create: if isSignedIn() &&
+        request.resource.data.student_id == request.auth.uid &&
+        request.resource.data.doubt_title is string;
+      allow update: if isStaff();
+      allow delete: if isAdmin();
+    }
+
+    match /mentor_request_replies/{replyId} {
+      allow read: if isStaff() || (
+        isSignedIn() && (
+          resource.data.author_id == request.auth.uid ||
+          resource.data.get('student_id', '') == request.auth.uid ||
+          (
+            resource.data.get('request_id', '') != '' &&
+            exists(/databases/$(database)/documents/mentor_requests/$(resource.data.request_id)) &&
+            get(/databases/$(database)/documents/mentor_requests/$(resource.data.request_id)).data.student_id == request.auth.uid
+          )
+        )
+      );
+      allow create: if isStaff() || (
+        isSignedIn() &&
+        request.resource.data.author_id == request.auth.uid &&
+        request.resource.data.request_id is string &&
+        exists(/databases/$(database)/documents/mentor_requests/$(request.resource.data.request_id)) &&
+        get(/databases/$(database)/documents/mentor_requests/$(request.resource.data.request_id)).data.student_id == request.auth.uid
+      );
+      allow update, delete: if isStaff();
+    }
+
+    // 8. Saturday Special, Opportunities, Announcements & Notifications
+    match /saturday_special/{sessionId} {
+      allow read: if isStaff() || (isSignedIn() && isReleasedStatus(resource.data));
+      allow create, update, delete: if isStaff();
+    }
+
+    match /saturday_special_resources/{resId} {
+      allow read: if isStaff() || (isSignedIn() && isReleasedStatus(resource.data));
+      allow create, update, delete: if isStaff();
+    }
+
+    match /opportunities/{oppId} {
+      allow read: if isSignedIn();
+      allow create, update, delete: if isStaff();
+    }
+
+    match /announcements/{annId} {
+      allow read: if isSignedIn();
+      allow create, update, delete: if isStaff();
+    }
+
+    match /notifications/{notifId} {
+      allow read: if isStaff() || (
+        isSignedIn() &&
+        (resource.data.user_id == request.auth.uid || resource.data.user_id == 'all')
+      );
+      allow create: if isStaff() || (
+        isSignedIn() &&
+        request.resource.data.user_id == request.auth.uid &&
+        request.resource.data.title is string &&
+        request.resource.data.message is string
+      );
+      allow update: if isStaff() || (
+        isSignedIn() &&
+        resource.data.user_id == request.auth.uid &&
+        request.resource.data.diff(resource.data).affectedKeys().hasOnly(['read', 'is_read', 'clicked_at', 'expires_at'])
+      );
+      allow delete: if isAdmin();
+    }
+
+    match /notifications_archive/{notifId} {
+      allow read: if isAdmin();
+      allow create, update, delete: if false;
+    }
+
+    // 9. Homepage, Projects & Access Requests
+    match /homepage_settings/{docId} {
+      allow read: if true;
+      allow create, update, delete: if isStaff();
+    }
+
+    match /homepage_courses/{docId} {
+      allow read: if true;
+      allow create, update, delete: if isStaff();
+    }
+
+    match /projects/{projectId} {
+      allow read: if isStaff() || resource.data.get('status', '') == 'published';
+      allow create, update, delete: if isStaff();
+    }
+
+    match /student_access_requests/{reqId} {
+      allow create: if request.resource.data.full_name is string &&
+        request.resource.data.full_name.size() > 0 &&
+        request.resource.data.email is string &&
+        request.resource.data.email.size() > 3 &&
+        request.resource.data.get('status', 'pending') == 'pending';
+      allow read, update, delete: if isStaff();
+    }
+
+    match /student_access_request_events/{eventId} {
+      allow read, create, update, delete: if isStaff();
+    }
+
+    // 10. AI Jobs & Audit Logs (Server-Side Only Writes!)
+    match /ai_generation_jobs/{jobId} {
+      allow read, create, update, delete: if isStaff();
+    }
+
+    match /generated_summaries/{summaryId} {
+      allow read: if isSignedIn();
+      allow create, update, delete: if isStaff();
+    }
+
+    match /audit_logs/{logId} {
+      allow read: if isStaff();
+      allow create, update, delete: if false; // Trusted server-side creation only via recordAuditEvent / Admin SDK
+    }
+
+    // 11. Forms & Payment Subsystem (All 8 collections preserved)
+    match /forms/{formId} {
+      allow read: if isFormsAdmin() || isPublicForm(resource.data);
+      allow create, update, delete: if isFormsAdmin();
+    }
+
+    match /form_admins/{userId} {
+      allow read: if isAdmin() || (isSignedIn() && request.auth.uid == userId);
+      allow create, update, delete: if isAdmin();
+    }
+
+    match /form_sections/{sectionId} {
+      allow read: if canReadFormById(resource.data.get('form_id', ''));
+      allow create, update, delete: if isFormsAdmin();
+    }
+
+    match /form_questions/{questionId} {
+      allow read: if canReadFormById(resource.data.get('form_id', ''));
+      allow create, update, delete: if isFormsAdmin();
+    }
+
+    match /form_responses/{responseId} {
+      allow read, update, delete: if isFormsAdmin();
+      allow create: if false; // Submitted via submitFormResponse Cloud Function
+    }
+
+    match /form_response_answers/{answerId} {
+      allow read, update, delete: if isFormsAdmin();
+      allow create: if false;
+    }
+
+    match /form_payment_details/{paymentId} {
+      allow read, update, delete: if isFormsAdmin();
+      allow create: if false;
+    }
+
+    match /form_file_uploads/{uploadId} {
+      allow read, update, delete: if isFormsAdmin();
+      allow create: if false;
+    }
+
+    match /utr_registry/{utrId} {
+      allow read, create, update, delete: if false; // Transactional UTR uniqueness enforced in Cloud Functions
+    }
+  }
+}

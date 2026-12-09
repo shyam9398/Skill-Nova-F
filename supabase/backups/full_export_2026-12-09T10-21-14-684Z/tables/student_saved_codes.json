@@ -1,0 +1,34 @@
+[
+  {
+    "id": "135b0871-c0fb-4c40-903d-d6a0cfc70329",
+    "student_id": "3ed7f66c-fd3c-4c4a-ad8d-fff281af411e",
+    "title": "addition",
+    "code": "# addition of two number #1\n# 2 number addition #multi\n\n''' hwloosd #triple\njd csn\njkdsnj'''\na=1\nb=2\nc=a+b\nprint(c)",
+    "created_at": "2026-12-04T15:01:18.933+00:00",
+    "updated_at": "2026-12-04T15:01:36.181+00:00"
+  },
+  {
+    "id": "1f901dd1-7a9e-49dd-98cb-3878db2e2fb0",
+    "student_id": "3ed7f66c-fd3c-4c4a-ad8d-fff281af411e",
+    "title": "hello",
+    "code": "# SkillNova Python Coding Lab\n# First program: Print output to standard console\n\nprint(\"Hello, World!\")\nprint(\"Welcome to SkillNova's WebAssembly Python Runtime!\")\n",
+    "created_at": "2026-11-29T07:29:15.234+00:00",
+    "updated_at": "2026-11-30T02:57:40.533+00:00"
+  },
+  {
+    "id": "c3e30ab4-e9e6-49e2-874d-86fe0c3d3478",
+    "student_id": "3ed7f66c-fd3c-4c4a-ad8d-fff281af411e",
+    "title": "siva",
+    "code": "print(\"sivayya\")",
+    "created_at": "2026-11-30T03:11:30.085+00:00",
+    "updated_at": "2026-11-30T03:11:30.085+00:00"
+  },
+  {
+    "id": "eb764188-6ddb-44a9-bf71-38886771cf0a",
+    "student_id": "62a38e17-901e-46c2-9453-6007f761f356",
+    "title": "kkk",
+    "code": "# SkillNova Python Coding Lab\n# First program: Print output to standard console\n\nprint(\"Hello, World!\")\nprint(\"Welcome to SkillNova's WebAssembly Python Runtime!\")\n",
+    "created_at": "2026-12-08T16:55:34.187+00:00",
+    "updated_at": "2026-12-08T16:55:34.187+00:00"
+  }
+]

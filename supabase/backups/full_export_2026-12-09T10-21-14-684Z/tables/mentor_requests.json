@@ -1,0 +1,16 @@
+[
+  {
+    "id": "18cd4867-8ce9-4f50-a497-1f4346d68bab",
+    "student_id": "3ed7f66c-fd3c-4c4a-ad8d-fff281af411e",
+    "course_id": "76a40ee5-0fe1-49b2-8850-170e29f334f4",
+    "topic_title": "Course Curriculum",
+    "mentor_id": null,
+    "doubt_title": "mm",
+    "doubt_description": "s",
+    "code_snippet": null,
+    "status": "in_progress",
+    "priority": "medium",
+    "created_at": "2026-11-30T07:51:49.246934+00:00",
+    "updated_at": "2026-11-30T08:43:13.869722+00:00"
+  }
+]

@@ -1,0 +1,52 @@
+[
+  {
+    "question_id": "08f581e6-ce03-4296-ad23-7cfe05611955",
+    "correct_answer": "A",
+    "explanation": "print() displays the text inside the quotation marks, so the output is Hello, World!\nwithout the quotes. The quotation marks only tell Python that the text is a string, so they are\nnot shown in the output."
+  },
+  {
+    "question_id": "30261402-83b4-42c8-9dc5-e1ca3e1d272b",
+    "correct_answer": "D",
+    "explanation": "Single or double quotes are both valid, but the opening and closing quotes must\nmatch. Option D uses matching single quotes, while the other options mix quote types or\nleave out an opening quote."
+  },
+  {
+    "question_id": "3c3bd106-f2cb-48cd-b353-34c612b3401b",
+    "correct_answer": "B",
+    "explanation": "Numbers do not need quotation marks, and Python can calculate expressions,\nso 25 + 15 is calculated and 40 is displayed. The expression is not printed as text, and the\nnumbers are not joined together."
+  },
+  {
+    "question_id": "4f949547-6be4-4ccf-ae0b-bdefe58876d0",
+    "correct_answer": "A",
+    "explanation": "Python uses # for comments, and the text after # on that line is ignored during\nnormal execution unless it is inside a string. The other symbols are not used to start\ncomments in Python."
+  },
+  {
+    "question_id": "9aeb0c2a-764b-4526-81f0-a9143fb86665",
+    "correct_answer": "C",
+    "explanation": "Data science and analytics use Pandas, NumPy and Matplotlib to clean\ndatasets, calculate statistics and create charts. Django, Flask and FastAPI are for web\ndevelopment, while Pygame is for games and os and pathlib are for automation."
+  },
+  {
+    "question_id": "b37da031-30a5-4f99-9b7b-5723e956db61",
+    "correct_answer": "D",
+    "explanation": "A programming language is a formal language with defined words, symbols and\nsyntax that a computer system can process. It is not a spoken language, a charting tool or\nhardware, so the other options do not fit."
+  },
+  {
+    "question_id": "bccdb2e9-b48b-43a5-8b5d-456c2b342bfa",
+    "correct_answer": "B",
+    "explanation": "Python is case-sensitive, so Print is not the built-in print function, and Python\ncannot find that name. This gives a NameError, because the brackets and quotation marks\nare correctly matched."
+  },
+  {
+    "question_id": "d102754d-baf8-45b4-8e48-3bdbd2d8e237",
+    "correct_answer": "A",
+    "explanation": "Python was created by Guido van Rossum and first released in 1991. The other\nyears are realistic but wrong, because the course material states 1991 as the first release\nyear for this open-source language."
+  },
+  {
+    "question_id": "eaf29674-2ded-4a8f-a67d-4251bc51ba54",
+    "correct_answer": "B",
+    "explanation": "Programming means writing step-by-step instructions that tell a computer how\nto perform a task, solve a problem or automate work. Designing appearance, repairing\nhardware and installing software are different activities and do not describe programming."
+  },
+  {
+    "question_id": "f3554178-3b75-4c0f-b9d8-bad84b4ee4c0",
+    "correct_answer": "C",
+    "explanation": "The closing quotation mark is missing, so Python cannot parse the statement\nand raises a SyntaxError. A NameError needs an unknown name, and an IndentationError\nneeds a problem with code block indentation."
+  }
+]

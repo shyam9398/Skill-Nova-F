@@ -1,0 +1,9 @@
+bucket,is_public,migration_scope,inventory_count,downloaded_count,missing_count,report_status
+course-materials,false,INCLUDED,0,0,0,
+course-roadmaps,true,INCLUDED,0,0,0,
+saturday-special-materials,false,INCLUDED,0,0,0,
+project-showcase,true,INCLUDED,0,0,0,
+user-avatars,true,INCLUDED,2,2,0,
+ai-docs,false,INCLUDED,0,0,0,
+skillnova-form-submissions,false,EXCLUDED_FORM_BUCKET,24,0,24,
+skillnova-forms-assets,true,EXCLUDED_FORM_BUCKET,8,8,0,

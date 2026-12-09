@@ -1,0 +1,16 @@
+[
+  {
+    "id": "64d712e0-5654-49e1-8dd4-0d7ea99bf8e1",
+    "student_id": "3ed7f66c-fd3c-4c4a-ad8d-fff281af411e",
+    "course_id": "76a40ee5-0fe1-49b2-8850-170e29f334f4",
+    "completed_sub_modules": [
+      "a3fab95f-5c7e-4b80-8787-793506db8b69"
+    ],
+    "completed_topics": [],
+    "current_stage": "",
+    "current_sub_module_id": null,
+    "progress_percentage": 100,
+    "last_activity_at": "2026-12-04T15:15:11.383+00:00",
+    "updated_at": "2026-12-04T15:15:11.921691+00:00"
+  }
+]

@@ -1,0 +1,373 @@
+{
+  "startedAt": "2026-12-09T10:21:14.691Z",
+  "outputDir": "C:\\Users\\burla\\Downloads\\Skill-Nova\\supabase\\backups\\full_export_2026-12-09T10-21-14-684Z",
+  "totalTablesMapped": 51,
+  "tablesSucceeded": 51,
+  "tablesFailed": 0,
+  "tables": {
+    "profiles": {
+      "status": "exported",
+      "recordCount": 10,
+      "pagesFetched": 1,
+      "file": "tables/profiles.json"
+    },
+    "user_roles": {
+      "status": "exported",
+      "recordCount": 10,
+      "pagesFetched": 1,
+      "file": "tables/user_roles.json"
+    },
+    "students": {
+      "status": "exported",
+      "recordCount": 8,
+      "pagesFetched": 1,
+      "file": "tables/students.json"
+    },
+    "sub_admins": {
+      "status": "exported",
+      "recordCount": 0,
+      "pagesFetched": 1,
+      "file": "tables/sub_admins.json"
+    },
+    "courses": {
+      "status": "exported",
+      "recordCount": 1,
+      "pagesFetched": 1,
+      "file": "tables/courses.json"
+    },
+    "course_enrollments": {
+      "status": "exported",
+      "recordCount": 9,
+      "pagesFetched": 1,
+      "file": "tables/course_enrollments.json"
+    },
+    "modules": {
+      "status": "exported",
+      "recordCount": 20,
+      "pagesFetched": 1,
+      "file": "tables/modules.json"
+    },
+    "sub_modules": {
+      "status": "exported",
+      "recordCount": 0,
+      "pagesFetched": 1,
+      "file": "tables/sub_modules.json"
+    },
+    "topics": {
+      "status": "exported",
+      "recordCount": 7,
+      "pagesFetched": 1,
+      "file": "tables/topics.json"
+    },
+    "learning_resources": {
+      "status": "exported",
+      "recordCount": 20,
+      "pagesFetched": 1,
+      "file": "tables/learning_resources.json"
+    },
+    "presentations": {
+      "status": "exported",
+      "recordCount": 0,
+      "pagesFetched": 1,
+      "file": "tables/presentations.json"
+    },
+    "presentation_slide_allocations": {
+      "status": "exported",
+      "recordCount": 0,
+      "pagesFetched": 1,
+      "file": "tables/presentation_slide_allocations.json"
+    },
+    "pdf_page_allocations": {
+      "status": "exported",
+      "recordCount": 0,
+      "pagesFetched": 1,
+      "file": "tables/pdf_page_allocations.json"
+    },
+    "flashcards": {
+      "status": "exported",
+      "recordCount": 85,
+      "pagesFetched": 1,
+      "file": "tables/flashcards.json"
+    },
+    "interview_questions": {
+      "status": "exported",
+      "recordCount": 0,
+      "pagesFetched": 1,
+      "file": "tables/interview_questions.json"
+    },
+    "quizzes": {
+      "status": "exported",
+      "recordCount": 2,
+      "pagesFetched": 1,
+      "file": "tables/quizzes.json"
+    },
+    "quiz_questions": {
+      "status": "exported",
+      "recordCount": 10,
+      "pagesFetched": 1,
+      "file": "tables/quiz_questions.json"
+    },
+    "quiz_answer_keys": {
+      "status": "exported",
+      "recordCount": 10,
+      "pagesFetched": 1,
+      "file": "tables/quiz_answer_keys.json"
+    },
+    "quiz_attempts": {
+      "status": "exported",
+      "recordCount": 2,
+      "pagesFetched": 1,
+      "file": "tables/quiz_attempts.json"
+    },
+    "student_progress": {
+      "status": "exported",
+      "recordCount": 1,
+      "pagesFetched": 1,
+      "file": "tables/student_progress.json"
+    },
+    "student_activities": {
+      "status": "exported",
+      "recordCount": 636,
+      "pagesFetched": 1,
+      "file": "tables/student_activities.json"
+    },
+    "student_saved_codes": {
+      "status": "exported",
+      "recordCount": 4,
+      "pagesFetched": 1,
+      "file": "tables/student_saved_codes.json"
+    },
+    "practical_submissions": {
+      "status": "exported",
+      "recordCount": 1,
+      "pagesFetched": 1,
+      "file": "tables/practical_submissions.json"
+    },
+    "discussion_posts": {
+      "status": "exported",
+      "recordCount": 2,
+      "pagesFetched": 1,
+      "file": "tables/discussion_posts.json"
+    },
+    "discussion_replies": {
+      "status": "exported",
+      "recordCount": 0,
+      "pagesFetched": 1,
+      "file": "tables/discussion_replies.json"
+    },
+    "discussion_likes": {
+      "status": "exported",
+      "recordCount": 1,
+      "pagesFetched": 1,
+      "file": "tables/discussion_likes.json"
+    },
+    "mentor_requests": {
+      "status": "exported",
+      "recordCount": 1,
+      "pagesFetched": 1,
+      "file": "tables/mentor_requests.json"
+    },
+    "mentor_request_replies": {
+      "status": "exported",
+      "recordCount": 4,
+      "pagesFetched": 1,
+      "file": "tables/mentor_request_replies.json"
+    },
+    "saturday_special": {
+      "status": "exported",
+      "recordCount": 1,
+      "pagesFetched": 1,
+      "file": "tables/saturday_special.json"
+    },
+    "saturday_special_resources": {
+      "status": "exported",
+      "recordCount": 0,
+      "pagesFetched": 1,
+      "file": "tables/saturday_special_resources.json"
+    },
+    "opportunities": {
+      "status": "exported",
+      "recordCount": 5,
+      "pagesFetched": 1,
+      "file": "tables/opportunities.json"
+    },
+    "announcements": {
+      "status": "exported",
+      "recordCount": 0,
+      "pagesFetched": 1,
+      "file": "tables/announcements.json"
+    },
+    "notifications": {
+      "status": "exported",
+      "recordCount": 137,
+      "pagesFetched": 1,
+      "file": "tables/notifications.json"
+    },
+    "homepage_settings": {
+      "status": "exported",
+      "recordCount": 1,
+      "pagesFetched": 1,
+      "file": "tables/homepage_settings.json"
+    },
+    "homepage_courses": {
+      "status": "exported",
+      "recordCount": 0,
+      "pagesFetched": 1,
+      "file": "tables/homepage_courses.json"
+    },
+    "projects": {
+      "status": "exported",
+      "recordCount": 0,
+      "pagesFetched": 1,
+      "file": "tables/projects.json"
+    },
+    "student_access_requests": {
+      "status": "exported",
+      "recordCount": 0,
+      "pagesFetched": 1,
+      "file": "tables/student_access_requests.json"
+    },
+    "audit_logs": {
+      "status": "exported",
+      "recordCount": 527,
+      "pagesFetched": 1,
+      "file": "tables/audit_logs.json"
+    },
+    "batches": {
+      "status": "exported",
+      "recordCount": 0,
+      "pagesFetched": 1,
+      "file": "tables/batches.json"
+    },
+    "resource_views": {
+      "status": "exported",
+      "recordCount": 0,
+      "pagesFetched": 1,
+      "file": "tables/resource_views.json"
+    },
+    "student_access_request_events": {
+      "status": "exported",
+      "recordCount": 0,
+      "pagesFetched": 1,
+      "file": "tables/student_access_request_events.json"
+    },
+    "ai_generation_jobs": {
+      "status": "exported",
+      "recordCount": 0,
+      "pagesFetched": 1,
+      "file": "tables/ai_generation_jobs.json"
+    },
+    "generated_summaries": {
+      "status": "exported",
+      "recordCount": 0,
+      "pagesFetched": 1,
+      "file": "tables/generated_summaries.json"
+    },
+    "forms": {
+      "status": "exported",
+      "recordCount": 2,
+      "pagesFetched": 1,
+      "file": "tables/forms.json"
+    },
+    "form_admins": {
+      "status": "exported",
+      "recordCount": 0,
+      "pagesFetched": 1,
+      "file": "tables/form_admins.json"
+    },
+    "form_sections": {
+      "status": "exported",
+      "recordCount": 3,
+      "pagesFetched": 1,
+      "file": "tables/form_sections.json"
+    },
+    "form_questions": {
+      "status": "exported",
+      "recordCount": 8,
+      "pagesFetched": 1,
+      "file": "tables/form_questions.json"
+    },
+    "form_responses": {
+      "status": "exported",
+      "recordCount": 6,
+      "pagesFetched": 1,
+      "file": "tables/form_responses.json"
+    },
+    "form_response_answers": {
+      "status": "exported",
+      "recordCount": 30,
+      "pagesFetched": 1,
+      "file": "tables/form_response_answers.json"
+    },
+    "form_payment_details": {
+      "status": "exported",
+      "recordCount": 6,
+      "pagesFetched": 1,
+      "file": "tables/form_payment_details.json"
+    },
+    "form_file_uploads": {
+      "status": "exported",
+      "recordCount": 6,
+      "pagesFetched": 1,
+      "file": "tables/form_file_uploads.json"
+    }
+  },
+  "auth": {
+    "exportedCount": 15,
+    "error": null
+  },
+  "storage": {
+    "totalBuckets": 8,
+    "totalFiles": 34,
+    "buckets": {
+      "course-materials": {
+        "status": "inventoried",
+        "isPublic": false,
+        "fileCount": 0
+      },
+      "course-roadmaps": {
+        "status": "inventoried",
+        "isPublic": true,
+        "fileCount": 0
+      },
+      "saturday-special-materials": {
+        "status": "inventoried",
+        "isPublic": false,
+        "fileCount": 0
+      },
+      "project-showcase": {
+        "status": "inventoried",
+        "isPublic": true,
+        "fileCount": 0
+      },
+      "user-avatars": {
+        "status": "inventoried",
+        "isPublic": true,
+        "fileCount": 2
+      },
+      "ai-docs": {
+        "status": "inventoried",
+        "isPublic": false,
+        "fileCount": 0
+      },
+      "skillnova-form-submissions": {
+        "status": "inventoried",
+        "isPublic": false,
+        "fileCount": 24
+      },
+      "skillnova-forms-assets": {
+        "status": "inventoried",
+        "isPublic": true,
+        "fileCount": 8
+      }
+    }
+  },
+  "security": {
+    "restOpenApiAvailable": true,
+    "postgresCatalogLimitation": "PostgREST (SUPABASE_URL + SUPABASE_SERVICE_ROLE_KEY) cannot query pg_policies, pg_proc, pg_trigger, or pg_constraint directly without a dedicated SQL RPC or direct DATABASE_URL (PostgreSQL connection).",
+    "error": null
+  },
+  "errors": [],
+  "hasErrors": false,
+  "completedAt": "2026-12-09T10:21:43.821Z"
+}

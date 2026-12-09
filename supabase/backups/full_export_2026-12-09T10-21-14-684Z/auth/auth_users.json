@@ -1,0 +1,421 @@
+[
+  {
+    "id": "7c86b098-a2c1-4efd-b92c-debbb2f0d4b2",
+    "aud": "authenticated",
+    "role": "authenticated",
+    "email": "abhiram@student.skillnova.edu",
+    "phone": "",
+    "email_confirmed_at": "2026-12-08T16:50:17.918363Z",
+    "phone_confirmed_at": null,
+    "confirmed_at": "2026-12-08T16:50:17.918363Z",
+    "last_sign_in_at": "2026-12-09T01:03:41.213036Z",
+    "created_at": "2026-12-08T16:50:17.647558Z",
+    "updated_at": "2026-12-09T06:26:28.798792Z",
+    "is_anonymous": false,
+    "banned_until": null,
+    "app_metadata": {
+      "provider": "email",
+      "providers": [
+        "email"
+      ]
+    },
+    "user_metadata": {
+      "email_verified": true,
+      "full_name": "abhi",
+      "phone_number": "1234568970",
+      "username": "abhiram"
+    },
+    "identities": []
+  },
+  {
+    "id": "54f258c1-d6a8-4d98-b80a-a1a71df9af66",
+    "aud": "authenticated",
+    "role": "authenticated",
+    "email": "nik@student.skillnova.edu",
+    "phone": "",
+    "email_confirmed_at": "2026-12-08T16:43:54.133279Z",
+    "phone_confirmed_at": null,
+    "confirmed_at": "2026-12-08T16:43:54.133279Z",
+    "last_sign_in_at": "2026-12-08T16:49:27.951886Z",
+    "created_at": "2026-12-08T16:43:54.005368Z",
+    "updated_at": "2026-12-08T16:49:28.016395Z",
+    "is_anonymous": false,
+    "banned_until": null,
+    "app_metadata": {
+      "provider": "email",
+      "providers": [
+        "email"
+      ]
+    },
+    "user_metadata": {
+      "email_verified": true,
+      "full_name": "n",
+      "phone_number": "7894561230",
+      "username": "nik"
+    },
+    "identities": []
+  },
+  {
+    "id": "5482b0f9-1a03-4e99-a130-966dcbe46a1e",
+    "aud": "authenticated",
+    "role": "authenticated",
+    "email": "sss@student.skillnova.edu",
+    "phone": "",
+    "email_confirmed_at": "2026-12-08T16:34:33.497145Z",
+    "phone_confirmed_at": null,
+    "confirmed_at": "2026-12-08T16:34:33.497145Z",
+    "last_sign_in_at": "2026-12-09T01:02:52.767386Z",
+    "created_at": "2026-12-08T16:34:33.32957Z",
+    "updated_at": "2026-12-09T01:02:52.799354Z",
+    "is_anonymous": false,
+    "banned_until": null,
+    "app_metadata": {
+      "provider": "email",
+      "providers": [
+        "email"
+      ]
+    },
+    "user_metadata": {
+      "email_verified": true,
+      "full_name": "ss",
+      "phone_number": "1234567899",
+      "username": "sss"
+    },
+    "identities": []
+  },
+  {
+    "id": "62a38e17-901e-46c2-9453-6007f761f356",
+    "aud": "authenticated",
+    "role": "authenticated",
+    "email": "manoj1@student.skillnova.edu",
+    "phone": "",
+    "email_confirmed_at": "2026-12-08T13:53:38.848188Z",
+    "phone_confirmed_at": null,
+    "confirmed_at": "2026-12-08T13:53:38.848188Z",
+    "last_sign_in_at": "2026-12-08T16:44:45.26445Z",
+    "created_at": "2026-12-08T13:53:37.924557Z",
+    "updated_at": "2026-12-08T17:43:36.41051Z",
+    "is_anonymous": false,
+    "banned_until": null,
+    "app_metadata": {
+      "provider": "email",
+      "providers": [
+        "email"
+      ]
+    },
+    "user_metadata": {
+      "email_verified": true,
+      "full_name": "manoj",
+      "phone_number": "7894561230",
+      "username": "manoj1"
+    },
+    "identities": []
+  },
+  {
+    "id": "2d2fd197-d2d8-48a7-88ab-0672e7607376",
+    "aud": "authenticated",
+    "role": "authenticated",
+    "email": "charan1@student.skillnova.edu",
+    "phone": "",
+    "email_confirmed_at": "2026-12-08T13:52:44.774096Z",
+    "phone_confirmed_at": null,
+    "confirmed_at": "2026-12-08T13:52:44.774096Z",
+    "last_sign_in_at": null,
+    "created_at": "2026-12-08T13:52:44.113166Z",
+    "updated_at": "2026-12-08T13:52:44.843958Z",
+    "is_anonymous": false,
+    "banned_until": null,
+    "app_metadata": {
+      "provider": "email",
+      "providers": [
+        "email"
+      ]
+    },
+    "user_metadata": {
+      "email_verified": true,
+      "full_name": "charan",
+      "phone_number": "9133687225",
+      "username": "charan1"
+    },
+    "identities": []
+  },
+  {
+    "id": "2f2531bc-3415-45f3-81b7-8f0dfd3225de",
+    "aud": "authenticated",
+    "role": "authenticated",
+    "email": "manoj@student.skillnova.edu",
+    "phone": "",
+    "email_confirmed_at": "2026-12-08T10:21:40.617926Z",
+    "phone_confirmed_at": null,
+    "confirmed_at": "2026-12-08T10:21:40.617926Z",
+    "last_sign_in_at": "2026-12-08T16:57:12.536035Z",
+    "created_at": "2026-12-08T10:21:40.288359Z",
+    "updated_at": "2026-12-08T16:57:15.820988Z",
+    "is_anonymous": false,
+    "banned_until": null,
+    "app_metadata": {
+      "provider": "email",
+      "providers": [
+        "email"
+      ]
+    },
+    "user_metadata": {
+      "email_verified": true,
+      "full_name": "Manoj",
+      "phone_number": "1234567899",
+      "username": "Manoj"
+    },
+    "identities": []
+  },
+  {
+    "id": "6cdb5bbd-2c5b-428b-a70c-8c2e959711bd",
+    "aud": "authenticated",
+    "role": "authenticated",
+    "email": "mohann@student.skillnova.edu",
+    "phone": "",
+    "email_confirmed_at": "2026-11-21T06:19:02.144176Z",
+    "phone_confirmed_at": null,
+    "confirmed_at": "2026-11-21T06:19:02.144176Z",
+    "last_sign_in_at": "2026-12-08T16:38:29.634841Z",
+    "created_at": "2026-11-21T06:19:02.12915Z",
+    "updated_at": "2026-12-08T16:38:29.670119Z",
+    "is_anonymous": false,
+    "banned_until": null,
+    "app_metadata": {
+      "provider": "email",
+      "providers": [
+        "email"
+      ]
+    },
+    "user_metadata": {
+      "email_verified": true,
+      "full_name": "mohan",
+      "phone_number": "1233456789",
+      "username": "mohann"
+    },
+    "identities": []
+  },
+  {
+    "id": "a1aadf6a-349f-4fdb-9f10-8b2be22209b5",
+    "aud": "authenticated",
+    "role": "authenticated",
+    "email": "yash@student.skillnova.edu",
+    "phone": "",
+    "email_confirmed_at": "2026-11-16T15:03:57.159953Z",
+    "phone_confirmed_at": null,
+    "confirmed_at": "2026-11-16T15:03:57.159953Z",
+    "last_sign_in_at": "2026-12-08T13:52:42.237251Z",
+    "created_at": "2026-11-16T15:03:57.132803Z",
+    "updated_at": "2026-12-08T13:52:42.609746Z",
+    "is_anonymous": false,
+    "banned_until": null,
+    "app_metadata": {
+      "provider": "email",
+      "providers": [
+        "email"
+      ]
+    },
+    "user_metadata": {
+      "email_verified": true,
+      "full_name": "yash",
+      "phone_number": "123467890",
+      "username": "yash"
+    },
+    "identities": []
+  },
+  {
+    "id": "3ed7f66c-fd3c-4c4a-ad8d-fff281af411e",
+    "aud": "authenticated",
+    "role": "authenticated",
+    "email": "shyammm@student.skillnova.edu",
+    "phone": "",
+    "email_confirmed_at": "2026-11-05T19:28:29.2059Z",
+    "phone_confirmed_at": null,
+    "confirmed_at": "2026-11-05T19:28:29.2059Z",
+    "last_sign_in_at": "2026-12-09T01:02:29.335027Z",
+    "created_at": "2026-11-05T19:28:29.085972Z",
+    "updated_at": "2026-12-09T02:00:40.57636Z",
+    "is_anonymous": false,
+    "banned_until": null,
+    "app_metadata": {
+      "provider": "email",
+      "providers": [
+        "email"
+      ]
+    },
+    "user_metadata": {
+      "email_verified": true,
+      "full_name": "gg",
+      "phone_number": "1245456789",
+      "username": "shyammm"
+    },
+    "identities": []
+  },
+  {
+    "id": "78c670d7-c653-4b33-b5ec-18b6e179de61",
+    "aud": "authenticated",
+    "role": "authenticated",
+    "email": "charan@student.skillnova.edu",
+    "phone": "",
+    "email_confirmed_at": "2026-11-03T06:57:19.690469Z",
+    "phone_confirmed_at": null,
+    "confirmed_at": "2026-11-03T06:57:19.690469Z",
+    "last_sign_in_at": "2026-11-22T11:01:08.348026Z",
+    "created_at": "2026-11-03T06:57:19.635667Z",
+    "updated_at": "2026-11-22T11:01:08.391739Z",
+    "is_anonymous": false,
+    "banned_until": null,
+    "app_metadata": {
+      "provider": "email",
+      "providers": [
+        "email"
+      ]
+    },
+    "user_metadata": {
+      "email_verified": true,
+      "full_name": "ss",
+      "phone_number": "12345678",
+      "username": "charan"
+    },
+    "identities": []
+  },
+  {
+    "id": "4dd355bd-93f1-44aa-a624-8230a980da07",
+    "aud": "authenticated",
+    "role": "authenticated",
+    "email": "mohans@student.skillnova.edu",
+    "phone": "",
+    "email_confirmed_at": "2026-11-03T06:03:50.964375Z",
+    "phone_confirmed_at": null,
+    "confirmed_at": "2026-11-03T06:03:50.964375Z",
+    "last_sign_in_at": "2026-11-03T06:17:10.985457Z",
+    "created_at": "2026-11-03T06:03:50.900119Z",
+    "updated_at": "2026-11-03T14:51:38.222756Z",
+    "is_anonymous": false,
+    "banned_until": null,
+    "app_metadata": {
+      "provider": "email",
+      "providers": [
+        "email"
+      ]
+    },
+    "user_metadata": {
+      "email_verified": true,
+      "full_name": "maa",
+      "phone_number": "1234567895",
+      "username": "mohans"
+    },
+    "identities": []
+  },
+  {
+    "id": "691943a4-4985-462a-a106-634d2c571b69",
+    "aud": "authenticated",
+    "role": "authenticated",
+    "email": "shyam@student.skillnova.edu",
+    "phone": "",
+    "email_confirmed_at": "2026-11-03T05:56:25.541962Z",
+    "phone_confirmed_at": null,
+    "confirmed_at": "2026-11-03T05:56:25.541962Z",
+    "last_sign_in_at": "2026-11-05T18:46:26.371445Z",
+    "created_at": "2026-11-03T05:56:25.436086Z",
+    "updated_at": "2026-11-05T18:46:26.398392Z",
+    "is_anonymous": false,
+    "banned_until": null,
+    "app_metadata": {
+      "provider": "email",
+      "providers": [
+        "email"
+      ]
+    },
+    "user_metadata": {
+      "email_verified": true,
+      "full_name": "E",
+      "phone_number": "1234567889",
+      "username": "shyam"
+    },
+    "identities": []
+  },
+  {
+    "id": "3131e813-1af8-4d6b-a609-ccae81b9f843",
+    "aud": "authenticated",
+    "role": "authenticated",
+    "email": "mohan@student.skillnova.edu",
+    "phone": "",
+    "email_confirmed_at": "2026-11-03T05:35:09.583367Z",
+    "phone_confirmed_at": null,
+    "confirmed_at": "2026-11-03T05:35:09.583367Z",
+    "last_sign_in_at": "2026-11-03T19:41:33.926679Z",
+    "created_at": "2026-11-03T05:35:09.544654Z",
+    "updated_at": "2026-11-03T19:41:34.012501Z",
+    "is_anonymous": false,
+    "banned_until": null,
+    "app_metadata": {
+      "provider": "email",
+      "providers": [
+        "email"
+      ]
+    },
+    "user_metadata": {
+      "email_verified": true,
+      "full_name": "m",
+      "phone_number": "9876543211",
+      "username": "mohan"
+    },
+    "identities": []
+  },
+  {
+    "id": "043117c9-c675-4621-85ee-8a02271d3696",
+    "aud": "authenticated",
+    "role": "authenticated",
+    "email": "admin.skillnova@gmail.com",
+    "phone": "",
+    "email_confirmed_at": null,
+    "phone_confirmed_at": null,
+    "confirmed_at": null,
+    "last_sign_in_at": null,
+    "created_at": "2026-11-02T14:17:00.85294Z",
+    "updated_at": "2026-11-02T14:17:01.208009Z",
+    "is_anonymous": false,
+    "banned_until": null,
+    "app_metadata": {
+      "provider": "email",
+      "providers": [
+        "email"
+      ]
+    },
+    "user_metadata": {
+      "email": "admin.skillnova@gmail.com",
+      "email_verified": false,
+      "full_name": "System Administrator",
+      "phone_verified": false,
+      "role": "admin",
+      "sub": "043117c9-c675-4621-85ee-8a02271d3696"
+    },
+    "identities": []
+  },
+  {
+    "id": "6c1e1aca-b160-42e0-83db-8bc804b6e69b",
+    "aud": "authenticated",
+    "role": "authenticated",
+    "email": "skillnova09@gmail.com",
+    "phone": "",
+    "email_confirmed_at": "2026-11-02T10:29:22.766078Z",
+    "phone_confirmed_at": null,
+    "confirmed_at": "2026-11-02T10:29:22.766078Z",
+    "last_sign_in_at": "2026-12-09T02:49:35.903551Z",
+    "created_at": "2026-11-02T10:29:22.749753Z",
+    "updated_at": "2026-12-09T05:27:52.099885Z",
+    "is_anonymous": false,
+    "banned_until": null,
+    "app_metadata": {
+      "provider": "email",
+      "providers": [
+        "email"
+      ]
+    },
+    "user_metadata": {
+      "email_verified": true
+    },
+    "identities": []
+  }
+]

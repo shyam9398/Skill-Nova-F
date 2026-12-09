@@ -1,0 +1,341 @@
+{
+  "startedAt": "2026-12-09T10:27:32.582Z",
+  "inventoryPath": "C:\\Users\\burla\\Downloads\\Skill-Nova\\supabase\\backups\\full_export_2026-12-09T10-21-14-684Z\\storage\\storage_inventory.json",
+  "outputDir": "C:\\Users\\burla\\Downloads\\Skill-Nova\\supabase\\backups\\full_export_2026-12-09T10-21-14-684Z\\storage\\files",
+  "totalBuckets": 8,
+  "totalExpectedFiles": 34,
+  "totalDownloadedFiles": 10,
+  "totalFailedFiles": 24,
+  "buckets": {
+    "course-materials": {
+      "expectedCount": 0,
+      "downloadedCount": 0,
+      "failedCount": 0,
+      "downloadedFiles": [],
+      "failedFiles": []
+    },
+    "course-roadmaps": {
+      "expectedCount": 0,
+      "downloadedCount": 0,
+      "failedCount": 0,
+      "downloadedFiles": [],
+      "failedFiles": []
+    },
+    "saturday-special-materials": {
+      "expectedCount": 0,
+      "downloadedCount": 0,
+      "failedCount": 0,
+      "downloadedFiles": [],
+      "failedFiles": []
+    },
+    "project-showcase": {
+      "expectedCount": 0,
+      "downloadedCount": 0,
+      "failedCount": 0,
+      "downloadedFiles": [],
+      "failedFiles": []
+    },
+    "user-avatars": {
+      "expectedCount": 2,
+      "downloadedCount": 2,
+      "failedCount": 0,
+      "downloadedFiles": [
+        {
+          "objectPath": "3ed7f66c-fd3c-4c4a-ad8d-fff281af411e.jpeg",
+          "localPath": "C:\\Users\\burla\\Downloads\\Skill-Nova\\supabase\\backups\\full_export_2026-12-09T10-21-14-684Z\\storage\\files\\user-avatars\\3ed7f66c-fd3c-4c4a-ad8d-fff281af411e.jpeg",
+          "sizeBytes": 182103
+        },
+        {
+          "objectPath": "78c670d7-c653-4b33-b5ec-18b6e179de61.png",
+          "localPath": "C:\\Users\\burla\\Downloads\\Skill-Nova\\supabase\\backups\\full_export_2026-12-09T10-21-14-684Z\\storage\\files\\user-avatars\\78c670d7-c653-4b33-b5ec-18b6e179de61.png",
+          "sizeBytes": 64690
+        }
+      ],
+      "failedFiles": []
+    },
+    "ai-docs": {
+      "expectedCount": 0,
+      "downloadedCount": 0,
+      "failedCount": 0,
+      "downloadedFiles": [],
+      "failedFiles": []
+    },
+    "skillnova-form-submissions": {
+      "expectedCount": 24,
+      "downloadedCount": 0,
+      "failedCount": 24,
+      "downloadedFiles": [],
+      "failedFiles": [
+        {
+          "objectPath": "817b27e5-9b89-43b8-952d-47e2a3b9b598/payments/1795863420632-ckw4yd-photo.jpeg",
+          "error": "Download failed HTTP 400 for skillnova-form-submissions/817b27e5-9b89-43b8-952d-47e2a3b9b598/payments/1795863420632-ckw4yd-photo.jpeg"
+        },
+        {
+          "objectPath": "817b27e5-9b89-43b8-952d-47e2a3b9b598/payments/1795863805498-onpt65-photo.jpeg",
+          "error": "Download failed HTTP 400 for skillnova-form-submissions/817b27e5-9b89-43b8-952d-47e2a3b9b598/payments/1795863805498-onpt65-photo.jpeg"
+        },
+        {
+          "objectPath": "817b27e5-9b89-43b8-952d-47e2a3b9b598/payments/1795863856623-ymzyzm-WhatsApp_Image_2026-11-24_at_10.18.05_PM.jpeg",
+          "error": "Download failed HTTP 400 for skillnova-form-submissions/817b27e5-9b89-43b8-952d-47e2a3b9b598/payments/1795863856623-ymzyzm-WhatsApp_Image_2026-11-24_at_10.18.05_PM.jpeg"
+        },
+        {
+          "objectPath": "817b27e5-9b89-43b8-952d-47e2a3b9b598/payments/1795863898390-k5w1p2-WhatsApp_Image_2026-11-16_at_7.51.30_AM.jpeg",
+          "error": "Download failed HTTP 400 for skillnova-form-submissions/817b27e5-9b89-43b8-952d-47e2a3b9b598/payments/1795863898390-k5w1p2-WhatsApp_Image_2026-11-16_at_7.51.30_AM.jpeg"
+        },
+        {
+          "objectPath": "817b27e5-9b89-43b8-952d-47e2a3b9b598/payments/1795864349070-nnpa8b-1000136078.jpg",
+          "error": "Download failed HTTP 400 for skillnova-form-submissions/817b27e5-9b89-43b8-952d-47e2a3b9b598/payments/1795864349070-nnpa8b-1000136078.jpg"
+        },
+        {
+          "objectPath": "817b27e5-9b89-43b8-952d-47e2a3b9b598/payments/1795923639381-tvokm9-pay.jpeg",
+          "error": "Download failed HTTP 400 for skillnova-form-submissions/817b27e5-9b89-43b8-952d-47e2a3b9b598/payments/1795923639381-tvokm9-pay.jpeg"
+        },
+        {
+          "objectPath": "817b27e5-9b89-43b8-952d-47e2a3b9b598/payments/1795924396282-vkeo6k-pay.jpeg",
+          "error": "Download failed HTTP 400 for skillnova-form-submissions/817b27e5-9b89-43b8-952d-47e2a3b9b598/payments/1795924396282-vkeo6k-pay.jpeg"
+        },
+        {
+          "objectPath": "817b27e5-9b89-43b8-952d-47e2a3b9b598/payments/1795925554316-g3c7ol-pay.jpeg",
+          "error": "Download failed HTTP 400 for skillnova-form-submissions/817b27e5-9b89-43b8-952d-47e2a3b9b598/payments/1795925554316-g3c7ol-pay.jpeg"
+        },
+        {
+          "objectPath": "817b27e5-9b89-43b8-952d-47e2a3b9b598/payments/1795926555568-6pqikb-photo.jpeg",
+          "error": "Download failed HTTP 400 for skillnova-form-submissions/817b27e5-9b89-43b8-952d-47e2a3b9b598/payments/1795926555568-6pqikb-photo.jpeg"
+        },
+        {
+          "objectPath": "817b27e5-9b89-43b8-952d-47e2a3b9b598/payments/1795927019087-9v9xid-AIIENS_CAMPUS1.png",
+          "error": "Download failed HTTP 400 for skillnova-form-submissions/817b27e5-9b89-43b8-952d-47e2a3b9b598/payments/1795927019087-9v9xid-AIIENS_CAMPUS1.png"
+        },
+        {
+          "objectPath": "934f0631-8990-4891-9489-a4751a9fa869/payments/1795927674711-m90qyx-pay.jpeg",
+          "error": "Download failed HTTP 400 for skillnova-form-submissions/934f0631-8990-4891-9489-a4751a9fa869/payments/1795927674711-m90qyx-pay.jpeg"
+        },
+        {
+          "objectPath": "934f0631-8990-4891-9489-a4751a9fa869/payments/1795928363502-pf4h28-1000136080.jpg",
+          "error": "Download failed HTTP 400 for skillnova-form-submissions/934f0631-8990-4891-9489-a4751a9fa869/payments/1795928363502-pf4h28-1000136080.jpg"
+        },
+        {
+          "objectPath": "934f0631-8990-4891-9489-a4751a9fa869/payments/1795928560575-uf597e-1000136080.jpg",
+          "error": "Download failed HTTP 400 for skillnova-form-submissions/934f0631-8990-4891-9489-a4751a9fa869/payments/1795928560575-uf597e-1000136080.jpg"
+        },
+        {
+          "objectPath": "934f0631-8990-4891-9489-a4751a9fa869/payments/1795930688131-m6wb0r-pay.jpeg",
+          "error": "Download failed HTTP 400 for skillnova-form-submissions/934f0631-8990-4891-9489-a4751a9fa869/payments/1795930688131-m6wb0r-pay.jpeg"
+        },
+        {
+          "objectPath": "934f0631-8990-4891-9489-a4751a9fa869/payments/1795931552158-yip5gf-pay.jpeg",
+          "error": "Download failed HTTP 400 for skillnova-form-submissions/934f0631-8990-4891-9489-a4751a9fa869/payments/1795931552158-yip5gf-pay.jpeg"
+        },
+        {
+          "objectPath": "934f0631-8990-4891-9489-a4751a9fa869/payments/1795932498546-2b3ewf-photo.jpeg",
+          "error": "Download failed HTTP 400 for skillnova-form-submissions/934f0631-8990-4891-9489-a4751a9fa869/payments/1795932498546-2b3ewf-photo.jpeg"
+        },
+        {
+          "objectPath": "934f0631-8990-4891-9489-a4751a9fa869/payments/1795933027220-1zlukr-1000136080.jpg",
+          "error": "Download failed HTTP 400 for skillnova-form-submissions/934f0631-8990-4891-9489-a4751a9fa869/payments/1795933027220-1zlukr-1000136080.jpg"
+        },
+        {
+          "objectPath": "934f0631-8990-4891-9489-a4751a9fa869/payments/1795933671458-gxgmgz-pay.jpeg",
+          "error": "Download failed HTTP 400 for skillnova-form-submissions/934f0631-8990-4891-9489-a4751a9fa869/payments/1795933671458-gxgmgz-pay.jpeg"
+        },
+        {
+          "objectPath": "934f0631-8990-4891-9489-a4751a9fa869/payments/1796179632236-oxci27-7934.jpg",
+          "error": "Download failed HTTP 400 for skillnova-form-submissions/934f0631-8990-4891-9489-a4751a9fa869/payments/1796179632236-oxci27-7934.jpg"
+        },
+        {
+          "objectPath": "934f0631-8990-4891-9489-a4751a9fa869/payments/1796222002779-zsfw4j-1000090277.jpg",
+          "error": "Download failed HTTP 400 for skillnova-form-submissions/934f0631-8990-4891-9489-a4751a9fa869/payments/1796222002779-zsfw4j-1000090277.jpg"
+        },
+        {
+          "objectPath": "934f0631-8990-4891-9489-a4751a9fa869/payments/1796271475130-9htafo-1000089475.jpg",
+          "error": "Download failed HTTP 400 for skillnova-form-submissions/934f0631-8990-4891-9489-a4751a9fa869/payments/1796271475130-9htafo-1000089475.jpg"
+        },
+        {
+          "objectPath": "934f0631-8990-4891-9489-a4751a9fa869/payments/1796278793000-k5cqwg-1000105347.jpg",
+          "error": "Download failed HTTP 400 for skillnova-form-submissions/934f0631-8990-4891-9489-a4751a9fa869/payments/1796278793000-k5cqwg-1000105347.jpg"
+        },
+        {
+          "objectPath": "934f0631-8990-4891-9489-a4751a9fa869/payments/1796288798817-2aqzqu-1000105402.jpg",
+          "error": "Download failed HTTP 400 for skillnova-form-submissions/934f0631-8990-4891-9489-a4751a9fa869/payments/1796288798817-2aqzqu-1000105402.jpg"
+        },
+        {
+          "objectPath": "934f0631-8990-4891-9489-a4751a9fa869/payments/1796389109326-5i8uvg-1000115006.jpg",
+          "error": "Download failed HTTP 400 for skillnova-form-submissions/934f0631-8990-4891-9489-a4751a9fa869/payments/1796389109326-5i8uvg-1000115006.jpg"
+        }
+      ]
+    },
+    "skillnova-forms-assets": {
+      "expectedCount": 8,
+      "downloadedCount": 8,
+      "failedCount": 0,
+      "downloadedFiles": [
+        {
+          "objectPath": "817b27e5-9b89-43b8-952d-47e2a3b9b598/covers/1795883921707-ewder-SkillNova__Journey_to_the_Summit.png",
+          "localPath": "C:\\Users\\burla\\Downloads\\Skill-Nova\\supabase\\backups\\full_export_2026-12-09T10-21-14-684Z\\storage\\files\\skillnova-forms-assets\\817b27e5-9b89-43b8-952d-47e2a3b9b598\\covers\\1795883921707-ewder-SkillNova__Journey_to_the_Summit.png",
+          "sizeBytes": 2319832
+        },
+        {
+          "objectPath": "817b27e5-9b89-43b8-952d-47e2a3b9b598/qr/1795861418279-0jmcn-WhatsApp_Image_2026-10-01_at_9.52.07_AM.jpeg",
+          "localPath": "C:\\Users\\burla\\Downloads\\Skill-Nova\\supabase\\backups\\full_export_2026-12-09T10-21-14-684Z\\storage\\files\\skillnova-forms-assets\\817b27e5-9b89-43b8-952d-47e2a3b9b598\\qr\\1795861418279-0jmcn-WhatsApp_Image_2026-10-01_at_9.52.07_AM.jpeg",
+          "sizeBytes": 66077
+        },
+        {
+          "objectPath": "817b27e5-9b89-43b8-952d-47e2a3b9b598/qr/1795865100532-ahbjw-WhatsApp_Image_2026-10-01_at_9.52.07_AM.jpeg",
+          "localPath": "C:\\Users\\burla\\Downloads\\Skill-Nova\\supabase\\backups\\full_export_2026-12-09T10-21-14-684Z\\storage\\files\\skillnova-forms-assets\\817b27e5-9b89-43b8-952d-47e2a3b9b598\\qr\\1795865100532-ahbjw-WhatsApp_Image_2026-10-01_at_9.52.07_AM.jpeg",
+          "sizeBytes": 66077
+        },
+        {
+          "objectPath": "817b27e5-9b89-43b8-952d-47e2a3b9b598/qr/1795880972014-r8iuz-pay.jpeg",
+          "localPath": "C:\\Users\\burla\\Downloads\\Skill-Nova\\supabase\\backups\\full_export_2026-12-09T10-21-14-684Z\\storage\\files\\skillnova-forms-assets\\817b27e5-9b89-43b8-952d-47e2a3b9b598\\qr\\1795880972014-r8iuz-pay.jpeg",
+          "sizeBytes": 71892
+        },
+        {
+          "objectPath": "817b27e5-9b89-43b8-952d-47e2a3b9b598/qr/1795923486199-lcpki-pay.jpeg",
+          "localPath": "C:\\Users\\burla\\Downloads\\Skill-Nova\\supabase\\backups\\full_export_2026-12-09T10-21-14-684Z\\storage\\files\\skillnova-forms-assets\\817b27e5-9b89-43b8-952d-47e2a3b9b598\\qr\\1795923486199-lcpki-pay.jpeg",
+          "sizeBytes": 107227
+        },
+        {
+          "objectPath": "934f0631-8990-4891-9489-a4751a9fa869/covers/1795927454380-hl7vu-SkillNova__Journey_to_the_Summit.png",
+          "localPath": "C:\\Users\\burla\\Downloads\\Skill-Nova\\supabase\\backups\\full_export_2026-12-09T10-21-14-684Z\\storage\\files\\skillnova-forms-assets\\934f0631-8990-4891-9489-a4751a9fa869\\covers\\1795927454380-hl7vu-SkillNova__Journey_to_the_Summit.png",
+          "sizeBytes": 2319832
+        },
+        {
+          "objectPath": "934f0631-8990-4891-9489-a4751a9fa869/qr/1795927554635-8fp85-pay.jpeg",
+          "localPath": "C:\\Users\\burla\\Downloads\\Skill-Nova\\supabase\\backups\\full_export_2026-12-09T10-21-14-684Z\\storage\\files\\skillnova-forms-assets\\934f0631-8990-4891-9489-a4751a9fa869\\qr\\1795927554635-8fp85-pay.jpeg",
+          "sizeBytes": 71892
+        },
+        {
+          "objectPath": "934f0631-8990-4891-9489-a4751a9fa869/qr/1795927566909-1rpu7-pay.jpeg",
+          "localPath": "C:\\Users\\burla\\Downloads\\Skill-Nova\\supabase\\backups\\full_export_2026-12-09T10-21-14-684Z\\storage\\files\\skillnova-forms-assets\\934f0631-8990-4891-9489-a4751a9fa869\\qr\\1795927566909-1rpu7-pay.jpeg",
+          "sizeBytes": 107227
+        }
+      ],
+      "failedFiles": []
+    }
+  },
+  "errors": [
+    {
+      "bucket": "skillnova-form-submissions",
+      "path": "817b27e5-9b89-43b8-952d-47e2a3b9b598/payments/1795863420632-ckw4yd-photo.jpeg",
+      "error": "Download failed HTTP 400 for skillnova-form-submissions/817b27e5-9b89-43b8-952d-47e2a3b9b598/payments/1795863420632-ckw4yd-photo.jpeg"
+    },
+    {
+      "bucket": "skillnova-form-submissions",
+      "path": "817b27e5-9b89-43b8-952d-47e2a3b9b598/payments/1795863805498-onpt65-photo.jpeg",
+      "error": "Download failed HTTP 400 for skillnova-form-submissions/817b27e5-9b89-43b8-952d-47e2a3b9b598/payments/1795863805498-onpt65-photo.jpeg"
+    },
+    {
+      "bucket": "skillnova-form-submissions",
+      "path": "817b27e5-9b89-43b8-952d-47e2a3b9b598/payments/1795863856623-ymzyzm-WhatsApp_Image_2026-11-24_at_10.18.05_PM.jpeg",
+      "error": "Download failed HTTP 400 for skillnova-form-submissions/817b27e5-9b89-43b8-952d-47e2a3b9b598/payments/1795863856623-ymzyzm-WhatsApp_Image_2026-11-24_at_10.18.05_PM.jpeg"
+    },
+    {
+      "bucket": "skillnova-form-submissions",
+      "path": "817b27e5-9b89-43b8-952d-47e2a3b9b598/payments/1795863898390-k5w1p2-WhatsApp_Image_2026-11-16_at_7.51.30_AM.jpeg",
+      "error": "Download failed HTTP 400 for skillnova-form-submissions/817b27e5-9b89-43b8-952d-47e2a3b9b598/payments/1795863898390-k5w1p2-WhatsApp_Image_2026-11-16_at_7.51.30_AM.jpeg"
+    },
+    {
+      "bucket": "skillnova-form-submissions",
+      "path": "817b27e5-9b89-43b8-952d-47e2a3b9b598/payments/1795864349070-nnpa8b-1000136078.jpg",
+      "error": "Download failed HTTP 400 for skillnova-form-submissions/817b27e5-9b89-43b8-952d-47e2a3b9b598/payments/1795864349070-nnpa8b-1000136078.jpg"
+    },
+    {
+      "bucket": "skillnova-form-submissions",
+      "path": "817b27e5-9b89-43b8-952d-47e2a3b9b598/payments/1795923639381-tvokm9-pay.jpeg",
+      "error": "Download failed HTTP 400 for skillnova-form-submissions/817b27e5-9b89-43b8-952d-47e2a3b9b598/payments/1795923639381-tvokm9-pay.jpeg"
+    },
+    {
+      "bucket": "skillnova-form-submissions",
+      "path": "817b27e5-9b89-43b8-952d-47e2a3b9b598/payments/1795924396282-vkeo6k-pay.jpeg",
+      "error": "Download failed HTTP 400 for skillnova-form-submissions/817b27e5-9b89-43b8-952d-47e2a3b9b598/payments/1795924396282-vkeo6k-pay.jpeg"
+    },
+    {
+      "bucket": "skillnova-form-submissions",
+      "path": "817b27e5-9b89-43b8-952d-47e2a3b9b598/payments/1795925554316-g3c7ol-pay.jpeg",
+      "error": "Download failed HTTP 400 for skillnova-form-submissions/817b27e5-9b89-43b8-952d-47e2a3b9b598/payments/1795925554316-g3c7ol-pay.jpeg"
+    },
+    {
+      "bucket": "skillnova-form-submissions",
+      "path": "817b27e5-9b89-43b8-952d-47e2a3b9b598/payments/1795926555568-6pqikb-photo.jpeg",
+      "error": "Download failed HTTP 400 for skillnova-form-submissions/817b27e5-9b89-43b8-952d-47e2a3b9b598/payments/1795926555568-6pqikb-photo.jpeg"
+    },
+    {
+      "bucket": "skillnova-form-submissions",
+      "path": "817b27e5-9b89-43b8-952d-47e2a3b9b598/payments/1795927019087-9v9xid-AIIENS_CAMPUS1.png",
+      "error": "Download failed HTTP 400 for skillnova-form-submissions/817b27e5-9b89-43b8-952d-47e2a3b9b598/payments/1795927019087-9v9xid-AIIENS_CAMPUS1.png"
+    },
+    {
+      "bucket": "skillnova-form-submissions",
+      "path": "934f0631-8990-4891-9489-a4751a9fa869/payments/1795927674711-m90qyx-pay.jpeg",
+      "error": "Download failed HTTP 400 for skillnova-form-submissions/934f0631-8990-4891-9489-a4751a9fa869/payments/1795927674711-m90qyx-pay.jpeg"
+    },
+    {
+      "bucket": "skillnova-form-submissions",
+      "path": "934f0631-8990-4891-9489-a4751a9fa869/payments/1795928363502-pf4h28-1000136080.jpg",
+      "error": "Download failed HTTP 400 for skillnova-form-submissions/934f0631-8990-4891-9489-a4751a9fa869/payments/1795928363502-pf4h28-1000136080.jpg"
+    },
+    {
+      "bucket": "skillnova-form-submissions",
+      "path": "934f0631-8990-4891-9489-a4751a9fa869/payments/1795928560575-uf597e-1000136080.jpg",
+      "error": "Download failed HTTP 400 for skillnova-form-submissions/934f0631-8990-4891-9489-a4751a9fa869/payments/1795928560575-uf597e-1000136080.jpg"
+    },
+    {
+      "bucket": "skillnova-form-submissions",
+      "path": "934f0631-8990-4891-9489-a4751a9fa869/payments/1795930688131-m6wb0r-pay.jpeg",
+      "error": "Download failed HTTP 400 for skillnova-form-submissions/934f0631-8990-4891-9489-a4751a9fa869/payments/1795930688131-m6wb0r-pay.jpeg"
+    },
+    {
+      "bucket": "skillnova-form-submissions",
+      "path": "934f0631-8990-4891-9489-a4751a9fa869/payments/1795931552158-yip5gf-pay.jpeg",
+      "error": "Download failed HTTP 400 for skillnova-form-submissions/934f0631-8990-4891-9489-a4751a9fa869/payments/1795931552158-yip5gf-pay.jpeg"
+    },
+    {
+      "bucket": "skillnova-form-submissions",
+      "path": "934f0631-8990-4891-9489-a4751a9fa869/payments/1795932498546-2b3ewf-photo.jpeg",
+      "error": "Download failed HTTP 400 for skillnova-form-submissions/934f0631-8990-4891-9489-a4751a9fa869/payments/1795932498546-2b3ewf-photo.jpeg"
+    },
+    {
+      "bucket": "skillnova-form-submissions",
+      "path": "934f0631-8990-4891-9489-a4751a9fa869/payments/1795933027220-1zlukr-1000136080.jpg",
+      "error": "Download failed HTTP 400 for skillnova-form-submissions/934f0631-8990-4891-9489-a4751a9fa869/payments/1795933027220-1zlukr-1000136080.jpg"
+    },
+    {
+      "bucket": "skillnova-form-submissions",
+      "path": "934f0631-8990-4891-9489-a4751a9fa869/payments/1795933671458-gxgmgz-pay.jpeg",
+      "error": "Download failed HTTP 400 for skillnova-form-submissions/934f0631-8990-4891-9489-a4751a9fa869/payments/1795933671458-gxgmgz-pay.jpeg"
+    },
+    {
+      "bucket": "skillnova-form-submissions",
+      "path": "934f0631-8990-4891-9489-a4751a9fa869/payments/1796179632236-oxci27-7934.jpg",
+      "error": "Download failed HTTP 400 for skillnova-form-submissions/934f0631-8990-4891-9489-a4751a9fa869/payments/1796179632236-oxci27-7934.jpg"
+    },
+    {
+      "bucket": "skillnova-form-submissions",
+      "path": "934f0631-8990-4891-9489-a4751a9fa869/payments/1796222002779-zsfw4j-1000090277.jpg",
+      "error": "Download failed HTTP 400 for skillnova-form-submissions/934f0631-8990-4891-9489-a4751a9fa869/payments/1796222002779-zsfw4j-1000090277.jpg"
+    },
+    {
+      "bucket": "skillnova-form-submissions",
+      "path": "934f0631-8990-4891-9489-a4751a9fa869/payments/1796271475130-9htafo-1000089475.jpg",
+      "error": "Download failed HTTP 400 for skillnova-form-submissions/934f0631-8990-4891-9489-a4751a9fa869/payments/1796271475130-9htafo-1000089475.jpg"
+    },
+    {
+      "bucket": "skillnova-form-submissions",
+      "path": "934f0631-8990-4891-9489-a4751a9fa869/payments/1796278793000-k5cqwg-1000105347.jpg",
+      "error": "Download failed HTTP 400 for skillnova-form-submissions/934f0631-8990-4891-9489-a4751a9fa869/payments/1796278793000-k5cqwg-1000105347.jpg"
+    },
+    {
+      "bucket": "skillnova-form-submissions",
+      "path": "934f0631-8990-4891-9489-a4751a9fa869/payments/1796288798817-2aqzqu-1000105402.jpg",
+      "error": "Download failed HTTP 400 for skillnova-form-submissions/934f0631-8990-4891-9489-a4751a9fa869/payments/1796288798817-2aqzqu-1000105402.jpg"
+    },
+    {
+      "bucket": "skillnova-form-submissions",
+      "path": "934f0631-8990-4891-9489-a4751a9fa869/payments/1796389109326-5i8uvg-1000115006.jpg",
+      "error": "Download failed HTTP 400 for skillnova-form-submissions/934f0631-8990-4891-9489-a4751a9fa869/payments/1796389109326-5i8uvg-1000115006.jpg"
+    }
+  ],
+  "hasErrors": true,
+  "status": "completed_with_errors",
+  "completedAt": "2026-12-09T10:27:49.893Z"
+}

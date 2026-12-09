@@ -1,0 +1,441 @@
+import { describe, it, expect } from "vitest";
+import { createSkillNovaApi, PROTECTED_SUPER_ADMIN_UID } from "../backend/server/skillnovaApi.mjs";
+import { createVercelHandler } from "../api/[action].mjs";
+
+function createInMemoryFirebase(seedDocs = {}, seedTokens = {}) {
+  const docs = new Map(Object.entries(seedDocs));
+  const tokens = new Map(Object.entries(seedTokens));
+  const authUsers = new Map();
+
+  function matchesFilter(data, filters) {
+    return filters.every(([field, op, val]) => {
+      if (op === "==") return data[field] === val;
+      if (op === "<=") return String(data[field] || "") <= String(val);
+      return false;
+    });
+  }
+
+  function makeQuery(colName, filters = [], orders = [], lim = null) {
+    return {
+      where(field, op, val) {
+        return makeQuery(colName, [...filters, [field, op, val]], orders, lim);
+      },
+      orderBy(field, dir = "asc") {
+        return makeQuery(colName, filters, [...orders, [field, dir]], lim);
+      },
+      limit(n) {
+        return makeQuery(colName, filters, orders, n);
+      },
+      async get() {
+        const prefix = `${colName}/`;
+        let matched = [];
+        for (const [k, v] of docs.entries()) {
+          if (k.startsWith(prefix) && matchesFilter(v, filters)) {
+            matched.push({ id: k.slice(prefix.length), data: () => ({ ...v }), ref: db.collection(colName).doc(k.slice(prefix.length)) });
+          }
+        }
+        if (orders.length > 0) {
+          matched.sort((a, b) => {
+            for (const [f, dir] of orders) {
+              const av = a.data()[f];
+              const bv = b.data()[f];
+              if (av !== bv) {
+                if (typeof av === "number" && typeof bv === "number") {
+                  return dir === "desc" ? bv - av : av - bv;
+                }
+                return dir === "desc"
+                  ? String(bv || "").localeCompare(String(av || ""))
+                  : String(av || "").localeCompare(String(bv || ""));
+              }
+            }
+            return 0;
+          });
+        }
+        if (lim !== null) matched = matched.slice(0, lim);
+        return { empty: matched.length === 0, size: matched.length, docs: matched };
+      },
+    };
+  }
+
+  const db = {
+    collection(colName) {
+      const q = makeQuery(colName);
+      return {
+        ...q,
+        doc(id = `auto-${Math.random().toString(36).slice(2, 10)}`) {
+          const fullPath = `${colName}/${id}`;
+          return {
+            id,
+            path: fullPath,
+            async get() {
+              const d = docs.get(fullPath);
+              return { exists: d !== undefined, id, data: () => (d ? { ...d } : undefined) };
+            },
+          };
+        },
+        async add(data) {
+          const id = `auto-${Math.random().toString(36).slice(2, 10)}`;
+          docs.set(`${colName}/${id}`, { ...data });
+          return { id };
+        },
+      };
+    },
+    batch() {
+      const ops = [];
+      return {
+        set(ref, data, opts) {
+          ops.push({ type: "set", ref, data, opts });
+        },
+        update(ref, data) {
+          ops.push({ type: "update", ref, data });
+        },
+        delete(ref) {
+          ops.push({ type: "delete", ref });
+        },
+        async commit() {
+          for (const op of ops) {
+            if (op.type === "set") {
+              const prev = docs.get(op.ref.path);
+              docs.set(op.ref.path, op.opts?.merge && prev ? { ...prev, ...op.data } : { ...op.data });
+            } else if (op.type === "update") {
+              const prev = docs.get(op.ref.path) || {};
+              docs.set(op.ref.path, { ...prev, ...op.data });
+            } else if (op.type === "delete") {
+              docs.delete(op.ref.path);
+            }
+          }
+        },
+      };
+    },
+    async runTransaction(fn) {
+      const txOps = [];
+      const tx = {
+        async get(target) {
+          if (typeof target.get === "function") return target.get();
+          throw new Error("Unsupported tx.get target");
+        },
+        set(ref, data, opts) {
+          txOps.push({ type: "set", ref, data, opts });
+        },
+        update(ref, data) {
+          txOps.push({ type: "update", ref, data });
+        },
+        delete(ref) {
+          txOps.push({ type: "delete", ref });
+        },
+      };
+      const result = await fn(tx);
+      for (const op of txOps) {
+        if (op.type === "set") {
+          const prev = docs.get(op.ref.path);
+          docs.set(op.ref.path, op.opts?.merge && prev ? { ...prev, ...op.data } : { ...op.data });
+        } else if (op.type === "update") {
+          const prev = docs.get(op.ref.path) || {};
+          docs.set(op.ref.path, { ...prev, ...op.data });
+        } else if (op.type === "delete") {
+          docs.delete(op.ref.path);
+        }
+      }
+      return result;
+    },
+    _docs: docs,
+  };
+
+  const auth = {
+    async verifyIdToken(tok) {
+      const decoded = tokens.get(tok);
+      if (!decoded) throw new Error("Invalid token");
+      return decoded;
+    },
+    async createUser(u) {
+      const uid = `uid-${authUsers.size + 1}`;
+      authUsers.set(uid, { uid, ...u });
+      return { uid, ...u };
+    },
+    async setCustomUserClaims(uid, claims) {
+      const u = authUsers.get(uid) || { uid };
+      u.customClaims = claims;
+      authUsers.set(uid, u);
+    },
+    async deleteUser(uid) {
+      authUsers.delete(uid);
+    },
+  };
+
+  return { db, auth };
+}
+
+describe("backend/server/skillnovaApi.mjs", () => {
+  it("rejects unauthenticated requests (401) and blocks student access to admin/staff endpoints (403)", async () => {
+    const { db, auth } = createInMemoryFirebase(
+      { "user_roles/s1": { role: "student" } },
+      { "tok-s1": { uid: "s1", email: "s1@student.skillnova.edu", role: "student" } },
+    );
+    const api = createSkillNovaApi({ auth, db, FieldValue: {}, env: {} });
+
+    const unauth = await api.dispatch({ method: "POST", action: "submitQuizAttempt", headers: {}, body: {} });
+    expect(unauth.status).toBe(401);
+
+    const forbiddenCreate = await api.dispatch({
+      method: "POST",
+      action: "createStudent",
+      headers: { authorization: "Bearer tok-s1" },
+      body: { username: "newguy", password: "Password123!", full_name: "New" },
+    });
+    expect(forbiddenCreate.status).toBe(403);
+
+    const forbiddenAudit = await api.dispatch({
+      method: "POST",
+      action: "recordAuditEvent",
+      headers: { authorization: "Bearer tok-s1" },
+      body: { action: "FORGED" },
+    });
+    expect(forbiddenAudit.status).toBe(403);
+  });
+
+  it("scores quiz server-side, hides answer keys while active, enforces idempotency & first-attempt lock, and ignores client score tampering", async () => {
+    const { db, auth } = createInMemoryFirebase(
+      {
+        "user_roles/s1": { role: "student" },
+        "profiles/s1": { id: "s1", full_name: "Alice" },
+        "quizzes/qz1": { id: "qz1", status: "active", course_id: "c1", total_marks: 10 },
+        "quiz_questions/q1": { quiz_id: "qz1", marks: 5, order_index: 1 },
+        "quiz_questions/q2": { quiz_id: "qz1", marks: 5, order_index: 2 },
+        "quiz_answer_keys/q1": { quiz_id: "qz1", question_id: "q1", correct_answer: "A" },
+        "quiz_answer_keys/q2": { quiz_id: "qz1", question_id: "q2", correct_answer: "B" },
+      },
+      { "tok-s1": { uid: "s1", email: "s1@student.skillnova.edu", role: "student" } },
+    );
+    const api = createSkillNovaApi({ auth, db, FieldValue: {}, env: {} });
+
+    // Attempt 1 (client tries to spoof score: 999 & uid: "other" — must be ignored!)
+    const res1 = await api.dispatch({
+      method: "POST",
+      action: "submitQuizAttempt",
+      headers: { authorization: "Bearer tok-s1" },
+      body: {
+        quiz_id: "qz1",
+        answers: { q1: "A", q2: "C" },
+        score: 999,
+        student_id: "other",
+        client_submission_id: "sub-id-0001",
+      },
+    });
+    expect(res1.status).toBe(200);
+    expect(res1.body.data.score).toBe(5);
+    expect(res1.body.data.total_marks).toBe(10);
+    expect(res1.body.data.is_first_attempt).toBe(true);
+    expect(res1.body.data.student_id).toBe("s1");
+    // Answer keys hidden while quiz is active
+    expect(res1.body.data.breakdown[0].correct_answer).toBeUndefined();
+
+    // Retry with same client_submission_id -> idempotent deduplicated response
+    const retry = await api.dispatch({
+      method: "POST",
+      action: "submitQuizAttempt",
+      headers: { authorization: "Bearer tok-s1" },
+      body: {
+        quiz_id: "qz1",
+        answers: { q1: "A", q2: "B" },
+        client_submission_id: "sub-id-0001",
+      },
+    });
+    expect(retry.status).toBe(200);
+    expect(retry.body.data.deduplicated).toBe(true);
+    expect(retry.body.data.attempt_id).toBe(res1.body.data.attempt_id);
+
+    // Second genuine submission -> is_first_attempt must be false
+    const res2 = await api.dispatch({
+      method: "POST",
+      action: "submitQuizAttempt",
+      headers: { authorization: "Bearer tok-s1" },
+      body: {
+        quiz_id: "qz1",
+        answers: { q1: "A", q2: "B" },
+        client_submission_id: "sub-id-0002",
+      },
+    });
+    expect(res2.status).toBe(200);
+    expect(res2.body.data.score).toBe(10);
+    expect(res2.body.data.is_first_attempt).toBe(false);
+  });
+
+  it("handles 50 simultaneous student quiz submissions accurately without failing or leaking data", async () => {
+    const seedDocs = {
+      "quizzes/qz1": { id: "qz1", status: "closed", course_id: "c1", total_marks: 10 },
+      "quiz_questions/q1": { quiz_id: "qz1", marks: 5, order_index: 1 },
+      "quiz_questions/q2": { quiz_id: "qz1", marks: 5, order_index: 2 },
+      "quiz_answer_keys/q1": { quiz_id: "qz1", question_id: "q1", correct_answer: "A" },
+      "quiz_answer_keys/q2": { quiz_id: "qz1", question_id: "q2", correct_answer: "B" },
+    };
+    const seedTokens = {};
+    for (let i = 1; i <= 50; i++) {
+      const uid = `student-${i}`;
+      seedDocs[`user_roles/${uid}`] = { role: "student" };
+      seedDocs[`profiles/${uid}`] = { id: uid, full_name: `Student ${i}` };
+      seedTokens[`tok-${i}`] = { uid, email: `${uid}@student.skillnova.edu`, role: "student" };
+    }
+
+    const { db, auth } = createInMemoryFirebase(seedDocs, seedTokens);
+    const api = createSkillNovaApi({ auth, db, FieldValue: {}, env: {} });
+
+    const results = await Promise.all(
+      Array.from({ length: 50 }, (_, idx) => {
+        const i = idx + 1;
+        return api.dispatch({
+          method: "POST",
+          action: "submitQuizAttempt",
+          headers: { authorization: `Bearer tok-${i}` },
+          body: {
+            quiz_id: "qz1",
+            answers: { q1: "A", q2: i % 2 === 0 ? "B" : "C" },
+            time_spent_seconds: 30 + i,
+            client_submission_id: `concurrent-${i}`,
+          },
+        });
+      }),
+    );
+
+    expect(results.every((r) => r.status === 200)).toBe(true);
+    expect(results.every((r) => r.body.data.is_first_attempt === true)).toBe(true);
+    expect(results.filter((r) => r.body.data.score === 10)).toHaveLength(25);
+    expect(results.filter((r) => r.body.data.score === 5)).toHaveLength(25);
+  });
+
+  it("allows admin to createStudent and super_admin via roles/{uid}, and authorizes cron scheduled releases", async () => {
+    const { db, auth } = createInMemoryFirebase(
+      {
+        "roles/sa1": { role: "super_admin" },
+        "user_roles/sa1": { role: "student" }, // conflicting lower doc must NOT strip super_admin
+        "courses/c1": { id: "c1", is_published: true },
+        "topics/t1": {
+          id: "t1",
+          release_status: "scheduled",
+          scheduled_release_at: "2020-01-01T00:00:00.000Z",
+          is_published: false,
+        },
+      },
+      { "tok-sa": { uid: "sa1", email: "skillnova09@gmail.com", role: "student" } },
+    );
+    const api = createSkillNovaApi({ auth, db, FieldValue: {}, env: { CRON_SECRET: "cron-ok" } });
+
+    const createRes = await api.dispatch({
+      method: "POST",
+      action: "createStudent",
+      headers: { authorization: "Bearer tok-sa" },
+      body: {
+        username: "student_new",
+        password: "Password123!",
+        full_name: "New Student",
+        course_ids: ["c1"],
+      },
+    });
+    expect(createRes.status).toBe(200);
+    expect(createRes.body.data.user.username).toBe("student_new");
+
+    const badCron = await api.dispatch({
+      method: "POST",
+      action: "processScheduledReleases",
+      headers: { "x-cron-secret": "wrong" },
+      body: {},
+    });
+    expect(badCron.status).toBe(401);
+
+    const okCron = await api.dispatch({
+      method: "POST",
+      action: "processScheduledReleases",
+      headers: { "x-cron-secret": "cron-ok" },
+      body: {},
+    });
+    expect(okCron.status).toBe(200);
+    expect(db._docs.get("topics/t1").release_status).toBe("released");
+  });
+
+  it("supports Vercel Cron GET Bearer CRON_SECRET, blocks GET on normal actions, protects super_admin, and routes via api/[action].mjs", async () => {
+    const { auth, db } = createInMemoryFirebase(
+      {
+        "topics/t2": {
+          id: "t2",
+          release_status: "scheduled",
+          scheduled_release_at: "2020-01-01T00:00:00.000Z",
+          is_published: false,
+        },
+      },
+      {
+        "tok-adm": { uid: "adm1", email: "adm1@skillnova.edu", role: "admin" },
+      },
+    );
+    const api = createSkillNovaApi({
+      auth,
+      db,
+      FieldValue: {},
+      env: { CRON_SECRET: "vercel-cron-secret", ALLOWED_ORIGINS: "https://skillnova.vercel.app" },
+    });
+
+    // Normal actions reject GET (405)
+    const getNormal = await api.dispatch({ method: "GET", action: "createStudent", headers: {} });
+    expect(getNormal.status).toBe(405);
+
+    // Vercel Cron GET with wrong secret rejects (401) even if admin token isn't checked
+    const badCronGet = await api.dispatch({
+      method: "GET",
+      action: "processScheduledReleases",
+      headers: { authorization: "Bearer wrong-secret" },
+    });
+    expect(badCronGet.status).toBe(401);
+
+    // Vercel Cron GET with valid Authorization: Bearer <CRON_SECRET> succeeds
+    const okCronGet = await api.dispatch({
+      method: "GET",
+      action: "processScheduledReleases",
+      headers: { authorization: "Bearer vercel-cron-secret" },
+    });
+    expect(okCronGet.status).toBe(200);
+    expect(db._docs.get("topics/t2").release_status).toBe("released");
+
+    // Protected Super Admin cannot be deleted
+    const delProtected = await api.dispatch({
+      method: "POST",
+      action: "deleteStudent",
+      headers: { authorization: "Bearer tok-adm" },
+      body: { student_user_id: PROTECTED_SUPER_ADMIN_UID },
+    });
+    expect(delProtected.status).toBe(400);
+    expect(delProtected.body.error.code).toBe("failed-precondition");
+
+    // Vercel catch-all handler routing + malformed JSON handling
+    const vercelHandler = createVercelHandler(async () => api);
+    const makeMockRes = () => {
+      const out = { statusCode: 200, headers: {}, jsonBody: undefined, ended: false };
+      return {
+        out,
+        setHeader(k, v) {
+          out.headers[k] = v;
+        },
+        status(code) {
+          out.statusCode = code;
+          return this;
+        },
+        json(payload) {
+          out.jsonBody = payload;
+          return this;
+        },
+        end() {
+          out.ended = true;
+          return this;
+        },
+      };
+    };
+
+    const healthRes = makeMockRes();
+    await vercelHandler({ method: "GET", query: { action: "health" }, headers: { origin: "https://skillnova.vercel.app" } }, healthRes);
+    expect(healthRes.out.statusCode).toBe(200);
+    expect(healthRes.out.jsonBody).toEqual({ ok: true, mode: "spark-external-api" });
+    expect(healthRes.out.headers["Access-Control-Allow-Origin"]).toBe("https://skillnova.vercel.app");
+
+    const badJsonRes = makeMockRes();
+    await vercelHandler({ method: "POST", query: { action: "createStudent" }, headers: {}, body: "{bad-json" }, badJsonRes);
+    expect(badJsonRes.out.statusCode).toBe(400);
+    expect(badJsonRes.out.jsonBody.error.code).toBe("invalid-json");
+  });
+});

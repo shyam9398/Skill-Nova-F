@@ -1,0 +1,77 @@
+rules_version = '2';
+
+service firebase.storage {
+  match /b/{bucket}/o {
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isStaff() {
+      return isSignedIn() && (
+        request.auth.token.role == 'admin' ||
+        request.auth.token.role == 'sub_admin'
+      );
+    }
+
+    function isValidSize(maxMb) {
+      return request.resource != null && request.resource.size <= maxMb * 1024 * 1024;
+    }
+
+    // 1. course-materials (PPTs, PDFs, notes, docs)
+    match /course-materials/{allPaths=**} {
+      allow read: if isSignedIn();
+      allow create, update: if isStaff() && isValidSize(100);
+      allow delete: if isStaff();
+    }
+
+    // 2. course-roadmaps (public roadmap images & thumbnails)
+    match /course-roadmaps/{allPaths=**} {
+      allow read: if true;
+      allow create, update: if isStaff() && isValidSize(20) && request.resource.contentType.matches('image/.*');
+      allow delete: if isStaff();
+    }
+
+    // 3. saturday-special-materials (authenticated student access, staff write)
+    match /saturday-special-materials/{allPaths=**} {
+      allow read: if isSignedIn();
+      allow create, update: if isStaff() && isValidSize(100);
+      allow delete: if isStaff();
+    }
+
+    // 4. project-showcase (public landing showcase images)
+    match /project-showcase/{allPaths=**} {
+      allow read: if true;
+      allow create, update: if isStaff() && isValidSize(10) && request.resource.contentType.matches('image/.*');
+      allow delete: if isStaff();
+    }
+
+    // 5. user-avatars (public read, owner or staff write/delete)
+    match /user-avatars/{fileName} {
+      allow read: if true;
+      allow create, update: if isSignedIn() && isValidSize(5) &&
+        request.resource.contentType.matches('image/.*') &&
+        (fileName.matches(request.auth.uid + '\\..*') || isStaff());
+      allow delete: if isSignedIn() &&
+        (fileName.matches(request.auth.uid + '\\..*') || isStaff());
+    }
+
+    // 6. ai-docs (private staff-only)
+    match /ai-docs/{allPaths=**} {
+      allow read, delete: if isStaff();
+      allow create, update: if isStaff() && isValidSize(50);
+    }
+
+    // 7. skillnova-form-submissions (private payment proofs & form uploads)
+    match /skillnova-form-submissions/{allPaths=**} {
+      allow read, update, delete: if isStaff();
+      allow create: if isValidSize(20);
+    }
+
+    // 8. skillnova-forms-assets (public form banners/QR assets)
+    match /skillnova-forms-assets/{allPaths=**} {
+      allow read: if true;
+      allow create, update: if isStaff() && isValidSize(20);
+      allow delete: if isStaff();
+    }
+  }
+}

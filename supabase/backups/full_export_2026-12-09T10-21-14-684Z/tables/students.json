@@ -1,0 +1,82 @@
+[
+  {
+    "id": "fd68533e-3930-43eb-a07a-3154b0da21f9",
+    "user_id": "2d2fd197-d2d8-48a7-88ab-0672e7607376",
+    "college": "SkillNova Institute",
+    "branch": "Computer Science",
+    "year_of_study": "Year 1",
+    "batch_year": null,
+    "status": "active",
+    "created_at": "2026-12-08T13:52:45.69958+00:00"
+  },
+  {
+    "id": "a668fda4-b144-40bb-becf-c18d469e9ba8",
+    "user_id": "3ed7f66c-fd3c-4c4a-ad8d-fff281af411e",
+    "college": "SkillNova Institute",
+    "branch": "Computer Science",
+    "year_of_study": "Year 1",
+    "batch_year": null,
+    "status": "active",
+    "created_at": "2026-11-05T19:28:29.880481+00:00"
+  },
+  {
+    "id": "18e0a7ee-d8cd-4468-b233-d1a3d6a438b8",
+    "user_id": "5482b0f9-1a03-4e99-a130-966dcbe46a1e",
+    "college": "SkillNova Institute",
+    "branch": "Computer Science",
+    "year_of_study": "Year 1",
+    "batch_year": null,
+    "status": "active",
+    "created_at": "2026-12-08T16:34:34.542855+00:00"
+  },
+  {
+    "id": "f1a85154-dc06-4c49-97dd-8004b0f5b424",
+    "user_id": "54f258c1-d6a8-4d98-b80a-a1a71df9af66",
+    "college": "SkillNova Institute",
+    "branch": "Computer Science",
+    "year_of_study": "Year 1",
+    "batch_year": null,
+    "status": "active",
+    "created_at": "2026-12-08T16:43:55.39677+00:00"
+  },
+  {
+    "id": "4266cddc-ca91-481a-8708-13153c6f719a",
+    "user_id": "62a38e17-901e-46c2-9453-6007f761f356",
+    "college": "SkillNova Institute",
+    "branch": "Computer Science",
+    "year_of_study": "Year 1",
+    "batch_year": null,
+    "status": "active",
+    "created_at": "2026-12-08T13:53:40.185866+00:00"
+  },
+  {
+    "id": "b52fc981-b3f6-48c3-9f85-10239755e8e0",
+    "user_id": "6cdb5bbd-2c5b-428b-a70c-8c2e959711bd",
+    "college": "SkillNova Institute",
+    "branch": "Computer Science",
+    "year_of_study": "Year 1",
+    "batch_year": null,
+    "status": "active",
+    "created_at": "2026-11-21T06:19:02.904045+00:00"
+  },
+  {
+    "id": "027c8e5c-fd09-4ae8-a324-bc40295b03dc",
+    "user_id": "7c86b098-a2c1-4efd-b92c-debbb2f0d4b2",
+    "college": "SkillNova Institute",
+    "branch": "Computer Science",
+    "year_of_study": "Year 1",
+    "batch_year": null,
+    "status": "active",
+    "created_at": "2026-12-08T16:50:19.123445+00:00"
+  },
+  {
+    "id": "fb685dd3-a695-497d-bd00-1adac617378c",
+    "user_id": "a1aadf6a-349f-4fdb-9f10-8b2be22209b5",
+    "college": "SkillNova Institute",
+    "branch": "Computer Science",
+    "year_of_study": "Year 1",
+    "batch_year": null,
+    "status": "active",
+    "created_at": "2026-11-16T15:03:57.955187+00:00"
+  }
+]

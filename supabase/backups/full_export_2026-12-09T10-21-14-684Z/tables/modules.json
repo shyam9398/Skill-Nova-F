@@ -1,0 +1,162 @@
+[
+  {
+    "id": "0a3b4a28-5793-4450-b883-d136913731e3",
+    "course_id": "76a40ee5-0fe1-49b2-8850-170e29f334f4",
+    "title": "Boolean Values & Logical Operators",
+    "description": "",
+    "order_index": 6,
+    "created_at": "2026-11-30T11:00:48.679617+00:00"
+  },
+  {
+    "id": "1144cf5e-c38a-45ac-aa38-ce8df2b1781e",
+    "course_id": "76a40ee5-0fe1-49b2-8850-170e29f334f4",
+    "title": "while Loops, break & continue",
+    "description": "",
+    "order_index": 9,
+    "created_at": "2026-11-30T11:01:18.498425+00:00"
+  },
+  {
+    "id": "12a7ba17-4be9-4319-9be9-51bf2c463044",
+    "course_id": "76a40ee5-0fe1-49b2-8850-170e29f334f4",
+    "title": "User Input (input()) & Type Conversion",
+    "description": "",
+    "order_index": 3,
+    "created_at": "2026-11-30T10:58:57.203439+00:00"
+  },
+  {
+    "id": "44959b4d-2bae-475c-9bc8-22451570b065",
+    "course_id": "76a40ee5-0fe1-49b2-8850-170e29f334f4",
+    "title": "Strings & String Operations",
+    "description": "",
+    "order_index": 5,
+    "created_at": "2026-11-30T10:59:17.59003+00:00"
+  },
+  {
+    "id": "45112bf0-4750-4ddc-9226-9fa52901edb8",
+    "course_id": "76a40ee5-0fe1-49b2-8850-170e29f334f4",
+    "title": "List & Dictionary Comprehensions",
+    "description": "",
+    "order_index": 16,
+    "created_at": "2026-11-30T11:02:50.696203+00:00"
+  },
+  {
+    "id": "59ae3487-d5dd-414a-a173-cef23dcec1c7",
+    "course_id": "76a40ee5-0fe1-49b2-8850-170e29f334f4",
+    "title": "Dictionaries",
+    "description": "",
+    "order_index": 13,
+    "created_at": "2026-11-30T11:02:06.562738+00:00"
+  },
+  {
+    "id": "64b896c2-ad2f-4bb3-930c-04a1ea047ef0",
+    "course_id": "76a40ee5-0fe1-49b2-8850-170e29f334f4",
+    "title": "Operators & Expressions",
+    "description": "",
+    "order_index": 4,
+    "created_at": "2026-11-30T10:59:06.791835+00:00"
+  },
+  {
+    "id": "68e7a628-dec1-4195-8eba-95e1f71bc4a9",
+    "course_id": "76a40ee5-0fe1-49b2-8850-170e29f334f4",
+    "title": "Revision, Coding Assessment & Mini-Project Clinic",
+    "description": "",
+    "order_index": 20,
+    "created_at": "2026-11-30T11:03:38.474314+00:00"
+  },
+  {
+    "id": "6a73e4a6-8df6-40d5-a1ac-35956a662e6f",
+    "course_id": "76a40ee5-0fe1-49b2-8850-170e29f334f4",
+    "title": "File Handling",
+    "description": "",
+    "order_index": 18,
+    "created_at": "2026-11-30T11:03:12.866684+00:00"
+  },
+  {
+    "id": "6a9668ec-c67b-4622-908f-6bc8c8139571",
+    "course_id": "76a40ee5-0fe1-49b2-8850-170e29f334f4",
+    "title": "Tuples & Sets",
+    "description": "",
+    "order_index": 12,
+    "created_at": "2026-11-30T11:01:57.618344+00:00"
+  },
+  {
+    "id": "6b9d6b15-f070-4460-9031-ab226b5a2483",
+    "course_id": "76a40ee5-0fe1-49b2-8850-170e29f334f4",
+    "title": "for Loops & range()",
+    "description": "",
+    "order_index": 8,
+    "created_at": "2026-11-30T11:01:09.022273+00:00"
+  },
+  {
+    "id": "8b60ba58-861c-4c67-89bd-166db8e1ca56",
+    "course_id": "76a40ee5-0fe1-49b2-8850-170e29f334f4",
+    "title": "Nested Conditions, Nested Loops & Logic Practice",
+    "description": "",
+    "order_index": 10,
+    "created_at": "2026-11-30T11:01:30.26403+00:00"
+  },
+  {
+    "id": "a3fab95f-5c7e-4b80-8787-793506db8b69",
+    "course_id": "76a40ee5-0fe1-49b2-8850-170e29f334f4",
+    "title": "Python Setup, print(), Comments & First Program",
+    "description": "",
+    "order_index": 1,
+    "created_at": "2026-11-30T12:36:34.456076+00:00"
+  },
+  {
+    "id": "b3764764-d9bf-45c9-b7c9-58d571844d9d",
+    "course_id": "76a40ee5-0fe1-49b2-8850-170e29f334f4",
+    "title": "Variables, Naming Rules & Data Types",
+    "description": "",
+    "order_index": 2,
+    "created_at": "2026-11-30T10:58:33.324915+00:00"
+  },
+  {
+    "id": "b6bbcaf5-a87c-4501-9427-eae7739eb852",
+    "course_id": "76a40ee5-0fe1-49b2-8850-170e29f334f4",
+    "title": "if, elif & else",
+    "description": "",
+    "order_index": 7,
+    "created_at": "2026-11-30T11:00:58.453029+00:00"
+  },
+  {
+    "id": "be2fa633-6bf4-46d6-ac67-c5b4cc43f8cc",
+    "course_id": "76a40ee5-0fe1-49b2-8850-170e29f334f4",
+    "title": "Modules & Python Standard Library",
+    "description": "",
+    "order_index": 19,
+    "created_at": "2026-11-30T11:03:25.714636+00:00"
+  },
+  {
+    "id": "be5756de-1977-4f50-8aab-340ddce925a1",
+    "course_id": "76a40ee5-0fe1-49b2-8850-170e29f334f4",
+    "title": "Exception Handling (try, except, else, finally)",
+    "description": "",
+    "order_index": 17,
+    "created_at": "2026-11-30T11:03:00.926561+00:00"
+  },
+  {
+    "id": "d705c320-6e8e-4695-9fa7-d541320e8914",
+    "course_id": "76a40ee5-0fe1-49b2-8850-170e29f334f4",
+    "title": "Functions (def, Parameters & Return Values)",
+    "description": "",
+    "order_index": 14,
+    "created_at": "2026-11-30T11:02:18.233278+00:00"
+  },
+  {
+    "id": "e0947832-ce67-4e79-ac11-bbcb9d8a709a",
+    "course_id": "76a40ee5-0fe1-49b2-8850-170e29f334f4",
+    "title": "Scope, Default Arguments & Function Problem-Solving",
+    "description": "",
+    "order_index": 15,
+    "created_at": "2026-11-30T11:02:29.725054+00:00"
+  },
+  {
+    "id": "e6d88ced-75f2-45a1-bb2c-673bc1d501f2",
+    "course_id": "76a40ee5-0fe1-49b2-8850-170e29f334f4",
+    "title": "Lists",
+    "description": "",
+    "order_index": 11,
+    "created_at": "2026-11-30T11:01:45.523363+00:00"
+  }
+]

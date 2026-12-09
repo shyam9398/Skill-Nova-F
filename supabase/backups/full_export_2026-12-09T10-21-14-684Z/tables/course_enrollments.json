@@ -1,0 +1,65 @@
+[
+  {
+    "id": "033e4809-7e14-4807-a20d-0b473cbe421d",
+    "course_id": "76a40ee5-0fe1-49b2-8850-170e29f334f4",
+    "student_id": "7c86b098-a2c1-4efd-b92c-debbb2f0d4b2",
+    "enrolled_at": "2026-12-08T16:51:09.20654+00:00",
+    "status": "enrolled"
+  },
+  {
+    "id": "23c1acc4-7f66-4dbc-9c71-f0e96ff018e6",
+    "course_id": "76a40ee5-0fe1-49b2-8850-170e29f334f4",
+    "student_id": "a1aadf6a-349f-4fdb-9f10-8b2be22209b5",
+    "enrolled_at": "2026-12-06T06:50:09.309658+00:00",
+    "status": "enrolled"
+  },
+  {
+    "id": "2806a8ee-5055-4903-95f1-fc60efb631aa",
+    "course_id": "76a40ee5-0fe1-49b2-8850-170e29f334f4",
+    "student_id": "54f258c1-d6a8-4d98-b80a-a1a71df9af66",
+    "enrolled_at": "2026-12-08T16:51:15.422537+00:00",
+    "status": "enrolled"
+  },
+  {
+    "id": "38405934-911f-4d51-9212-1bda2064dd30",
+    "course_id": "76a40ee5-0fe1-49b2-8850-170e29f334f4",
+    "student_id": "6cdb5bbd-2c5b-428b-a70c-8c2e959711bd",
+    "enrolled_at": "2026-11-30T06:57:36.783282+00:00",
+    "status": "enrolled"
+  },
+  {
+    "id": "654b7086-8b6b-4031-bec4-f4650f836549",
+    "course_id": "76a40ee5-0fe1-49b2-8850-170e29f334f4",
+    "student_id": "62a38e17-901e-46c2-9453-6007f761f356",
+    "enrolled_at": "2026-12-08T16:51:40.45206+00:00",
+    "status": "enrolled"
+  },
+  {
+    "id": "886dc692-7edd-432f-b04d-a450cc2b2302",
+    "course_id": "76a40ee5-0fe1-49b2-8850-170e29f334f4",
+    "student_id": "2d2fd197-d2d8-48a7-88ab-0672e7607376",
+    "enrolled_at": "2026-12-08T16:51:28.212318+00:00",
+    "status": "enrolled"
+  },
+  {
+    "id": "a541ff64-3b37-48d1-bb60-86af68ee1896",
+    "course_id": "76a40ee5-0fe1-49b2-8850-170e29f334f4",
+    "student_id": "3ed7f66c-fd3c-4c4a-ad8d-fff281af411e",
+    "enrolled_at": "2026-11-30T06:59:42.032003+00:00",
+    "status": "enrolled"
+  },
+  {
+    "id": "a7211fce-3d58-43f9-8543-2dbbe0be4eb8",
+    "course_id": "76a40ee5-0fe1-49b2-8850-170e29f334f4",
+    "student_id": "5482b0f9-1a03-4e99-a130-966dcbe46a1e",
+    "enrolled_at": "2026-12-08T16:51:34.783219+00:00",
+    "status": "enrolled"
+  },
+  {
+    "id": "d9f0949b-b8be-4cd6-a6af-88029b3dcd2f",
+    "course_id": "76a40ee5-0fe1-49b2-8850-170e29f334f4",
+    "student_id": "2f2531bc-3415-45f3-81b7-8f0dfd3225de",
+    "enrolled_at": "2026-12-08T16:51:29.610781+00:00",
+    "status": "enrolled"
+  }
+]

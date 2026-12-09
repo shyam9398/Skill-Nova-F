@@ -1,0 +1,145 @@
+{
+  "indexes": [
+    {
+      "collectionGroup": "student_activities",
+      "queryScope": "COLLECTION",
+      "fields": [
+        { "fieldPath": "student_id", "order": "ASCENDING" },
+        { "fieldPath": "created_at", "order": "DESCENDING" }
+      ]
+    },
+    {
+      "collectionGroup": "quiz_attempts",
+      "queryScope": "COLLECTION",
+      "fields": [
+        { "fieldPath": "student_id", "order": "ASCENDING" },
+        { "fieldPath": "completed_at", "order": "DESCENDING" }
+      ]
+    },
+    {
+      "collectionGroup": "quiz_attempts",
+      "queryScope": "COLLECTION",
+      "fields": [
+        { "fieldPath": "quiz_id", "order": "ASCENDING" },
+        { "fieldPath": "is_first_attempt", "order": "ASCENDING" },
+        { "fieldPath": "score", "order": "DESCENDING" },
+        { "fieldPath": "accuracy", "order": "DESCENDING" },
+        { "fieldPath": "time_spent_seconds", "order": "ASCENDING" }
+      ]
+    },
+    {
+      "collectionGroup": "quizzes",
+      "queryScope": "COLLECTION",
+      "fields": [
+        { "fieldPath": "status", "order": "ASCENDING" },
+        { "fieldPath": "start_time", "order": "ASCENDING" }
+      ]
+    },
+    {
+      "collectionGroup": "quizzes",
+      "queryScope": "COLLECTION",
+      "fields": [
+        { "fieldPath": "status", "order": "ASCENDING" },
+        { "fieldPath": "end_time", "order": "ASCENDING" }
+      ]
+    },
+    {
+      "collectionGroup": "learning_resources",
+      "queryScope": "COLLECTION",
+      "fields": [
+        { "fieldPath": "release_status", "order": "ASCENDING" },
+        { "fieldPath": "scheduled_release_at", "order": "ASCENDING" }
+      ]
+    },
+    {
+      "collectionGroup": "presentations",
+      "queryScope": "COLLECTION",
+      "fields": [
+        { "fieldPath": "release_status", "order": "ASCENDING" },
+        { "fieldPath": "scheduled_release_at", "order": "ASCENDING" }
+      ]
+    },
+    {
+      "collectionGroup": "topics",
+      "queryScope": "COLLECTION",
+      "fields": [
+        { "fieldPath": "release_status", "order": "ASCENDING" },
+        { "fieldPath": "scheduled_release_at", "order": "ASCENDING" }
+      ]
+    },
+    {
+      "collectionGroup": "flashcards",
+      "queryScope": "COLLECTION",
+      "fields": [
+        { "fieldPath": "release_status", "order": "ASCENDING" },
+        { "fieldPath": "scheduled_release_at", "order": "ASCENDING" }
+      ]
+    },
+    {
+      "collectionGroup": "interview_questions",
+      "queryScope": "COLLECTION",
+      "fields": [
+        { "fieldPath": "release_status", "order": "ASCENDING" },
+        { "fieldPath": "scheduled_release_at", "order": "ASCENDING" }
+      ]
+    },
+    {
+      "collectionGroup": "saturday_special",
+      "queryScope": "COLLECTION",
+      "fields": [
+        { "fieldPath": "release_status", "order": "ASCENDING" },
+        { "fieldPath": "scheduled_release_at", "order": "ASCENDING" }
+      ]
+    },
+    {
+      "collectionGroup": "saturday_special_resources",
+      "queryScope": "COLLECTION",
+      "fields": [
+        { "fieldPath": "release_status", "order": "ASCENDING" },
+        { "fieldPath": "scheduled_release_at", "order": "ASCENDING" }
+      ]
+    },
+    {
+      "collectionGroup": "student_saved_codes",
+      "queryScope": "COLLECTION",
+      "fields": [
+        { "fieldPath": "student_id", "order": "ASCENDING" },
+        { "fieldPath": "updated_at", "order": "DESCENDING" }
+      ]
+    },
+    {
+      "collectionGroup": "quiz_questions",
+      "queryScope": "COLLECTION",
+      "fields": [
+        { "fieldPath": "quiz_id", "order": "ASCENDING" },
+        { "fieldPath": "order_index", "order": "ASCENDING" }
+      ]
+    },
+    {
+      "collectionGroup": "notifications",
+      "queryScope": "COLLECTION",
+      "fields": [
+        { "fieldPath": "user_id", "order": "ASCENDING" },
+        { "fieldPath": "created_at", "order": "DESCENDING" }
+      ]
+    },
+    {
+      "collectionGroup": "form_questions",
+      "queryScope": "COLLECTION",
+      "fields": [
+        { "fieldPath": "form_id", "order": "ASCENDING" },
+        { "fieldPath": "is_archived", "order": "ASCENDING" },
+        { "fieldPath": "order_index", "order": "ASCENDING" }
+      ]
+    },
+    {
+      "collectionGroup": "form_sections",
+      "queryScope": "COLLECTION",
+      "fields": [
+        { "fieldPath": "form_id", "order": "ASCENDING" },
+        { "fieldPath": "order_index", "order": "ASCENDING" }
+      ]
+    }
+  ],
+  "fieldOverrides": []
+}

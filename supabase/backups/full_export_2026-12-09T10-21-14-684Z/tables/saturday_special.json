@@ -1,0 +1,24 @@
+[
+  {
+    "id": "972d02bc-dba7-458c-92ba-8ce4e037a2c5",
+    "title": "AI TOOLS",
+    "category": "Generative AI",
+    "description": "About AI Tools and how to use them to make projects.\nHow to prompt to AI agents to get output efficiently.\nDifferent type of AI Tools",
+    "speaker": "Guest Specialist",
+    "speaker_role": "Industry Expert",
+    "session_date": "2026-12-05T00:00:00+00:00",
+    "cover_image": "https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?w=800&auto=format&fit=crop&q=80",
+    "recording_url": "https://youtu.be/dsg7DuQ8Rh0?si=V3_LuznawsDELAHO",
+    "slides_url": "",
+    "resources_url": "",
+    "is_upcoming": true,
+    "created_at": "2026-12-05T16:38:27.491348+00:00",
+    "release_status": "released",
+    "scheduled_release_at": null,
+    "is_published": true,
+    "ppt_url": "",
+    "notes_url": "",
+    "doc_url": "",
+    "updated_at": "2026-12-05T16:38:27.491348+00:00"
+  }
+]

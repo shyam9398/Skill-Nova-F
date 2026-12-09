@@ -1,0 +1,112 @@
+[
+  {
+    "id": "2d2fd197-d2d8-48a7-88ab-0672e7607376",
+    "email": "charan1@student.skillnova.edu",
+    "full_name": "charan",
+    "avatar_url": "https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=150",
+    "created_at": "2026-12-08T13:52:44.08183+00:00",
+    "updated_at": "2026-12-08T13:52:45.079446+00:00",
+    "username": "charan1",
+    "theme_preference": "light",
+    "phone_number": "9133687225"
+  },
+  {
+    "id": "2f2531bc-3415-45f3-81b7-8f0dfd3225de",
+    "email": "manoj@student.skillnova.edu",
+    "full_name": "Manoj",
+    "avatar_url": "https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=150",
+    "created_at": "2026-12-08T10:21:40.245594+00:00",
+    "updated_at": "2026-12-08T10:21:54.275404+00:00",
+    "username": "Manoj",
+    "theme_preference": "light",
+    "phone_number": "1234567899"
+  },
+  {
+    "id": "3ed7f66c-fd3c-4c4a-ad8d-fff281af411e",
+    "email": "shyammm@student.skillnova.edu",
+    "full_name": "gg",
+    "avatar_url": "https://ktjnzjhypwwtpciikwnf.supabase.co/storage/v1/object/public/user-avatars/3ed7f66c-fd3c-4c4a-ad8d-fff281af411e.jpeg",
+    "created_at": "2026-11-05T19:28:29.085546+00:00",
+    "updated_at": "2026-12-08T10:07:59.125427+00:00",
+    "username": "shyammm",
+    "theme_preference": "dark",
+    "phone_number": "1245456789"
+  },
+  {
+    "id": "5482b0f9-1a03-4e99-a130-966dcbe46a1e",
+    "email": "sss@student.skillnova.edu",
+    "full_name": "ss",
+    "avatar_url": "https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=150",
+    "created_at": "2026-12-08T16:34:33.329073+00:00",
+    "updated_at": "2026-12-08T16:34:33.673432+00:00",
+    "username": "sss",
+    "theme_preference": "light",
+    "phone_number": "1234567899"
+  },
+  {
+    "id": "54f258c1-d6a8-4d98-b80a-a1a71df9af66",
+    "email": "nik@student.skillnova.edu",
+    "full_name": "n",
+    "avatar_url": "https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=150",
+    "created_at": "2026-12-08T16:43:54.004913+00:00",
+    "updated_at": "2026-12-08T16:43:54.603978+00:00",
+    "username": "nik",
+    "theme_preference": "light",
+    "phone_number": "7894561230"
+  },
+  {
+    "id": "62a38e17-901e-46c2-9453-6007f761f356",
+    "email": "manoj1@student.skillnova.edu",
+    "full_name": "manoj",
+    "avatar_url": "https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=150",
+    "created_at": "2026-12-08T13:53:37.921909+00:00",
+    "updated_at": "2026-12-08T16:44:52.69819+00:00",
+    "username": "manoj1",
+    "theme_preference": "dark",
+    "phone_number": "7894561230"
+  },
+  {
+    "id": "6c1e1aca-b160-42e0-83db-8bc804b6e69b",
+    "email": "skillnova09@gmail.com",
+    "full_name": "SkillNova Admin",
+    "avatar_url": null,
+    "created_at": "2026-11-02T10:32:30.013431+00:00",
+    "updated_at": "2026-12-06T06:46:30.351886+00:00",
+    "username": null,
+    "theme_preference": "dark",
+    "phone_number": null
+  },
+  {
+    "id": "6cdb5bbd-2c5b-428b-a70c-8c2e959711bd",
+    "email": "mohann@student.skillnova.edu",
+    "full_name": "mohan",
+    "avatar_url": "https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=150",
+    "created_at": "2026-11-21T06:19:02.128643+00:00",
+    "updated_at": "2026-12-01T14:17:29.574956+00:00",
+    "username": "mohann",
+    "theme_preference": "dark",
+    "phone_number": "1233456789"
+  },
+  {
+    "id": "7c86b098-a2c1-4efd-b92c-debbb2f0d4b2",
+    "email": "abhiram@student.skillnova.edu",
+    "full_name": "abhi",
+    "avatar_url": "https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=150",
+    "created_at": "2026-12-08T16:50:17.647091+00:00",
+    "updated_at": "2026-12-08T16:53:48.066089+00:00",
+    "username": "abhiram",
+    "theme_preference": "dark",
+    "phone_number": "1234568970"
+  },
+  {
+    "id": "a1aadf6a-349f-4fdb-9f10-8b2be22209b5",
+    "email": "yash@student.skillnova.edu",
+    "full_name": "yash",
+    "avatar_url": "https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=150",
+    "created_at": "2026-11-16T15:03:57.131303+00:00",
+    "updated_at": "2026-11-16T15:03:57.364712+00:00",
+    "username": "yash",
+    "theme_preference": "light",
+    "phone_number": "123467890"
+  }
+]

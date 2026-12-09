@@ -1,0 +1,26 @@
+[
+  {
+    "id": "30000000-0000-4000-8000-000000000001",
+    "demo_video_url": "https://drive.google.com/file/d/1g6x12D8srtGe1vsi10RLa9KQAtX782N1/view?usp=drivesdk",
+    "demo_video_title": "SkillNova Experience • Demo Teaching Video",
+    "demo_video_description": "Discover how SkillNova transforms software careers with 3D mountain journeys, client-side Python 3 WebAssembly coding labs, and direct industry mentorship.",
+    "demo_video_is_active": true,
+    "whatsapp_group_url": "https://chat.whatsapp.com/GAGHVJuEPe8FKKUNkb5ixw?s=cl&p=a&iam=2",
+    "whatsapp_qr_code_url": "https://api.qrserver.com/v1/create-qr-code/?size=300x300&data=https%3A%2F%2Fchat.whatsapp.com%2FGAGHVJuEPe8FKKUNkb5ixw%3Fs%3Dcl%26p%3Da%26iam%3D2",
+    "whatsapp_is_active": true,
+    "whatsapp_display_name": "Official WhatsApp Community",
+    "instagram_url": "https://www.instagram.com/skillnova_1?rpxt=NDc5aXcwZGJ6MjR4",
+    "instagram_is_active": true,
+    "instagram_display_name": "Instagram @skillnova_edu",
+    "linkedin_url": "https://linkedin.com/company/skillnova",
+    "linkedin_is_active": true,
+    "linkedin_display_name": "LinkedIn @skillnova",
+    "updated_at": "2026-11-05T15:36:03.979263+00:00",
+    "live_meeting_url": "https://meet.google.com/irn-teqc-jpp",
+    "live_meeting_title": "Daily Engineering Cohort Masterclass",
+    "live_meeting_time": "Everyday at 07:00 PM IST",
+    "live_meeting_is_active": true,
+    "live_meeting_is_daily_recurring": true,
+    "live_meeting_updated_at": "2026-11-05T15:36:05.009+00:00"
+  }
+]

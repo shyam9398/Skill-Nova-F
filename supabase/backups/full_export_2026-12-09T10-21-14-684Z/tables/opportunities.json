@@ -1,0 +1,106 @@
+[
+  {
+    "id": "232f063d-c9a5-4179-806d-9e4dfac82198",
+    "title": "skillnova",
+    "organization": "sk",
+    "category": "internship",
+    "description": "hha",
+    "eligibility": "Open to all students",
+    "required_skills": [
+      "React",
+      "TypeScript",
+      "Node.js"
+    ],
+    "location": "Remote / Bengaluru",
+    "is_remote": true,
+    "stipend_salary": "₹45,000 / month",
+    "deadline": "2026-12-15",
+    "apply_url": "https://careers.example.com",
+    "is_featured": true,
+    "created_at": "2026-11-30T07:46:57.145801+00:00"
+  },
+  {
+    "id": "60000000-0000-4000-8000-000000000001",
+    "title": "Software Engineer Intern - Distributed Systems",
+    "organization": "Google India",
+    "category": "internship",
+    "description": "Join the core infrastructure team to build highly scalable backend services, caching tiers, and distributed storage engines using Go, C++, and PostgreSQL.",
+    "eligibility": "2026/2027 Batch Graduates",
+    "required_skills": [
+      "Go",
+      "PostgreSQL",
+      "Distributed Systems",
+      "Algorithms"
+    ],
+    "location": "Bengaluru / Hyderabad",
+    "is_remote": false,
+    "stipend_salary": "₹1,20,000 / month",
+    "deadline": "2026-12-15",
+    "apply_url": "https://careers.google.com/jobs/results/",
+    "is_featured": true,
+    "created_at": "2026-11-02T18:21:03.983513+00:00"
+  },
+  {
+    "id": "60000000-0000-4000-8000-000000000002",
+    "title": "Full Stack Engineering Intern",
+    "organization": "Atlassian",
+    "category": "internship",
+    "description": "Collaborate on mission-critical features within Jira and Confluence, architecting React 19 micro-frontends and robust GraphQL / Node.js services.",
+    "eligibility": "B.Tech/B.E. 3rd or 4th Year",
+    "required_skills": [
+      "React",
+      "TypeScript",
+      "Node.js",
+      "GraphQL"
+    ],
+    "location": "Bengaluru (Hybrid)",
+    "is_remote": true,
+    "stipend_salary": "₹90,000 / month",
+    "deadline": "2026-11-30",
+    "apply_url": "https://www.atlassian.com/company/careers",
+    "is_featured": true,
+    "created_at": "2026-11-02T18:21:03.983513+00:00"
+  },
+  {
+    "id": "60000000-0000-4000-8000-000000000003",
+    "title": "Junior Machine Learning Engineer",
+    "organization": "Microsoft Research",
+    "category": "job",
+    "description": "Design and optimize multi-modal transformer fine-tuning pipelines, evaluate ONNX runtimes, and build low-latency inference services.",
+    "eligibility": "Graduating Batch 2026",
+    "required_skills": [
+      "Python",
+      "PyTorch",
+      "Transformers",
+      "CUDA"
+    ],
+    "location": "Hyderabad / Remote",
+    "is_remote": true,
+    "stipend_salary": "₹24,00,000 / annum",
+    "deadline": "2026-12-31",
+    "apply_url": "https://careers.microsoft.com",
+    "is_featured": true,
+    "created_at": "2026-11-02T18:21:03.983513+00:00"
+  },
+  {
+    "id": "60000000-0000-4000-8000-000000000004",
+    "title": "Global Agentic AI Hackathon 2026",
+    "organization": "DeepMind & OpenAI Community",
+    "category": "hackathon",
+    "description": "48-hour global sprint to construct agentic systems, autonomous workflows, and WebAssembly developer tools with cash awards and hiring fast-tracks.",
+    "eligibility": "Open to all enrolled students",
+    "required_skills": [
+      "Autonomous Agents",
+      "LangGraph",
+      "Python",
+      "Vite"
+    ],
+    "location": "Virtual / Global",
+    "is_remote": true,
+    "stipend_salary": "₹10,00,000 Prize Pool",
+    "deadline": "2026-11-25",
+    "apply_url": "https://hackathon.skillnova.edu",
+    "is_featured": true,
+    "created_at": "2026-11-02T18:21:03.983513+00:00"
+  }
+]

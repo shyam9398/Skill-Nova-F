@@ -1,0 +1,21 @@
+[
+  {
+    "id": "76a40ee5-0fe1-49b2-8850-170e29f334f4",
+    "title": "Python Programming",
+    "slug": "python-programming-2376",
+    "description": "SkillNova – Python Programming Cohort\n\nSkillNova provides a structured, one-month Python learning experience designed to build students programming fundamentals, logical thinking, problem-solving abilities, and hands-on coding confidence through practical exercises, coding assignments, quizzes, and interview preparation. Alongside weekday technical training, Saturday sessions introduce students to real-world IT industry practices, AI & ML, hackathons, SIH experiences, research, project development, and career pathways, helping students bridge the gap between academic learning and industry expectations.",
+    "category": "Programming",
+    "mentor_id": null,
+    "mentor_name": "Vikram Patel",
+    "mentor_email": "mentor@skillnova.edu",
+    "duration_weeks": 4,
+    "thumbnail_url": "https://www.drcsystems.com/wp-content/uploads/2021/11/python-blog.png",
+    "roadmap_image_url": "https://lh3.googleusercontent.com/rd-d/ALs6j_EYwYzO4qmtsExjboKhJKDb1cQU6ijOcgYqYbCHyk1dPnMwWfCri81KQypjXWUfmFF7marOvhLIarOfrO_awRcE0rnE-S2Sk3Fa9W0T59wIPn1SGAY1COL0APfUDzvA4TpYvX7vxpTRB5FJyr0xpdjTFDHE9OFp9CzFf28yH0x9dB-A2qw0r30UbidiWJ13kp5rdt7QdB8eLY0Yf2D1HjJay6Ar7xkPeAoow5gA2oWGVJYKL1lhNoatBSVwkiDj7vNsezkmQ-DPoxd-3z4m_WjY5Mvrpmzs54kepg9kOL-2rdC1iXWlmdM0yWqs0eb9eEqSl8p32Yv0Dmp2xj8lvCRRgtZuvDEFu6Rt7pnnG8l8quI8souifJAMyMtgmlcIHLSy83BZ_4OLzRIMt3Gulm6nuD1uvj2B_0tsNbe_RpNRn22EiiISc9cKwVBwMqLPUrt5TcWZb5u8obrjbnzdD732hIUF64v0ZxFGSKtrH1MqtfbLeVI3l7za_KpfHoK1vP3qUgkF0z1PinXdWyN2ryAYBXRccNZkNV9QfJx32nPDT2pSv8QpucgcwDLHbCpGocZULQa3DtPcDEYzEIvfb2-yz_deCizBs5bTWgeQkGWUPS1AMX0Xj1dC3p3ZuloIbyoXQaK7mulYONz8Dd-1J-vsrF0QrnzQZAsQnNabB-BGvoVZBX4_WqMn0rak5k-RstQt8iNhh8yLi3f3c1iOOUDpW4uiY7ewbqlmSqCa118G_ldkVcY9y5ySu82ioPYtAUtZsGxr8i916PlLcOOaUHyHGqMOREBVHpXnotd8YaTt74qtUnQI9bLHQxZFPpfgOZnKBDfQnxOEqre5-DlK5r2MOh5icD25oHAbIFDe3v_B5pE2GCKIpU97mZvLwHdkt99eTd6QRcytjT4YgP8BbwFuPv9iNCQFbVQEdnzOP84n8Q9ur5bhUxa_Zg_AuNVIyg8MPcrI3nblvZ2harOZzYXn-ia6uwkDjo5h1m58g9iZXXRcO4RMRGnHWQRWOtC8JFhrjQWb7FSEbTgjnEMlYTrza9gqexfCaWeScM_4dKwmdQx0TZmvitAIvkUXTrGRTjqDs2erewEFh24t_nmo1vFu1-zJ6Ws4yDVA9VcL768Qb-GYns1OsOjFMaL2JZxzOJqvbr10VlLbACnbCKtiGmY9yVHPgYVDDZI_SSPpP4Ar27AbOEhF3hjRH4-D993H1Ru9aIihqZzmKfE-S3Wt=w1920-h842?auditContext=forDisplay",
+    "is_published": true,
+    "curriculum_text": "Week 1 – Python Foundations\n- Day 1: Python Setup, print(), Comments & First Program\n- Day 2: Variables, Naming Rules & Data Types\n- Day 3: User Input (input()) & Type Conversion\n- Day 4: Operators & Expressions\n- Day 5: Strings & String Operations\n- Day 6 (Saturday): AI Tools & Booming Technologies\n\nWeek 2 – Conditions & Loops\n- Day 7: Boolean Values & Logical Operators\n- Day 8: if, elif & else\n- Day 9: for Loops & range()\n- Day 10: while Loops, break & continue\n- Day 11: Nested Conditions, Nested Loops & Logic Practice\n- Day 12 (Saturday): AI, Machine Learning & Generative AI\n\nWeek 3 – Collections & Functions\n- Day 13: Lists\n- Day 14: Tuples & Sets\n- Day 15: Dictionaries\n- Day 16: Functions (def, Parameters & Return Values)\n- Day 17: Scope, Default Arguments & Function Problem-Solving\n- Day 18 (Saturday): Hackathons, SIH & Building Projects\n\nWeek 4 – Practical Python & Revision\n- Day 19: List & Dictionary Comprehensions\n- Day 20: Exception Handling (try, except, else, finally)\n- Day 21: File Handling\n- Day 22: Modules & Python Standard Library\n- Day 23: Revision, Coding Assessment & Mini-Project Clinic\n- Day 24 (Saturday): Research Papers, Projects & Career Roadmaps",
+    "course_fee": "₹/-",
+    "timeline": "4 Weeks • Fast-Track Cohort",
+    "created_at": "2026-11-29T06:43:34.832198+00:00",
+    "updated_at": "2026-11-30T11:02:38.966818+00:00"
+  }
+]

@@ -1,0 +1,15 @@
+{
+  "version": 2,
+  "builds": [
+    {
+      "src": "api/[action].mjs",
+      "use": "@vercel/node"
+    }
+  ],
+  "routes": [
+    {
+      "src": "/api/(?<action>[^/]+)",
+      "dest": "/api/[action].mjs?action=$action"
+    }
+  ]
+}

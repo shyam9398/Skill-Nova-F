@@ -1,6 +1,7 @@
 import { describe, it, expect } from "vitest";
 import { createSkillNovaApi, PROTECTED_SUPER_ADMIN_UID } from "../backend/server/skillnovaApi.mjs";
 import { createVercelHandler } from "../api/[action].mjs";
+import { createVercelHandler as createBackendVercelHandler } from "../backend/api/[action].mjs";
 
 function createInMemoryFirebase(seedDocs = {}, seedTokens = {}) {
   const docs = new Map(Object.entries(seedDocs));
@@ -437,5 +438,24 @@ describe("backend/server/skillnovaApi.mjs", () => {
     await vercelHandler({ method: "POST", query: { action: "createStudent" }, headers: {}, body: "{bad-json" }, badJsonRes);
     expect(badJsonRes.out.statusCode).toBe(400);
     expect(badJsonRes.out.jsonBody.error.code).toBe("invalid-json");
+
+    // Separate backend/api/[action].mjs adapter check
+    const backendHandler = createBackendVercelHandler(async () => api);
+    const backendHealth = makeMockRes();
+    await backendHandler(
+      { method: "GET", query: { action: "health" }, headers: { origin: "https://skillnova.vercel.app" } },
+      backendHealth,
+    );
+    expect(backendHealth.out.statusCode).toBe(200);
+    expect(backendHealth.out.jsonBody).toEqual({ ok: true, mode: "spark-external-api" });
+    expect(backendHealth.out.headers["Access-Control-Allow-Origin"]).toBe("https://skillnova.vercel.app");
+
+    const backendOptions = makeMockRes();
+    await backendHandler(
+      { method: "OPTIONS", query: { action: "createStudent" }, headers: { origin: "https://other-site.com" } },
+      backendOptions,
+    );
+    expect(backendOptions.out.statusCode).toBe(204);
+    expect(backendOptions.out.headers["Access-Control-Allow-Origin"]).toBe("https://skillnova.vercel.app");
   });
 });

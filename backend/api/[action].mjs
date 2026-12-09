@@ -43,6 +43,12 @@ export function createVercelHandler(getApiFn = getDefaultApi) {
     const action = Array.isArray(req.query?.action)
       ? req.query.action[0]
       : String(req.query?.action || "").replace(/^\/+/, "");
+    const method = req.method || "GET";
+
+    if (method === "GET" && (action === "" || action === "root")) {
+      res.status(200).json({ ok: true, service: "Skill Nova Backend", health: "/api/health" });
+      return;
+    }
 
     let body = {};
     if (typeof req.body === "string") {

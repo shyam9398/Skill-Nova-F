@@ -8,6 +8,10 @@
   ],
   "routes": [
     {
+      "src": "^/$",
+      "dest": "/api/[action].mjs?action=root"
+    },
+    {
       "src": "/api/(?<action>[^/]+)",
       "dest": "/api/[action].mjs?action=$action"
     }

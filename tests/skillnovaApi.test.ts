@@ -441,6 +441,15 @@ describe("backend/server/skillnovaApi.mjs", () => {
 
     // Separate backend/api/[action].mjs adapter check
     const backendHandler = createBackendVercelHandler(async () => api);
+    const backendRoot = makeMockRes();
+    await backendHandler({ method: "GET", query: { action: "root" }, headers: {} }, backendRoot);
+    expect(backendRoot.out.statusCode).toBe(200);
+    expect(backendRoot.out.jsonBody).toEqual({
+      ok: true,
+      service: "Skill Nova Backend",
+      health: "/api/health",
+    });
+
     const backendHealth = makeMockRes();
     await backendHandler(
       { method: "GET", query: { action: "health" }, headers: { origin: "https://skillnova.vercel.app" } },

@@ -576,4 +576,63 @@ describe("backend/server/skillnovaApi.mjs", () => {
       { question_id: "q4", correct_answer: "D", explanation: "Secret upcoming explanation." },
     ]);
   });
+
+  it("getQuizStudyGuide treats schedule-expired quizzes (end_time in past) as closed while still blocking live unsubmitted quizzes", async () => {
+    const { db, auth } = createInMemoryFirebase(
+      {
+        "quizzes/qz-expired": {
+          id: "qz-expired",
+          status: "active",
+          start_time: "2020-01-01T00:00:00Z",
+          end_time: "2020-01-02T00:00:00Z",
+          course_id: "c1",
+        },
+        "quizzes/qz-live": {
+          id: "qz-live",
+          status: "active",
+          start_time: "2020-01-01T00:00:00Z",
+          end_time: "2099-01-02T00:00:00Z",
+          course_id: "c1",
+        },
+        "quiz_questions/q-exp": { quiz_id: "qz-expired", marks: 5, order_index: 1 },
+        "quiz_questions/q-live": { quiz_id: "qz-live", marks: 5, order_index: 1 },
+        "quiz_answer_keys/q-exp": {
+          quiz_id: "qz-expired",
+          question_id: "q-exp",
+          correct_answer: "A",
+          explanation: "Expired quiz explanation.",
+        },
+        "quiz_answer_keys/q-live": {
+          quiz_id: "qz-live",
+          question_id: "q-live",
+          correct_answer: "B",
+          explanation: "Live quiz explanation.",
+        },
+        "user_roles/s1": { role: "student" },
+      },
+      {
+        "tok-s1": { uid: "s1", email: "s1@student.skillnova.edu", role: "student" },
+      },
+    );
+    const api = createSkillNovaApi({ auth, db, FieldValue: {}, env: {} });
+
+    const expiredRes = await api.dispatch({
+      method: "POST",
+      action: "getQuizStudyGuide",
+      headers: { authorization: "Bearer tok-s1" },
+      body: { quiz_id: "qz-expired" },
+    });
+    expect(expiredRes.status).toBe(200);
+    expect(expiredRes.body.data.solutions).toEqual([
+      { question_id: "q-exp", correct_answer: "A", explanation: "Expired quiz explanation." },
+    ]);
+
+    const liveRes = await api.dispatch({
+      method: "POST",
+      action: "getQuizStudyGuide",
+      headers: { authorization: "Bearer tok-s1" },
+      body: { quiz_id: "qz-live" },
+    });
+    expect(liveRes.status).toBe(403);
+  });
 });

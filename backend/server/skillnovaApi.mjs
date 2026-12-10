@@ -878,8 +878,14 @@ export function createSkillNovaApi({ auth, db, FieldValue, env = process.env }) 
       caller.role === "admin" || caller.role === "super_admin" || caller.role === "sub_admin";
 
     if (!isStaff) {
-      const isClosed = quizData.status === "closed";
-      const isUpcoming = quizData.status === "upcoming";
+      const nowMs = Date.now();
+      const startMs = quizData.start_time ? new Date(quizData.start_time).getTime() : NaN;
+      const endMs = quizData.end_time ? new Date(quizData.end_time).getTime() : NaN;
+      const isClosed =
+        quizData.status === "closed" || (Number.isFinite(endMs) && nowMs > endMs);
+      const isUpcoming =
+        !isClosed &&
+        (Number.isFinite(startMs) ? nowMs < startMs : quizData.status === "upcoming");
       if (!isClosed) {
         if (isUpcoming) {
           throw new ApiError(

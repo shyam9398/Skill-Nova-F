@@ -861,9 +861,81 @@ export function createSkillNovaApi({ auth, db, FieldValue, env = process.env }) 
     };
   }
 
+  // 2b. Quiz Study Guide Solutions (staff, closed quiz, or student with completed attempt)
+  async function handleGetQuizStudyGuide(headers, body) {
+    const caller = await resolveUserAuth(headers);
+    const quizId = String(body.quiz_id ?? body.p_quiz_id ?? "").trim();
+    if (!quizId) {
+      throw new ApiError(400, "invalid-argument", "quiz_id is required.");
+    }
+
+    const quizSnap = await db.collection("quizzes").doc(quizId).get();
+    if (!quizSnap.exists) {
+      throw new ApiError(404, "not-found", "Quiz not found.");
+    }
+    const quizData = quizSnap.data() || {};
+    const isStaff =
+      caller.role === "admin" || caller.role === "super_admin" || caller.role === "sub_admin";
+
+    if (!isStaff) {
+      const isClosed = quizData.status === "closed";
+      const isUpcoming = quizData.status === "upcoming";
+      if (!isClosed) {
+        if (isUpcoming) {
+          throw new ApiError(
+            403,
+            "permission-denied",
+            "Study guide answers are not available for upcoming quizzes.",
+          );
+        }
+        const attemptsSnap = await db
+          .collection("quiz_attempts")
+          .where("quiz_id", "==", quizId)
+          .where("student_id", "==", caller.uid)
+          .get();
+        const hasCompletedAttempt = attemptsSnap.docs.some((d) => {
+          const status = d.data()?.status;
+          return !status || status === "completed";
+        });
+        if (!hasCompletedAttempt) {
+          throw new ApiError(
+            403,
+            "permission-denied",
+            "Study guide answers are only available after submitting the quiz or after the quiz closes.",
+          );
+        }
+      }
+    }
+
+    const questionsSnap = await db
+      .collection("quiz_questions")
+      .where("quiz_id", "==", quizId)
+      .get();
+    const answerKeySnaps = await Promise.all(
+      questionsSnap.docs.map((q) => db.collection("quiz_answer_keys").doc(q.id).get()),
+    );
+    const keyMap = new Map(answerKeySnaps.map((s) => [s.id, s.data() || {}]));
+
+    const solutions = questionsSnap.docs.map((qDoc) => {
+      const q = qDoc.data() || {};
+      const ak = keyMap.get(qDoc.id) || {};
+      return {
+        question_id: qDoc.id,
+        correct_answer: String(ak.correct_answer ?? q.correct_answer ?? "").trim(),
+        explanation: String(ak.explanation ?? q.explanation ?? "").trim(),
+      };
+    });
+
+    return {
+      quiz_id: quizId,
+      solutions,
+    };
+  }
+
   const HANDLERS = {
     submitQuizAttempt: handleSubmitQuizAttempt,
     getQuizLeaderboard: handleGetQuizLeaderboard,
+    getQuizStudyGuide: handleGetQuizStudyGuide,
     createStudent: handleCreateStudent,
     updateStudent: handleUpdateStudent,
     deleteStudent: handleDeleteStudent,

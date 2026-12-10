@@ -6,7 +6,35 @@ import {
 } from 'lucide-react';
 import type { Quiz } from '../../types';
 import { generateQuizPdf, type GeneratedPdfResult } from '../../utils/quizPdfGenerator';
+import { callCloudFunction } from '../../services/firebase/firestoreHelpers';
 import { SkillNovaPdfViewer } from '../resource/SkillNovaPdfViewer';
+
+export interface StudyGuideSolution {
+  question_id: string;
+  correct_answer: string;
+  explanation: string;
+}
+
+export function mergeStudyGuideSolutions(quiz: Quiz, solutions: StudyGuideSolution[]): Quiz {
+  const solutionById = new Map<string, StudyGuideSolution>();
+  for (const sol of solutions) {
+    if (sol?.question_id) {
+      solutionById.set(String(sol.question_id), sol);
+    }
+  }
+  return {
+    ...quiz,
+    questions: (quiz.questions || []).map((q) => {
+      const sol = solutionById.get(String(q.id));
+      if (!sol) return { ...q };
+      return {
+        ...q,
+        correct_answer: q.correct_answer?.trim() ? q.correct_answer : (sol.correct_answer ?? ''),
+        explanation: q.explanation?.trim() ? q.explanation : (sol.explanation ?? ''),
+      };
+    }),
+  };
+}
 
 interface QuizPdfPreviewModalProps {
   quiz: Quiz;
@@ -23,23 +51,44 @@ export const QuizPdfPreviewModal: React.FC<QuizPdfPreviewModalProps> = ({
   const [isGenerating, setIsGenerating] = useState<boolean>(true);
   const [pdfError, setPdfError] = useState<string | null>(null);
 
-  const createPdf = () => {
+  const createPdf = async (isCancelled?: () => boolean) => {
     setIsGenerating(true);
     setPdfError(null);
     try {
-      const result = generateQuizPdf(quiz);
+      let targetQuiz = quiz;
+      const needsStudyGuideSolutions = (quiz.questions || []).some(
+        (q) => !q.correct_answer || !q.correct_answer.trim(),
+      );
+      if (needsStudyGuideSolutions && quiz.id) {
+        const res = await callCloudFunction<
+          { quiz_id: string },
+          { quiz_id: string; solutions?: StudyGuideSolution[] }
+        >('getQuizStudyGuide', { quiz_id: quiz.id });
+        if (isCancelled?.()) return;
+        targetQuiz = mergeStudyGuideSolutions(quiz, res?.solutions || []);
+      }
+      if (isCancelled?.()) return;
+      const result = generateQuizPdf(targetQuiz);
+      if (isCancelled?.()) {
+        if (result?.blobUrl) URL.revokeObjectURL(result.blobUrl);
+        return;
+      }
       setPdfResult(result);
     } catch (err: any) {
+      if (isCancelled?.()) return;
       console.error('Failed to generate Quiz PDF:', err);
       setPdfError(err?.message || 'Failed to render PDF document. Please try again.');
     } finally {
-      setIsGenerating(false);
+      if (!isCancelled?.()) {
+        setIsGenerating(false);
+      }
     }
   };
 
   useEffect(() => {
     if (!isOpen) return;
-    createPdf();
+    let cancelled = false;
+    void createPdf(() => cancelled);
 
     // Lock background scroll
     document.body.style.overflow = 'hidden';
@@ -49,6 +98,7 @@ export const QuizPdfPreviewModal: React.FC<QuizPdfPreviewModalProps> = ({
     window.addEventListener('keydown', handleKeyDown);
 
     return () => {
+      cancelled = true;
       document.body.style.overflow = 'unset';
       window.removeEventListener('keydown', handleKeyDown);
     };
@@ -140,7 +190,7 @@ export const QuizPdfPreviewModal: React.FC<QuizPdfPreviewModalProps> = ({
               <p className="text-xs text-rose-700 dark:text-rose-300">{pdfError}</p>
               <button
                 type="button"
-                onClick={createPdf}
+                onClick={() => void createPdf()}
                 className="px-4 py-2 rounded-xl bg-rose-600 text-white text-xs font-bold hover:bg-rose-700 inline-flex items-center gap-1.5 transition"
               >
                 <RotateCcw className="w-3.5 h-3.5" /> Retry PDF Generation

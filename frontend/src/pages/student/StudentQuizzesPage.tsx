@@ -126,13 +126,19 @@ export const StudentQuizzesPage: React.FC = () => {
   // Timer Ref
   const timerRef = useRef<number | null>(null);
 
-  // Start Quiz Handler
-  const handleStartQuiz = (quiz: Quiz, practice: boolean = false) => {
-    setActiveQuiz(quiz);
+  // Start Quiz Handler — refresh latest quiz questions before starting
+  const handleStartQuiz = async (quiz: Quiz, practice: boolean = false) => {
+    try {
+      await dataService.syncQuizzesFromSupabase();
+    } catch {
+      // Fall back to already-loaded quiz if offline/transient sync fails
+    }
+    const freshQuiz = dataService.getQuizById(quiz.id) || quiz;
+    setActiveQuiz(freshQuiz);
     setIsPracticeMode(practice);
     setCurrentQuestionIndex(0);
     setSelectedAnswers({});
-    const durationSec = (quiz.duration_minutes || 30) * 60;
+    const durationSec = (freshQuiz.duration_minutes || 30) * 60;
     setRemainingSeconds(durationSec);
     setTimeSpentSeconds(0);
     setShowSubmitConfirm(false);

@@ -467,4 +467,113 @@ describe("backend/server/skillnovaApi.mjs", () => {
     expect(backendOptions.out.statusCode).toBe(204);
     expect(backendOptions.out.headers["Access-Control-Allow-Origin"]).toBe("https://skillnova.vercel.app");
   });
+
+  it("getQuizStudyGuide enforces quiz/submission gating and returns question_id-matched solutions", async () => {
+    const { db, auth } = createInMemoryFirebase(
+      {
+        "quizzes/qz-active": { id: "qz-active", status: "active", course_id: "c1" },
+        "quizzes/qz-closed": { id: "qz-closed", status: "closed", course_id: "c1" },
+        "quizzes/qz-upcoming": { id: "qz-upcoming", status: "upcoming", course_id: "c1" },
+        "quiz_questions/q1": { quiz_id: "qz-active", marks: 5, order_index: 1 },
+        "quiz_questions/q2": { quiz_id: "qz-active", marks: 5, order_index: 2 },
+        "quiz_questions/q3": { quiz_id: "qz-closed", marks: 5, order_index: 1 },
+        "quiz_questions/q4": { quiz_id: "qz-upcoming", marks: 5, order_index: 1 },
+        "quiz_answer_keys/q1": {
+          quiz_id: "qz-active",
+          question_id: "q1",
+          correct_answer: "B",
+          explanation: "Queue follows FIFO order.",
+        },
+        "quiz_answer_keys/q2": {
+          quiz_id: "qz-active",
+          question_id: "q2",
+          correct_answer: "C",
+          explanation: "",
+        },
+        "quiz_answer_keys/q3": {
+          quiz_id: "qz-closed",
+          question_id: "q3",
+          correct_answer: "A",
+          explanation: "Stack follows LIFO order.",
+        },
+        "quiz_answer_keys/q4": {
+          quiz_id: "qz-upcoming",
+          question_id: "q4",
+          correct_answer: "D",
+          explanation: "Secret upcoming explanation.",
+        },
+        "quiz_attempts/att-s1": {
+          id: "att-s1",
+          quiz_id: "qz-active",
+          student_id: "s1",
+          status: "completed",
+        },
+        "user_roles/s1": { role: "student" },
+        "user_roles/s2": { role: "student" },
+        "user_roles/adm1": { role: "admin" },
+      },
+      {
+        "tok-s1": { uid: "s1", email: "s1@student.skillnova.edu", role: "student" },
+        "tok-s2": { uid: "s2", email: "s2@student.skillnova.edu", role: "student" },
+        "tok-adm": { uid: "adm1", email: "adm1@skillnova.edu", role: "admin" },
+      },
+    );
+    const api = createSkillNovaApi({ auth, db, FieldValue: {}, env: {} });
+
+    // Unsubmitted student s2 cannot access active quiz solutions
+    const deniedActive = await api.dispatch({
+      method: "POST",
+      action: "getQuizStudyGuide",
+      headers: { authorization: "Bearer tok-s2" },
+      body: { quiz_id: "qz-active" },
+    });
+    expect(deniedActive.status).toBe(403);
+
+    // Student cannot access upcoming quiz solutions
+    const deniedUpcoming = await api.dispatch({
+      method: "POST",
+      action: "getQuizStudyGuide",
+      headers: { authorization: "Bearer tok-s1" },
+      body: { quiz_id: "qz-upcoming" },
+    });
+    expect(deniedUpcoming.status).toBe(403);
+
+    // Submitted student s1 CAN access active quiz solutions matched by question_id
+    const allowedSubmitted = await api.dispatch({
+      method: "POST",
+      action: "getQuizStudyGuide",
+      headers: { authorization: "Bearer tok-s1" },
+      body: { quiz_id: "qz-active" },
+    });
+    expect(allowedSubmitted.status).toBe(200);
+    expect(allowedSubmitted.body.data.quiz_id).toBe("qz-active");
+    expect(allowedSubmitted.body.data.solutions).toEqual([
+      { question_id: "q1", correct_answer: "B", explanation: "Queue follows FIFO order." },
+      { question_id: "q2", correct_answer: "C", explanation: "" },
+    ]);
+
+    // Unsubmitted student s2 CAN access closed quiz solutions
+    const allowedClosed = await api.dispatch({
+      method: "POST",
+      action: "getQuizStudyGuide",
+      headers: { authorization: "Bearer tok-s2" },
+      body: { quiz_id: "qz-closed" },
+    });
+    expect(allowedClosed.status).toBe(200);
+    expect(allowedClosed.body.data.solutions).toEqual([
+      { question_id: "q3", correct_answer: "A", explanation: "Stack follows LIFO order." },
+    ]);
+
+    // Admin can access upcoming quiz solutions
+    const adminUpcoming = await api.dispatch({
+      method: "POST",
+      action: "getQuizStudyGuide",
+      headers: { authorization: "Bearer tok-adm" },
+      body: { quiz_id: "qz-upcoming" },
+    });
+    expect(adminUpcoming.status).toBe(200);
+    expect(adminUpcoming.body.data.solutions).toEqual([
+      { question_id: "q4", correct_answer: "D", explanation: "Secret upcoming explanation." },
+    ]);
+  });
 });

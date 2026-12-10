@@ -11011,14 +11011,34 @@ class DataService {
     return parsed;
   }
 
+  private static isStrictUuid(id?: string | null): id is string {
+    return typeof id === "string" && /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(id.trim());
+  }
+
+  private static normalizeQuizQuestionForCompare(q: QuizQuestionItem, idx: number) {
+    return JSON.stringify({
+      id: q.id || "",
+      question: q.question || "",
+      code_snippet: q.code_snippet || "",
+      code_language: q.code_language || "",
+      options: Array.isArray(q.options) ? q.options : [],
+      correct_answer: q.correct_answer || "",
+      explanation: q.explanation || "",
+      marks: Number(q.marks) || 5,
+      order_index: Number(q.order_index) || idx + 1,
+    });
+  }
+
   private async persistQuizQuestionsToSupabase(
     quizId: string,
     questions: QuizQuestionItem[],
     defaultMarks = 5,
-  ): Promise<void> {
-    if (!questions || questions.length === 0) return;
+  ): Promise<QuizQuestionItem[]> {
+    if (!questions || questions.length === 0) return [];
 
+    const persistedQuestions: QuizQuestionItem[] = [];
     const qInserts = questions.map((q, idx) => {
+      const qId = DataService.isStrictUuid(q.id) ? q.id.trim() : crypto.randomUUID();
       const cleanedCode = q.code_snippet
         ? q.code_snippet.replace(/\r\n/g, "\n").replace(/^\n+|\n+$/g, "")
         : "";
@@ -11027,35 +11047,46 @@ class DataService {
         ? normalizeCodeLanguage(q.code_language) || detectCodeLanguage(cleanedCode)
         : null;
 
-      return {
-        quiz_id: quizId,
-        question: q.question,
-        code_snippet: hasCode ? cleanedCode : null,
-        code_language: resolvedLanguage,
-        options: q.options,
+      persistedQuestions.push({
+        ...q,
+        id: qId,
         marks: q.marks || defaultMarks,
         order_index: q.order_index || idx + 1,
+      });
+
+      return {
+        qId,
+        payload: {
+          quiz_id: quizId,
+          question: q.question,
+          code_snippet: hasCode ? cleanedCode : null,
+          code_language: resolvedLanguage,
+          options: q.options,
+          marks: q.marks || defaultMarks,
+          order_index: q.order_index || idx + 1,
+        },
+        answerKey: {
+          question_id: qId,
+          quiz_id: quizId,
+          correct_answer: q.correct_answer || "A",
+          explanation: q.explanation || "",
+        },
       };
     });
 
     const batch = writeBatch(db);
-    for (let idx = 0; idx < qInserts.length; idx++) {
-      const qId = crypto.randomUUID();
-      batch.set(doc(db, "quiz_questions", qId), stripUndefined(qInserts[idx]));
-      batch.set(doc(db, "quiz_answer_keys", qId), stripUndefined({
-        question_id: qId,
-        quiz_id: quizId,
-        correct_answer: questions[idx]?.correct_answer || "A",
-        explanation: questions[idx]?.explanation || "",
-      }));
+    for (const item of qInserts) {
+      batch.set(doc(db, "quiz_questions", item.qId), stripUndefined(item.payload));
+      batch.set(doc(db, "quiz_answer_keys", item.qId), stripUndefined(item.answerKey));
     }
     await batch.commit();
+    return persistedQuestions;
   }
 
   public async addQuiz(quizData: Partial<Quiz>): Promise<Quiz> {
     const questionsList = (quizData.questions || []).map((q, i) => ({
       ...q,
-      id: q.id || `qq-${Date.now()}-${i + 1}`,
+      id: DataService.isStrictUuid(q.id) ? q.id : crypto.randomUUID(),
       order_index: i + 1,
       marks: q.marks || 5,
     }));
@@ -11116,7 +11147,7 @@ class DataService {
         });
 
         newQuiz.id = quizId;
-        await this.persistQuizQuestionsToSupabase(quizId, questionsList, 1);
+        newQuiz.questions = await this.persistQuizQuestionsToSupabase(quizId, questionsList, 1);
         this.saveToStorage("quizzesList", this.quizzesList);
       } catch (err) {
         console.warn("Firebase addQuiz error:", err);
@@ -11146,6 +11177,8 @@ class DataService {
     id: string,
     updates: Partial<Quiz>,
   ): Promise<Quiz | undefined> {
+    const prevQuiz = this.quizzesList.find((q) => q.id === id);
+    const prevQuestions = prevQuiz?.questions || [];
     let updated: Quiz | undefined;
 
     this.quizzesList = this.quizzesList.map((q) => {
@@ -11181,14 +11214,50 @@ class DataService {
         });
 
         if (updates.questions) {
-          await deleteWhere("quiz_questions", "quiz_id", targetId);
-          await deleteWhere("quiz_answer_keys", "quiz_id", targetId);
-
           const normalizedQuestions = updates.questions.map((q, idx) => ({
             ...q,
+            id: DataService.isStrictUuid(q.id) ? q.id : crypto.randomUUID(),
             order_index: idx + 1,
           }));
-          await this.persistQuizQuestionsToSupabase(targetId, normalizedQuestions, 5);
+
+          const questionsChanged =
+            normalizedQuestions.length !== prevQuestions.length ||
+            normalizedQuestions.some(
+              (nq, idx) =>
+                DataService.normalizeQuizQuestionForCompare(nq, idx) !==
+                DataService.normalizeQuizQuestionForCompare(prevQuestions[idx], idx),
+            );
+
+          if (questionsChanged) {
+            const nextIds = new Set(normalizedQuestions.map((q) => q.id));
+            const removedIds = prevQuestions
+              .map((q) => q.id)
+              .filter((qid): qid is string => Boolean(qid && !nextIds.has(qid)));
+
+            if (removedIds.length > 0) {
+              const delBatch = writeBatch(db);
+              for (const remId of removedIds) {
+                delBatch.delete(doc(db, "quiz_questions", remId));
+                delBatch.delete(doc(db, "quiz_answer_keys", remId));
+              }
+              await delBatch.commit();
+            }
+
+            const prevById = new Map(
+              prevQuestions.map((pq, idx) => [pq.id, DataService.normalizeQuizQuestionForCompare(pq, idx)]),
+            );
+            const changedOrNew = normalizedQuestions.filter(
+              (nq, idx) => prevById.get(nq.id) !== DataService.normalizeQuizQuestionForCompare(nq, idx),
+            );
+
+            if (changedOrNew.length > 0) {
+              await this.persistQuizQuestionsToSupabase(targetId, changedOrNew, 5);
+            }
+
+            updated.questions = normalizedQuestions;
+            this.quizzesList = this.quizzesList.map((q) => (q.id === id ? updated! : q));
+            this.saveToStorage("quizzesList", this.quizzesList);
+          }
         }
       } catch (err) {
         console.warn("Firebase updateQuiz error:", err);

@@ -201,6 +201,12 @@ export const AdminQuizManagementPage: React.FC = () => {
     }
 
     if (editingQuizId) {
+      const existingQuiz = quizzes.find(q => q.id === editingQuizId);
+      const questionsChanged =
+        !existingQuiz ||
+        parsedQuestions.length !== (existingQuiz.questions || []).length ||
+        JSON.stringify(parsedQuestions) !== JSON.stringify(existingQuiz.questions || []);
+
       await dataService.updateQuiz(editingQuizId, {
         title: quizTitle,
         description: quizDescription,
@@ -209,7 +215,7 @@ export const AdminQuizManagementPage: React.FC = () => {
         duration_minutes: durationMinutes,
         start_time: startIso,
         end_time: endIso,
-        questions: parsedQuestions
+        ...(questionsChanged ? { questions: parsedQuestions } : {})
       });
       showToast('Quiz assessment updated successfully.');
     } else {

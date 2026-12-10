@@ -10,6 +10,26 @@ export interface GeneratedPdfResult {
   totalPages: number;
 }
 
+export function resolveCorrectAnswerDisplay(q: QuizQuestionItem): string | null {
+  const rawCorrect = (q.correct_answer || '').trim();
+  if (!rawCorrect) return null;
+  const upperCorrect = rawCorrect.toUpperCase();
+  const options = q.options || [];
+  for (let i = 0; i < options.length; i++) {
+    const opt = options[i];
+    const fallbackKey = String.fromCharCode(65 + i);
+    const optKey = typeof opt === 'string' ? fallbackKey : (opt.key || fallbackKey);
+    const optText = typeof opt === 'string' ? opt : opt.text;
+    if (
+      optKey.toUpperCase() === upperCorrect ||
+      optText.trim().toUpperCase() === upperCorrect
+    ) {
+      return `${optKey.toUpperCase()}. ${optText}`;
+    }
+  }
+  return rawCorrect;
+}
+
 /**
  * SkillNova Quiz PDF Generator
  * Creates an authentic, professional LMS study guide PDF with SkillNova branding,
@@ -181,17 +201,32 @@ export function generateQuizPdf(quiz: Quiz): GeneratedPdfResult {
       optionsHeight += optLines.length * 4.5 + 2;
     });
 
+    // Correct Answer height
+    const correctAnswerDisplay = resolveCorrectAnswerDisplay(q);
+    let correctAnswerHeight = 0;
+    let correctAnswerLines: string[] = [];
+    if (correctAnswerDisplay) {
+      doc.setFont('helvetica', 'bold');
+      doc.setFontSize(8.5);
+      correctAnswerLines = doc.splitTextToSize(
+        `Correct Answer: ${correctAnswerDisplay}`,
+        contentWidth - 10,
+      );
+      correctAnswerHeight = correctAnswerLines.length * 4.2 + 7;
+    }
+
     // Explanation height
     let explanationHeight = 0;
     let explLines: string[] = [];
-    if (q.explanation) {
+    if (q.explanation && q.explanation.trim()) {
       doc.setFont('helvetica', 'normal');
       doc.setFontSize(8.5);
-      explLines = doc.splitTextToSize(`Explanation: ${q.explanation}`, contentWidth - 10);
+      explLines = doc.splitTextToSize(`Explanation: ${q.explanation.trim()}`, contentWidth - 10);
       explanationHeight = explLines.length * 4.2 + 8;
     }
 
-    const totalQuestionBlockHeight = qHeaderHeight + codeBlockHeight + optionsHeight + explanationHeight + 8;
+    const totalQuestionBlockHeight =
+      qHeaderHeight + codeBlockHeight + optionsHeight + correctAnswerHeight + explanationHeight + 8;
 
     // Check if new page is needed before printing question
     if (currentY + totalQuestionBlockHeight > pageHeight - marginBottom) {
@@ -289,27 +324,55 @@ export function generateQuizPdf(quiz: Quiz): GeneratedPdfResult {
       }
     });
 
-    // Render Explanation Block
-    if (q.explanation && explLines.length > 0) {
-      // Check if explanation fits
-      if (currentY + explanationHeight > pageHeight - marginBottom) {
+    // Render Correct Answer Block
+    if (correctAnswerDisplay && correctAnswerLines.length > 0) {
+      if (currentY + correctAnswerHeight > pageHeight - marginBottom) {
         doc.addPage();
         currentY = marginTop;
       }
 
-      doc.setFillColor(248, 250, 252); // slate-50 #F8FAFC
-      doc.setDrawColor(226, 232, 240); // slate-200 border
-      doc.setLineWidth(0.2);
+      doc.setFillColor(236, 253, 245); // emerald-50 #ECFDF5
+      doc.setDrawColor(167, 243, 208); // emerald-200 #A7F3D0
+      doc.setLineWidth(0.25);
 
-      const expBoxH = explLines.length * 4.2 + 5;
-      doc.roundedRect(marginLeft, currentY, contentWidth, expBoxH, 1.5, 1.5, 'FD');
+      const ansBoxH = correctAnswerLines.length * 4.2 + 4.5;
+      doc.roundedRect(marginLeft, currentY, contentWidth, ansBoxH, 1.5, 1.5, 'FD');
 
-      doc.setFont('helvetica', 'italic');
-      doc.setFontSize(8);
-      doc.setTextColor(71, 85, 105); // slate-600
-      doc.text(explLines, marginLeft + 3, currentY + 4);
+      doc.setFont('helvetica', 'bold');
+      doc.setFontSize(8.5);
+      doc.setTextColor(6, 95, 70); // emerald-800 #065F46
+      doc.text(correctAnswerLines, marginLeft + 3, currentY + 4);
 
-      currentY += expBoxH + 4;
+      currentY += ansBoxH + 3;
+    }
+
+    // Render Explanation Block (chunked safely across pages for very long explanations)
+    if (explLines.length > 0) {
+      const maxLinesPerPage = Math.max(
+        1,
+        Math.floor((pageHeight - marginTop - marginBottom - 10) / 4.2),
+      );
+      for (let start = 0; start < explLines.length; start += maxLinesPerPage) {
+        const chunk = explLines.slice(start, start + maxLinesPerPage);
+        const expBoxH = chunk.length * 4.2 + 5;
+        if (currentY + expBoxH > pageHeight - marginBottom) {
+          doc.addPage();
+          currentY = marginTop;
+        }
+
+        doc.setFillColor(248, 250, 252); // slate-50 #F8FAFC
+        doc.setDrawColor(226, 232, 240); // slate-200 border
+        doc.setLineWidth(0.2);
+
+        doc.roundedRect(marginLeft, currentY, contentWidth, expBoxH, 1.5, 1.5, 'FD');
+
+        doc.setFont('helvetica', 'italic');
+        doc.setFontSize(8);
+        doc.setTextColor(71, 85, 105); // slate-600
+        doc.text(chunk, marginLeft + 3, currentY + 4);
+
+        currentY += expBoxH + 4;
+      }
     }
 
     // Space after question

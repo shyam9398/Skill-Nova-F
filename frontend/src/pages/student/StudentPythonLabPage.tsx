@@ -41,27 +41,13 @@ export const StudentPythonLabPage: React.FC = () => {
 
         <div className="relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-4">
           <div className="space-y-2">
-            <div className="flex flex-wrap items-center gap-2">
-              <span className="px-3 py-1 rounded-full text-xs font-semibold bg-[#00D4B8]/15 text-[#00D4B8] border border-[#00D4B8]/30 flex items-center gap-1.5 shadow-sm">
-                <Terminal className="w-3.5 h-3.5 text-[#00D4B8]" />
-                WebAssembly Pyodide 3.12 Engine
-              </span>
-              <span className="px-3 py-1 rounded-full text-xs font-medium bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 flex items-center gap-1">
-                <CheckCircle2 className="w-3 h-3 text-emerald-400" />
-                100% Client-Side Web Worker Execution
-              </span>
-              <span className="text-xs text-[#9BAAC2] font-mono hidden sm:inline">
-                Zero Cloud Latency • Isolated Sandbox
-              </span>
-            </div>
-
             <h1 className="text-2xl sm:text-3xl font-extrabold text-[#F0F5FF] tracking-tight flex items-center gap-3">
               <Code2 className="w-7 h-7 text-[#00D4B8]" />
               Python Code Lab
             </h1>
 
             <p className="text-sm text-[#9BAAC2] max-w-2xl leading-relaxed">
-              Write, execute, and debug Python 3 in your browser with real-time standard I/O, starter templates, and interactive debugging without server quotas.
+              Write, execute, and debug Python 3 with standard I/O and starter templates.
             </p>
           </div>
 

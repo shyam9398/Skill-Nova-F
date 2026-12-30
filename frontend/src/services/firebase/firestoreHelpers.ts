@@ -141,9 +141,12 @@ export async function callCloudFunction<TReq = unknown, TRes = any>(
 ): Promise<TRes> {
   const env = typeof import.meta !== "undefined" ? import.meta.env : ({} as Record<string, string | undefined>);
   const rawBackendUrl = String(env?.VITE_BACKEND_API_URL || "").trim();
+  const isLocalHost =
+    typeof window !== "undefined" &&
+    (window.location.hostname === "localhost" || window.location.hostname === "127.0.0.1");
   const backendUrl = rawBackendUrl === "/" ? "" : rawBackendUrl.replace(/\/+$/, "");
 
-  if (!rawBackendUrl) {
+  if (!rawBackendUrl && isLocalHost) {
     throw new Error(
       `Backend API URL (VITE_BACKEND_API_URL) is not configured for "${name}". Set VITE_BACKEND_API_URL=http://127.0.0.1:8787 locally or "/" on Vercel.`,
     );

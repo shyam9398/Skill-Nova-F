@@ -3,7 +3,7 @@ import {
   Trophy, Medal, Award, Crown, Clock, CheckCircle2,
   Search, User as UserIcon, RotateCcw, ArrowLeft,
   Sparkles, Check, HelpCircle, Flame, Users, Lock, Play, ChevronDown,
-  Download, RefreshCw
+  Download, RefreshCw, AlertCircle
 } from 'lucide-react';
 import confetti from 'canvas-confetti';
 import { dataService } from '../../services/dataService';
@@ -447,7 +447,12 @@ export const GlobalQuizLeaderboardView: React.FC<GlobalQuizLeaderboardViewProps>
             <Sparkles className="w-4 h-4 shrink-0" />
             <span className="font-semibold">Practice Attempt Completed: Your official first attempt remains recorded on the leaderboard.</span>
           </div>
-        ) : null}
+        ) : (
+          <div className="p-3.5 rounded-2xl bg-amber-50 dark:bg-amber-500/10 border border-amber-200 dark:border-amber-500/30 text-amber-900 dark:text-amber-200 text-xs flex items-center gap-2 font-semibold">
+            <AlertCircle className="w-4 h-4 shrink-0 text-amber-600 dark:text-amber-400" />
+            <span>You did not participate in this quiz.</span>
+          </div>
+        )}
 
         {/* Expandable Question-by-Question Review Section */}
         {lastAttempt && quiz.questions && quiz.questions.length > 0 && (

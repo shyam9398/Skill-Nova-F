@@ -15,7 +15,8 @@ import {
   Edit3,
   Eye,
   AlertCircle,
-  X
+  X,
+  RefreshCw
 } from 'lucide-react';
 import { dataService } from '../../services/dataService';
 import type { Opportunity } from '../../types';
@@ -33,6 +34,44 @@ export const AdminOpportunitiesPage: React.FC = () => {
   const [showDeleteModal, setShowDeleteModal] = useState<boolean>(false);
   const [selectedOpp, setSelectedOpp] = useState<Opportunity | null>(null);
   const [isSubmitting, setIsSubmitting] = useState<boolean>(false);
+  const [isSyncingExternal, setIsSyncingExternal] = useState<boolean>(false);
+
+  const handleSyncExternal = async () => {
+    if (isSyncingExternal) return;
+    setIsSyncingExternal(true);
+    try {
+      const res = await dataService.syncExternalOpportunities();
+      setNotification({
+        type: 'success',
+        message: `Synced external feeds: ${res.inserted} new pending review (${res.skippedDuplicates} duplicates skipped).`,
+      });
+      setTimeout(() => setNotification(null), 5000);
+    } catch (err: any) {
+      setNotification({
+        type: 'error',
+        message: err?.message || 'Failed to sync external opportunities.',
+      });
+      setTimeout(() => setNotification(null), 5000);
+    } finally {
+      setIsSyncingExternal(false);
+    }
+  };
+
+  const handleApproveOpportunity = async (opp: Opportunity) => {
+    try {
+      await dataService.updateOpportunity(opp.id, { is_active: true });
+      setNotification({
+        type: 'success',
+        message: `"${opp.title}" approved and published to students!`,
+      });
+      setTimeout(() => setNotification(null), 4000);
+    } catch (err: any) {
+      setNotification({
+        type: 'error',
+        message: err?.message || 'Failed to approve opportunity.',
+      });
+    }
+  };
 
   // Keyboard Escape & Scroll Lock when modals are open
   useEffect(() => {
@@ -80,7 +119,12 @@ export const AdminOpportunitiesPage: React.FC = () => {
 
   const filteredOpportunities = opportunities.filter(opp => {
     const oppType = opp.type || opp.category || 'internship';
-    const matchesType = filterType === 'all' || oppType === filterType;
+    const matchesType =
+      filterType === 'all'
+        ? true
+        : filterType === 'pending'
+        ? opp.is_active === false
+        : oppType === filterType;
     const companyName = opp.organization || opp.company || '';
     const skills = opp.required_skills || opp.requiredSkills || [];
     const matchesSearch =
@@ -254,12 +298,24 @@ export const AdminOpportunitiesPage: React.FC = () => {
           </p>
         </div>
 
-        <button
-          onClick={openAddModal}
-          className="px-5 py-2.5 rounded-xl bg-gradient-to-r from-[#176BFF] to-[#00A3FF] text-white font-bold text-xs flex items-center gap-2 shadow-lg shadow-[#00A3FF]/25 hover:opacity-95 transition hover:scale-102"
-        >
-          <Plus className="w-4 h-4" /> + Publish Opportunity
-        </button>
+        <div className="flex flex-wrap items-center gap-2.5">
+          <button
+            type="button"
+            onClick={handleSyncExternal}
+            disabled={isSyncingExternal}
+            className="px-4 py-2.5 rounded-xl bg-[#15233A] hover:bg-[#1F2E47] border border-[#397BFF]/40 text-[#77B4FF] font-bold text-xs flex items-center gap-2 transition disabled:opacity-60"
+          >
+            <RefreshCw className={`w-3.5 h-3.5 ${isSyncingExternal ? 'animate-spin' : ''}`} />
+            <span>{isSyncingExternal ? 'Syncing Feeds...' : 'Sync External Feeds'}</span>
+          </button>
+
+          <button
+            onClick={openAddModal}
+            className="px-5 py-2.5 rounded-xl bg-gradient-to-r from-[#176BFF] to-[#00A3FF] text-white font-bold text-xs flex items-center gap-2 shadow-lg shadow-[#00A3FF]/25 hover:opacity-95 transition hover:scale-102"
+          >
+            <Plus className="w-4 h-4" /> + Publish Opportunity
+          </button>
+        </div>
       </div>
 
       {/* Filter and Search Bar */}
@@ -276,7 +332,7 @@ export const AdminOpportunitiesPage: React.FC = () => {
         </div>
 
         <div className="flex items-center gap-2 w-full md:w-auto overflow-x-auto">
-          {(['all', 'internship', 'job', 'hackathon'] as const).map((filter) => (
+          {(['all', 'pending', 'internship', 'job', 'hackathon'] as const).map((filter) => (
             <button
               key={filter}
               onClick={() => setFilterType(filter)}
@@ -285,7 +341,9 @@ export const AdminOpportunitiesPage: React.FC = () => {
                   : 'bg-[#15233A] text-[#9BAAC2] hover:text-[#F0F5FF]'
                 }`}
             >
-              {filter}
+              {filter === 'pending'
+                ? `Pending (${opportunities.filter((o) => o.is_active === false).length})`
+                : filter}
             </button>
           ))}
         </div>
@@ -358,14 +416,26 @@ export const AdminOpportunitiesPage: React.FC = () => {
                   </div>
                 </div>
 
-                {/* Actions: View, Edit, Delete */}
+                {/* Actions: View, Approve (if pending), Edit, Delete */}
                 <div className="pt-3 border-t border-[#1F2E47] flex items-center justify-between gap-2">
-                  <button
-                    onClick={() => openViewModal(opp)}
-                    className="px-3 py-1.5 rounded-lg bg-[#15233A] hover:bg-[#1F2E47] text-[#00D4B8] text-xs font-semibold flex items-center gap-1 transition"
-                  >
-                    <Eye className="w-3.5 h-3.5" /> View
-                  </button>
+                  <div className="flex items-center gap-1.5">
+                    <button
+                      onClick={() => openViewModal(opp)}
+                      className="px-3 py-1.5 rounded-lg bg-[#15233A] hover:bg-[#1F2E47] text-[#00D4B8] text-xs font-semibold flex items-center gap-1 transition"
+                    >
+                      <Eye className="w-3.5 h-3.5" /> View
+                    </button>
+
+                    {opp.is_active === false && (
+                      <button
+                        type="button"
+                        onClick={() => handleApproveOpportunity(opp)}
+                        className="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold flex items-center gap-1 transition"
+                      >
+                        <CheckCircle className="w-3.5 h-3.5" /> Approve
+                      </button>
+                    )}
+                  </div>
 
                   <div className="flex items-center gap-1.5">
                     <button

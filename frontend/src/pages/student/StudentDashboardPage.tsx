@@ -157,10 +157,6 @@ export const StudentDashboardPage: React.FC = () => {
               <span className="px-3 py-1 rounded-full text-xs font-mono font-bold bg-[#397BFF]/20 text-[#77B4FF] border border-[#397BFF]/30">
                 {currentUser?.full_name || 'STUDENT PORTAL'}
               </span>
-              <span className="px-3 py-1 rounded-full text-xs font-mono font-bold bg-amber-500/15 text-amber-400 border border-amber-500/30 flex items-center gap-1">
-                <Flame className="w-3.5 h-3.5 fill-amber-400 text-amber-400" />
-                {currentStreak > 0 ? `${currentStreak}-Day Streak Active` : '0-Day Streak'}
-              </span>
               {currentUser?.email && (
                 <span className="text-xs text-[#9BAAC2] font-mono">
                   {currentUser.email}
@@ -178,7 +174,7 @@ export const StudentDashboardPage: React.FC = () => {
               Student Learning Command Center
             </h1>
             <p className="text-xs sm:text-sm text-[#9BAAC2] leading-relaxed">
-              Track your enrolled courses, active revision streaks, completed engineering modules, and quiz performance from your live learning record.
+              Track your enrolled courses, active learning days, completed engineering modules, and quiz performance from your live learning record.
             </p>
           </div>
 
@@ -202,29 +198,22 @@ export const StudentDashboardPage: React.FC = () => {
         </div>
       </div>
 
-      {/* 2. Primary Learning Metrics (Analytics-First Row) */}
-      <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-8 gap-3">
-        <div className="dark-section dark-card p-4 rounded-2xl bg-[#101A2D] border border-white/10 space-y-1">
-          <span className="text-[10px] font-bold text-[#77B4FF] uppercase tracking-wider block">Progress</span>
+      {/* 2. Primary Learning Metrics (4 Core Stats) */}
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
+        <div className="dark-section dark-card p-4 rounded-2xl bg-[#101A2D] border border-white/10 space-y-1.5">
+          <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-amber-500/15 border border-amber-400/30 text-[10px] font-bold text-amber-300">
+            <Flame className="w-3 h-3 text-amber-400 fill-amber-400 shrink-0" />
+            <span>
+              {currentStreak > 0
+                ? `${currentStreak}-Day Learning Streak`
+                : '0-Day Streak'}
+            </span>
+          </div>
+          <span className="text-[10px] font-bold text-[#77B4FF] uppercase tracking-wider block">Overall Progress</span>
           <div className="text-xl font-black text-[#00D4B8]">{overallProgress}%</div>
           <span className="text-[10px] text-slate-200 dark:text-[#9BAAC2] font-semibold block" style={{ color: '#CBD5E1' }}>
             {enrolledCourses.length > 0 ? 'Overall track' : 'No courses'}
           </span>
-        </div>
-
-        <div className="dark-section dark-card p-4 rounded-2xl bg-[#101A2D] border border-white/10 space-y-1">
-          <span className="text-[10px] font-bold text-amber-400 uppercase tracking-wider block flex items-center gap-1">
-            <Flame className="w-3 h-3 fill-amber-400" />
-            Current
-          </span>
-          <div className="text-xl font-black text-amber-300">{currentStreak} Days</div>
-          <span className="text-[10px] text-slate-200 dark:text-[#9BAAC2] font-semibold block" style={{ color: '#CBD5E1' }}>Learning streak</span>
-        </div>
-
-        <div className="dark-section dark-card p-4 rounded-2xl bg-[#101A2D] border border-white/10 space-y-1">
-          <span className="text-[10px] font-bold text-[#77B4FF] uppercase tracking-wider block">Longest</span>
-          <div className="text-xl font-black text-white">{longestStreak} Days</div>
-          <span className="text-[10px] text-slate-200 dark:text-[#9BAAC2] font-semibold block" style={{ color: '#CBD5E1' }}>Best record</span>
         </div>
 
         <div className="dark-section dark-card p-4 rounded-2xl bg-[#101A2D] border border-white/10 space-y-1">
@@ -234,19 +223,13 @@ export const StudentDashboardPage: React.FC = () => {
         </div>
 
         <div className="dark-section dark-card p-4 rounded-2xl bg-[#101A2D] border border-white/10 space-y-1">
-          <span className="text-[10px] font-bold text-emerald-400 uppercase tracking-wider block">Completed</span>
+          <span className="text-[10px] font-bold text-emerald-400 uppercase tracking-wider block">Completed Modules</span>
           <div className="text-xl font-black text-emerald-300">{completedModulesCount}</div>
           <span className="text-[10px] text-slate-200 dark:text-[#9BAAC2] font-semibold block" style={{ color: '#CBD5E1' }}>Modules done</span>
         </div>
 
         <div className="dark-section dark-card p-4 rounded-2xl bg-[#101A2D] border border-white/10 space-y-1">
-          <span className="text-[10px] font-bold text-amber-300 uppercase tracking-wider block">Pending</span>
-          <div className="text-xl font-black text-amber-200">{pendingModulesCount}</div>
-          <span className="text-[10px] text-slate-200 dark:text-[#9BAAC2] font-semibold block" style={{ color: '#CBD5E1' }}>In syllabus</span>
-        </div>
-
-        <div className="dark-section dark-card p-4 rounded-2xl bg-[#101A2D] border border-white/10 space-y-1">
-          <span className="text-[10px] font-bold text-[#77B4FF] uppercase tracking-wider block">Quiz Avg</span>
+          <span className="text-[10px] font-bold text-[#77B4FF] uppercase tracking-wider block">Quiz Average</span>
           <div className="text-xl font-black text-[#00D4B8]">
             {quizAttempts.length > 0
               ? `${averageQuizScore}%`
@@ -263,83 +246,6 @@ export const StudentDashboardPage: React.FC = () => {
                   ? 'Loading...'
                   : 'No attempts yet'}
           </span>
-        </div>
-
-        <div className="dark-section dark-card p-4 rounded-2xl bg-[#101A2D] border border-white/10 space-y-1">
-          <span className="text-[10px] font-bold text-purple-400 uppercase tracking-wider block">Skill XP</span>
-          {xpAvailable && hasXpRecords ? (
-            <>
-              <div className="text-xl font-black text-purple-300">{totalXP}</div>
-              <span className="text-[10px] text-slate-200 dark:text-[#9BAAC2] font-semibold block" style={{ color: '#CBD5E1' }}>
-                {scholarLevel}
-              </span>
-            </>
-          ) : (
-            <>
-              <div className="text-xl font-black text-slate-400">—</div>
-              <span className="text-[10px] text-slate-300 dark:text-[#9BAAC2] font-semibold block" style={{ color: '#CBD5E1' }}>
-                No XP data yet
-              </span>
-            </>
-          )}
-        </div>
-      </div>
-
-      {/* 3. Contribution-Style Streak Grid (Fluorescent Blue Shades) */}
-      <div className="dark-section rounded-3xl bg-[#101A2D] border border-[#1F2E47] p-6 shadow-xl space-y-4">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-          <div className="space-y-0.5">
-            <h3 className="text-sm font-extrabold text-[#F0F5FF] flex items-center gap-2">
-              <TrendingUp className="w-4 h-4 text-[#00D4B8]" />
-              Learning Activity & Streak Heatmap (Last 12 Weeks)
-            </h3>
-            <p className="text-xs text-[#9BAAC2]">
-              {activeLearningDays > 0
-                ? 'Active module completions, lab submissions, and quiz attempts recorded in Cloud Firestore.'
-                : 'No learning activity recorded yet. Complete a quiz, module, or lab to build your streak.'}
-            </p>
-          </div>
-
-          <div className="flex items-center gap-2 text-[10px] text-[#9BAAC2] font-mono">
-            <span>Less</span>
-            <div className="w-3 h-3 rounded-xs bg-[#15233A] border border-white/5" />
-            <div className="w-3 h-3 rounded-xs bg-[#176BFF]/30" />
-            <div className="w-3 h-3 rounded-xs bg-[#176BFF]" />
-            <div className="w-3 h-3 rounded-xs bg-[#00D4B8]" />
-            <div className="w-3 h-3 rounded-xs bg-[#00F0FF] shadow-xs shadow-[#00F0FF]/50" />
-            <span>More Active</span>
-          </div>
-        </div>
-
-        {/* The Grid of Small Dark Boxes */}
-        <div className="p-4 bg-[#0A101D] rounded-2xl border border-white/5 overflow-x-auto">
-          <div className="grid grid-flow-col grid-rows-7 gap-1.5 w-max">
-            {activityHeatmap.map((box) => {
-              const bgClass =
-                box.level === 0
-                  ? 'bg-[#15233A] border border-white/5'
-                  : box.level === 1
-                  ? 'bg-[#176BFF]/35'
-                  : box.level === 2
-                  ? 'bg-[#176BFF]'
-                  : 'bg-[#00D4B8] shadow-xs shadow-[#00D4B8]/40';
-
-              return (
-                <div
-                  key={box.dayNumber}
-                  title={`${box.date}: ${box.count > 0 ? `${box.count} learning activity session${box.count > 1 ? 's' : ''} completed` : 'No activity'}`}
-                  className={`w-3.5 h-3.5 rounded-xs transition-transform hover:scale-125 cursor-pointer ${bgClass}`}
-                />
-              );
-            })}
-          </div>
-        </div>
-
-        <div className="flex flex-wrap items-center justify-between text-xs text-[#9BAAC2] pt-1 gap-2">
-          <span>Active Learning Days: <strong className="text-white font-mono">{activeLearningDays} Days</strong></span>
-          <span>Current Streak: <strong className="text-amber-400 font-mono">{currentStreak} Days</strong></span>
-          <span>Longest Streak: <strong className="text-[#00D4B8] font-mono">{longestStreak} Days</strong></span>
-          <span>Last 7 Days: <strong className="text-[#77B4FF] font-mono">{last7DaysActivitiesCount} Activities</strong></span>
         </div>
       </div>
 

@@ -22,7 +22,7 @@ import {
   Award,
   HelpCircle,
   Download,
-  RefreshCw
+  Filter
 } from 'lucide-react';
 import { dataService } from '../../services/dataService';
 import { useAuth } from '../../context/AuthContext';
@@ -73,8 +73,11 @@ export const StudentQuizzesPage: React.FC = () => {
     return unsub;
   }, [studentId]);
 
-  // Tab Filter State
-  const [filterTab, setFilterTab] = useState<'all' | 'active' | 'upcoming' | 'completed' | 'closed' | 'practice'>('all');
+  // Date Filter State
+  type DateFilterPreset = 'all' | 'today' | 'yesterday' | 'this_week' | 'this_month' | 'custom';
+  const [dateFilterPreset, setDateFilterPreset] = useState<DateFilterPreset>('all');
+  const [customStartDate, setCustomStartDate] = useState('');
+  const [customEndDate, setCustomEndDate] = useState('');
 
   // Active Quiz Attempt State
   const [activeQuiz, setActiveQuiz] = useState<Quiz | null>(null);
@@ -211,18 +214,78 @@ export const StudentQuizzesPage: React.FC = () => {
     }
   };
 
-  // Filter Quizzes
+  // Filter Quizzes by Date Range
   const filteredQuizzes = quizzes.filter(q => {
-    const attempts = studentAttempts.filter(a => a.quiz_id === q.id);
-    const hasCompleted = attempts.some(a => a.is_first_attempt);
+    if (dateFilterPreset === 'all') return true;
+    const refDateStr = q.start_time || q.created_at || q.end_time;
+    if (!refDateStr) return true;
+    const qDate = new Date(refDateStr);
+    if (isNaN(qDate.getTime())) return true;
 
-    if (filterTab === 'active') return q.status === 'active';
-    if (filterTab === 'upcoming') return q.status === 'upcoming';
-    if (filterTab === 'completed') return hasCompleted;
-    if (filterTab === 'closed') return q.status === 'closed';
-    if (filterTab === 'practice') return attempts.some(a => a.is_practice);
+    const now = new Date();
+    const startOfToday = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+    const endOfToday = new Date(now.getFullYear(), now.getMonth(), now.getDate(), 23, 59, 59, 999);
+
+    if (dateFilterPreset === 'today') {
+      return qDate >= startOfToday && qDate <= endOfToday;
+    }
+    if (dateFilterPreset === 'yesterday') {
+      const startOfYesterday = new Date(startOfToday);
+      startOfYesterday.setDate(startOfYesterday.getDate() - 1);
+      const endOfYesterday = new Date(startOfToday.getTime() - 1);
+      return qDate >= startOfYesterday && qDate <= endOfYesterday;
+    }
+    if (dateFilterPreset === 'this_week') {
+      const dayOfWeek = startOfToday.getDay();
+      const startOfWeek = new Date(startOfToday);
+      startOfWeek.setDate(startOfWeek.getDate() - dayOfWeek);
+      return qDate >= startOfWeek && qDate <= endOfToday;
+    }
+    if (dateFilterPreset === 'this_month') {
+      const startOfMonth = new Date(now.getFullYear(), now.getMonth(), 1);
+      return qDate >= startOfMonth && qDate <= endOfToday;
+    }
+    if (dateFilterPreset === 'custom') {
+      const startOk = customStartDate ? qDate >= new Date(`${customStartDate}T00:00:00`) : true;
+      const endOk = customEndDate ? qDate <= new Date(`${customEndDate}T23:59:59.999`) : true;
+      return startOk && endOk;
+    }
     return true;
   });
+
+  // Overall Quiz Performance Summary (official completed attempts only, excluding unattempted & practice)
+  const officialCompletedAttempts = React.useMemo(() => {
+    const byQuiz = new Map<string, QuizAttempt>();
+    studentAttempts
+      .filter((a) => !a.is_practice && a.is_first_attempt)
+      .forEach((a) => {
+        if (a.quiz_id && !byQuiz.has(a.quiz_id)) {
+          byQuiz.set(a.quiz_id, a);
+        }
+      });
+    return Array.from(byQuiz.values());
+  }, [studentAttempts]);
+
+  const performanceSummary = React.useMemo(() => {
+    const attemptedCount = officialCompletedAttempts.length;
+    const totalObtained = officialCompletedAttempts.reduce((sum, a) => sum + (Number(a.score) || 0), 0);
+    const totalPossible = officialCompletedAttempts.reduce((sum, a) => sum + (Number(a.total_marks) || 0), 0);
+    const overallPct = totalPossible > 0 ? Math.round((totalObtained / totalPossible) * 100) : 0;
+    const avgAccuracy =
+      attemptedCount > 0
+        ? Math.round(
+            officialCompletedAttempts.reduce((sum, a) => sum + (Number(a.accuracy) || 0), 0) / attemptedCount
+          )
+        : 0;
+    return {
+      attemptedCount,
+      completedCount: attemptedCount,
+      totalObtained,
+      totalPossible,
+      overallPct,
+      avgAccuracy,
+    };
+  }, [officialCompletedAttempts]);
 
   // Format IST Date & Time
   const formatIST = (dateStr?: string) => {
@@ -530,81 +593,101 @@ export const StudentQuizzesPage: React.FC = () => {
   // -------------------------------------------------------------
   return (
     <div className="max-w-6xl mx-auto space-y-6 pb-20 animate-fadeIn text-slate-900 dark:text-[#F0F5FF]">
-      {/* Top Welcome Banner */}
-      <div className="rounded-3xl bg-white dark:bg-gradient-to-r dark:from-[#0E1729] dark:via-[#15233A] dark:to-[#0A101D] border border-slate-200 dark:border-white/10 p-6 md:p-8 shadow-sm dark:shadow-2xl relative overflow-hidden">
-        <div className="absolute top-0 right-0 w-80 h-80 bg-[#00A3FF]/10 rounded-full blur-3xl pointer-events-none" />
-
-        <div className="relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-4">
-          <div className="space-y-2">
-            <div className="flex items-center gap-2">
-              <span className="px-3 py-1 rounded-full text-xs font-mono font-bold bg-[#00A3FF]/15 text-[#00A3FF] border border-[#00A3FF]/30">
-                OFFICIAL QUIZ PORTAL
-              </span>
-              <span className="text-xs text-slate-500 dark:text-[#9BAAC2] font-mono">
-                Asia/Kolkata (IST) Timestamps
-              </span>
-            </div>
-            <h1 className="text-2xl sm:text-3xl font-black text-slate-900 dark:text-white tracking-tight">
-              Assessments & Winning Leaderboards
-            </h1>
-            <p className="text-xs sm:text-sm text-slate-600 dark:text-[#9BAAC2] max-w-2xl leading-relaxed">
-              Complete scheduled cohort assessments to earn ranking points on official leaderboards. Practice mode available after your first official submission.
+      {/* Compact Overall Quiz Performance Summary */}
+      <div className="rounded-3xl bg-white dark:bg-gradient-to-r dark:from-[#0E1729] dark:via-[#15233A] dark:to-[#0A101D] border border-slate-200 dark:border-white/10 p-5 md:p-6 shadow-sm dark:shadow-xl space-y-4">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+          <div>
+            <h2 className="text-sm font-black text-slate-900 dark:text-white">
+              Overall Quiz Performance
+            </h2>
+            <p className="text-[11px] text-slate-500 dark:text-[#9BAAC2]">
+              Calculated from your {performanceSummary.completedCount} completed official quiz{performanceSummary.completedCount === 1 ? '' : 'zes'} (excluding unattempted quizzes and practice drills).
             </p>
           </div>
+          <span className="text-xs font-bold text-[#176BFF] dark:text-[#00E5FF] bg-[#EAF3FF] dark:bg-[#00A8FF]/15 px-3 py-1 rounded-full self-start sm:self-auto">
+            {performanceSummary.overallPct}% Overall
+          </span>
+        </div>
 
-          <div className="flex items-center gap-3 shrink-0">
-            <button
-              type="button"
-              onClick={handleRefresh}
-              disabled={isRefreshing}
-              className="px-4 py-2.5 rounded-xl bg-slate-100 dark:bg-[#101A2D] hover:bg-slate-200 dark:hover:bg-[#15233A] text-slate-800 dark:text-white text-xs font-bold transition border border-slate-200 dark:border-white/10 flex items-center gap-2 shadow-xs disabled:opacity-50"
-              title="Refresh Quizzes & Submissions"
-            >
-              <RefreshCw className={`w-3.5 h-3.5 text-[#176BFF] dark:text-[#00E5FF] ${isRefreshing ? 'animate-spin' : ''}`} />
-              <span>{isRefreshing ? 'Refreshing...' : 'Refresh'}</span>
-            </button>
-            <div className="px-4 py-2 rounded-xl bg-slate-100 dark:bg-[#101A2D] border border-slate-200 dark:border-white/10 text-right">
-              <span className="text-[10px] text-slate-700 dark:text-[#9BAAC2] block uppercase font-mono font-bold">Attempted</span>
-              <span className="text-lg font-black text-slate-900 dark:text-[#00D1FF] font-mono">{studentAttempts.length} Drills</span>
-            </div>
+        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
+          <div className="p-3 rounded-2xl bg-slate-50 dark:bg-[#101A2D] border border-slate-200 dark:border-white/10">
+            <span className="text-[10px] font-bold uppercase text-slate-500 dark:text-[#9BAAC2] block">Attempted</span>
+            <span className="text-lg font-black text-slate-900 dark:text-white">{performanceSummary.attemptedCount}</span>
+          </div>
+          <div className="p-3 rounded-2xl bg-slate-50 dark:bg-[#101A2D] border border-slate-200 dark:border-white/10">
+            <span className="text-[10px] font-bold uppercase text-slate-500 dark:text-[#9BAAC2] block">Completed</span>
+            <span className="text-lg font-black text-emerald-600 dark:text-emerald-400">{performanceSummary.completedCount}</span>
+          </div>
+          <div className="p-3 rounded-2xl bg-slate-50 dark:bg-[#101A2D] border border-slate-200 dark:border-white/10">
+            <span className="text-[10px] font-bold uppercase text-slate-500 dark:text-[#9BAAC2] block">Marks Obtained</span>
+            <span className="text-lg font-black text-[#176BFF] dark:text-[#00E5FF]">{performanceSummary.totalObtained}</span>
+          </div>
+          <div className="p-3 rounded-2xl bg-slate-50 dark:bg-[#101A2D] border border-slate-200 dark:border-white/10">
+            <span className="text-[10px] font-bold uppercase text-slate-500 dark:text-[#9BAAC2] block">Possible Marks</span>
+            <span className="text-lg font-black text-slate-900 dark:text-white">{performanceSummary.totalPossible}</span>
+          </div>
+          <div className="p-3 rounded-2xl bg-slate-50 dark:bg-[#101A2D] border border-slate-200 dark:border-white/10">
+            <span className="text-[10px] font-bold uppercase text-slate-500 dark:text-[#9BAAC2] block">Overall %</span>
+            <span className="text-lg font-black text-[#176BFF] dark:text-[#00E5FF]">{performanceSummary.overallPct}%</span>
+          </div>
+          <div className="p-3 rounded-2xl bg-slate-50 dark:bg-[#101A2D] border border-slate-200 dark:border-white/10">
+            <span className="text-[10px] font-bold uppercase text-slate-500 dark:text-[#9BAAC2] block">Avg Accuracy</span>
+            <span className="text-lg font-black text-emerald-600 dark:text-emerald-400">{performanceSummary.avgAccuracy}%</span>
           </div>
         </div>
       </div>
 
-      {/* Filter Tabs */}
-      <div className="flex items-center gap-2 border-b border-slate-200 dark:border-white/10 pb-2 overflow-x-auto no-scrollbar">
-        {[
-          { id: 'all', label: 'All Quizzes', count: quizzes.length },
-          { id: 'active', label: 'Active Now', count: quizzes.filter(q => q.status === 'active').length },
-          { id: 'upcoming', label: 'Upcoming', count: quizzes.filter(q => q.status === 'upcoming').length },
-          { id: 'completed', label: 'Completed', count: studentAttempts.filter(a => a.is_first_attempt).length },
-          { id: 'closed', label: 'Closed', count: quizzes.filter(q => q.status === 'closed').length },
-          { id: 'practice', label: 'Practice Attempts', count: studentAttempts.filter(a => a.is_practice).length }
-        ].map(tab => (
-          <button
-            key={tab.id}
-            onClick={() => setFilterTab(tab.id as any)}
-            className={`px-4 py-2 rounded-xl text-xs font-bold transition flex items-center gap-2 whitespace-nowrap ${
-              filterTab === tab.id
-                ? 'bg-[#00A3FF] text-white shadow-md shadow-[#00A3FF]/20'
-                : 'text-slate-600 dark:text-[#9BAAC2] hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-white/5'
-            }`}
-          >
-            <span>{tab.label}</span>
-            <span className={`text-[10px] px-1.5 py-0.5 rounded-full font-mono ${
-              filterTab === tab.id ? 'bg-white/20 text-white' : 'bg-slate-200 dark:bg-white/10 text-slate-700 dark:text-[#9BAAC2]'
-            }`}>
-              {tab.count}
-            </span>
-          </button>
-        ))}
+      {/* Simple Quizzes Heading + Compact Date Filter Dropdown */}
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-2 border-b border-slate-200 dark:border-white/10">
+        <h1 className="text-2xl font-black text-slate-900 dark:text-white tracking-tight">
+          Quizzes
+        </h1>
+
+        <div className="flex flex-wrap items-center gap-2">
+          <div className="relative flex items-center">
+            <Filter className="w-3.5 h-3.5 text-[#176BFF] dark:text-[#00E5FF] absolute left-3 pointer-events-none" />
+            <select
+              aria-label="Filter quizzes by date"
+              value={dateFilterPreset}
+              onChange={(e) => setDateFilterPreset(e.target.value as DateFilterPreset)}
+              className="pl-8 pr-4 py-2 rounded-xl bg-white dark:bg-[#0B1530] border border-slate-200 dark:border-white/15 text-xs font-bold text-slate-800 dark:text-white focus:outline-hidden focus:border-[#176BFF] transition shadow-xs cursor-pointer"
+            >
+              <option value="all">All Dates</option>
+              <option value="today">Today</option>
+              <option value="yesterday">Yesterday</option>
+              <option value="this_week">This Week</option>
+              <option value="this_month">This Month</option>
+              <option value="custom">Custom Range</option>
+            </select>
+          </div>
+
+          {dateFilterPreset === 'custom' && (
+            <div className="flex flex-wrap items-center gap-2">
+              <input
+                type="date"
+                aria-label="From Date"
+                value={customStartDate}
+                onChange={(e) => setCustomStartDate(e.target.value)}
+                className="px-2.5 py-1.5 rounded-xl bg-white dark:bg-[#0B1530] border border-slate-200 dark:border-white/15 text-xs text-slate-800 dark:text-white"
+              />
+              <span className="text-xs text-slate-400">to</span>
+              <input
+                type="date"
+                aria-label="To Date"
+                value={customEndDate}
+                onChange={(e) => setCustomEndDate(e.target.value)}
+                className="px-2.5 py-1.5 rounded-xl bg-white dark:bg-[#0B1530] border border-slate-200 dark:border-white/15 text-xs text-slate-800 dark:text-white"
+              />
+            </div>
+          )}
+        </div>
       </div>
 
       {/* Quiz Cards Grid */}
       {filteredQuizzes.length === 0 ? (
         <div className="py-16 text-center text-xs text-slate-500 dark:text-[#9BAAC2] bg-white dark:bg-[#091226] rounded-3xl border border-dashed border-slate-200 dark:border-white/10 space-y-2">
           <HelpCircle className="w-8 h-8 text-slate-400 dark:text-[#9BAAC2] mx-auto opacity-40" />
-          <p>No quizzes matching the "{filterTab}" category at this time.</p>
+          <p>No quizzes found for the selected date filter.</p>
         </div>
       ) : (
         <div className="grid grid-cols-1 md:grid-cols-2 gap-5">

@@ -44,10 +44,7 @@ class SkillNovaIO:
         pass
 
 def _skillnova_custom_input(prompt=''):
-    if prompt:
-        sys.stdout.write(prompt)
-        sys.stdout.flush()
-    # Request input from main thread
+    # Prompt is rendered in exact order by syncInputBridge / interactive console
     val = js.self.syncInputBridge(prompt)
     return str(val)
 
@@ -67,15 +64,30 @@ builtins.input = _skillnova_custom_input
 
 // Handler for input bridge from main thread
 self.syncInputBridge = (prompt) => {
-  // Post prompt to main thread
-  self.postMessage({ type: 'INPUT_REQUEST', prompt });
-  
-  // Note: in synchronous worker context with standard XMLHttpRequest or Atomics.
-  // For standard workers without SharedArrayBuffer, we fallback to pre-collected input queue.
+  // 1. Use pre-populated Standard Input queue if provided
   if (self.inputQueue && self.inputQueue.length > 0) {
-    return self.inputQueue.shift();
+    const val = String(self.inputQueue.shift() ?? '');
+    self.postMessage({ type: 'STDOUT', text: `${String(prompt || '')}${val}\n` });
+    return val;
   }
-  return "";
+
+  // 2. Otherwise request interactive input via Service Worker + Sync XHR
+  const requestId = `in-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
+  self.postMessage({ type: 'INPUT_REQUEST', requestId, prompt: String(prompt || '') });
+
+  try {
+    const xhr = new XMLHttpRequest();
+    xhr.open('POST', `/__pyodide_input__?id=${encodeURIComponent(requestId)}`, false);
+    xhr.setRequestHeader('Content-Type', 'application/json');
+    xhr.send(JSON.stringify({ prompt: String(prompt || '') }));
+    if (xhr.status >= 200 && xhr.status < 300 && xhr.responseText) {
+      const parsed = JSON.parse(xhr.responseText);
+      return String(parsed.value ?? '');
+    }
+  } catch (err) {
+    // Fallback if Service Worker is not yet controlling the page
+  }
+  return '';
 };
 
 self.inputQueue = [];

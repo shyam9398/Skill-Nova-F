@@ -938,6 +938,431 @@ export function createSkillNovaApi({ auth, db, FieldValue, env = process.env }) 
     };
   }
 
+  async function handleCheckUsernameAvailability(_headers, body) {
+    const raw = String(body.username ?? "").trim().toLowerCase().replace(/\s+/g, "");
+    if (!USERNAME_REGEX.test(raw)) {
+      return { available: false, username: raw, reason: "Invalid username format." };
+    }
+    const unameSnap = await db.collection("usernames").doc(raw).get();
+    if (unameSnap.exists) {
+      return { available: false, username: raw };
+    }
+    const pendingSnap = await db
+      .collection("student_access_requests")
+      .where("username", "==", raw)
+      .where("status", "==", "pending")
+      .limit(1)
+      .get();
+    if (!pendingSnap.empty) {
+      return { available: false, username: raw };
+    }
+    return { available: true, username: raw };
+  }
+
+  async function handleSubmitStudentAccessRequest(_headers, body) {
+    const fullName = String(body.full_name ?? "").trim();
+    const phone = String(body.phone ?? "").trim();
+    const rawUsername = String(body.username ?? "").trim().toLowerCase();
+    const password = String(body.password ?? "");
+    const paymentUpiId = String(body.payment_upi_id ?? "").trim();
+    const paymentRef = String(body.payment_reference ?? "").trim();
+    const targetCourse = String(body.target_course ?? "").trim();
+    const targetCourseId = String(body.target_course_id ?? "").trim();
+    const screenshotPath = String(body.payment_screenshot_path ?? "").trim();
+    const screenshotBucket = String(body.payment_screenshot_bucket ?? "skillnova-form-submissions").trim();
+
+    if (!fullName) {
+      throw new ApiError(400, "invalid-argument", "Full Name is required.");
+    }
+    if (!phone || phone.replace(/\D/g, "").length < 10) {
+      throw new ApiError(400, "invalid-argument", "Valid Mobile Number is required.");
+    }
+    if (/\s/.test(rawUsername) || !USERNAME_REGEX.test(rawUsername)) {
+      throw new ApiError(400, "invalid-argument", "Username must be 3-32 lowercase characters without spaces.");
+    }
+    if (password.length !== 8) {
+      throw new ApiError(400, "invalid-argument", "Password must contain exactly 8 characters.");
+    }
+    if (!paymentUpiId || !paymentRef) {
+      throw new ApiError(400, "invalid-argument", "Payment UPI ID and Transaction ID are required.");
+    }
+
+    const unameSnap = await db.collection("usernames").doc(rawUsername).get();
+    if (unameSnap.exists) {
+      throw new ApiError(409, "already-exists", `Username "${rawUsername}" is already taken.`);
+    }
+    const pendingSnap = await db
+      .collection("student_access_requests")
+      .where("username", "==", rawUsername)
+      .where("status", "==", "pending")
+      .limit(1)
+      .get();
+    if (!pendingSnap.empty) {
+      throw new ApiError(409, "already-exists", `Username "${rawUsername}" already has a pending request.`);
+    }
+
+    const email = `${rawUsername}@student.skillnova.edu`;
+    let pendingUid = null;
+    try {
+      const userRecord = await auth.createUser({
+        email,
+        password,
+        displayName: fullName,
+        disabled: true,
+        emailVerified: true,
+      });
+      pendingUid = userRecord.uid;
+    } catch (err) {
+      if (err?.code === "auth/email-already-exists") {
+        throw new ApiError(409, "already-exists", `Username "${rawUsername}" is already taken.`);
+      }
+      throw new ApiError(500, "internal", err instanceof Error ? err.message : "Failed to reserve student credentials.");
+    }
+
+    const nowIso = new Date().toISOString();
+    const reqRef = db.collection("student_access_requests").doc();
+    const reqData = {
+      id: reqRef.id,
+      full_name: fullName,
+      username: rawUsername,
+      email,
+      phone,
+      target_course: targetCourse || "Python",
+      target_course_id: targetCourseId || "",
+      payment_upi_id: paymentUpiId,
+      payment_reference: paymentRef,
+      payment_screenshot_path: screenshotPath,
+      payment_screenshot_bucket: screenshotBucket,
+      pending_uid: pendingUid,
+      status: "pending",
+      admin_note: "Submitted via public SkillNova Enroll & Access portal",
+      created_at: nowIso,
+    };
+
+    try {
+      await reqRef.set(reqData);
+      return { success: true, request: reqData };
+    } catch (err) {
+      if (pendingUid) {
+        await auth.deleteUser(pendingUid).catch(() => undefined);
+      }
+      throw new ApiError(500, "internal", err instanceof Error ? err.message : "Failed to save access request.");
+    }
+  }
+
+  async function handleApproveStudentAccessRequest(headers, body) {
+    const caller = await requireAdmin(headers);
+    const requestId = String(body.request_id ?? "").trim();
+    const assignedBatch = String(body.assigned_batch ?? "Batch 2027").trim();
+    const assignedCourseId = String(body.assigned_course_id ?? "").trim();
+    const adminNote = String(body.admin_note ?? "Approved by Administrator. Student account activated.").trim();
+
+    if (!requestId) {
+      throw new ApiError(400, "invalid-argument", "request_id is required.");
+    }
+
+    const reqRef = db.collection("student_access_requests").doc(requestId);
+    const reqSnap = await reqRef.get();
+    if (!reqSnap.exists) {
+      throw new ApiError(404, "not-found", "Access request not found.");
+    }
+    const req = reqSnap.data() || {};
+    if (req.status === "rejected") {
+      throw new ApiError(400, "failed-precondition", "Cannot approve a rejected access request.");
+    }
+
+    const username = String(req.username || String(req.email || "").split("@")[0] || "")
+      .trim()
+      .toLowerCase();
+    if (!USERNAME_REGEX.test(username)) {
+      throw new ApiError(400, "invalid-argument", "Access request does not have a valid username.");
+    }
+    const email = String(req.email || `${username}@student.skillnova.edu`).trim().toLowerCase();
+    const courseId = assignedCourseId || String(req.target_course_id || "").trim();
+
+    if (courseId) {
+      const courseSnap = await db.collection("courses").doc(courseId).get();
+      if (!courseSnap.exists) {
+        throw new ApiError(400, "invalid-argument", "Selected course does not exist.");
+      }
+    }
+
+    let uid = String(req.pending_uid || "").trim();
+    if (!uid) {
+      const existingUser = await auth.getUserByEmail(email).catch(() => null);
+      if (existingUser) {
+        uid = existingUser.uid;
+      }
+    }
+    if (!uid) {
+      throw new ApiError(
+        400,
+        "failed-precondition",
+        "No pending authentication record found for this request. Please use Student Management to create the account.",
+      );
+    }
+
+    const dupUnameSnap = await db.collection("usernames").doc(username).get();
+    if (dupUnameSnap.exists && dupUnameSnap.data()?.uid !== uid) {
+      throw new ApiError(409, "already-exists", `Username "${username}" is already assigned to another account.`);
+    }
+
+    await auth.updateUser(uid, {
+      disabled: false,
+      displayName: String(req.full_name || username),
+      emailVerified: true,
+    });
+    await auth.setCustomUserClaims(uid, { role: "student" });
+
+    const nowIso = new Date().toISOString();
+    await db.runTransaction(async (tx) => {
+      const unameRef = db.collection("usernames").doc(username);
+      const unameSnap = await tx.get(unameRef);
+      if (unameSnap.exists && unameSnap.data()?.uid !== uid) {
+        throw new ApiError(409, "already-exists", `Username "${username}" is already taken.`);
+      }
+
+      tx.set(unameRef, { uid, username, email, created_at: nowIso }, { merge: true });
+      tx.set(
+        db.collection("profiles").doc(uid),
+        {
+          id: uid,
+          email,
+          full_name: String(req.full_name || username),
+          username,
+          phone_number: String(req.phone || "") || null,
+          avatar_url: "https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=150",
+          theme_preference: "light",
+          created_at: nowIso,
+          updated_at: nowIso,
+        },
+        { merge: true },
+      );
+      tx.set(
+        db.collection("user_roles").doc(uid),
+        {
+          id: uid,
+          user_id: uid,
+          role: "student",
+          assigned_by: caller.uid,
+          created_at: nowIso,
+        },
+        { merge: true },
+      );
+      tx.set(
+        db.collection("students").doc(uid),
+        {
+          id: uid,
+          user_id: uid,
+          college: req.college || null,
+          branch: req.branch || null,
+          year_of_study: assignedBatch,
+          phone: String(req.phone || "") || null,
+          status: "active",
+          created_at: nowIso,
+          updated_at: nowIso,
+        },
+        { merge: true },
+      );
+
+      if (courseId) {
+        const enrId = `${uid}_${courseId}`;
+        tx.set(
+          db.collection("course_enrollments").doc(enrId),
+          {
+            id: enrId,
+            student_id: uid,
+            course_id: courseId,
+            status: "enrolled",
+            enrolled_at: nowIso,
+          },
+          { merge: true },
+        );
+      }
+
+      tx.update(reqRef, {
+        status: "approved",
+        assigned_batch: assignedBatch,
+        assigned_course_id: courseId,
+        reviewed_at: nowIso,
+        reviewed_by: caller.uid,
+        admin_note: adminNote,
+        approved_uid: uid,
+      });
+    });
+
+    return { success: true, uid, username, email };
+  }
+
+  async function handleRejectStudentAccessRequest(headers, body) {
+    const caller = await requireAdmin(headers);
+    const requestId = String(body.request_id ?? "").trim();
+    const reason = String(body.reason ?? "Verification failed or payment reference unverified.").trim();
+    if (!requestId) {
+      throw new ApiError(400, "invalid-argument", "request_id is required.");
+    }
+
+    const reqRef = db.collection("student_access_requests").doc(requestId);
+    const reqSnap = await reqRef.get();
+    if (!reqSnap.exists) {
+      throw new ApiError(404, "not-found", "Access request not found.");
+    }
+    const req = reqSnap.data() || {};
+    const pendingUid = String(req.pending_uid || "").trim();
+
+    if (pendingUid) {
+      const profileSnap = await db.collection("profiles").doc(pendingUid).get();
+      if (!profileSnap.exists) {
+        await auth.deleteUser(pendingUid).catch(() => undefined);
+      } else {
+        await auth.updateUser(pendingUid, { disabled: true }).catch(() => undefined);
+      }
+    }
+
+    await reqRef.update({
+      status: "rejected",
+      reviewed_at: new Date().toISOString(),
+      reviewed_by: caller.uid,
+      admin_note: reason,
+    });
+
+    return { success: true };
+  }
+
+  async function handleSyncExternalOpportunities(headers) {
+    await requireAdmin(headers);
+
+    const normalizeCanonicalUrl = (rawUrl) => {
+      try {
+        const u = new URL(String(rawUrl || "").trim());
+        u.hash = "";
+        ["utm_source", "utm_medium", "utm_campaign", "utm_term", "utm_content", "ref"].forEach((k) =>
+          u.searchParams.delete(k),
+        );
+        return u.toString().replace(/\/+$/, "").toLowerCase();
+      } catch {
+        return String(rawUrl || "").trim().toLowerCase();
+      }
+    };
+
+    const existingSnap = await db.collection("opportunities").get();
+    const existingExternalIds = new Set();
+    const existingCanonicalUrls = new Set();
+    existingSnap.docs.forEach((d) => {
+      const data = d.data() || {};
+      if (data.external_id) existingExternalIds.add(String(data.external_id));
+      const u = data.canonical_url || data.apply_url || data.apply_link;
+      if (u) existingCanonicalUrls.add(normalizeCanonicalUrl(u));
+    });
+
+    const candidates = [];
+    const fetchJsonWithTimeout = async (url) => {
+      const controller = new AbortController();
+      const timer = setTimeout(() => controller.abort(), 8000);
+      try {
+        const res = await fetch(url, {
+          headers: { Accept: "application/json", "User-Agent": "SkillNova-Portal/1.0" },
+          signal: controller.signal,
+        });
+        if (!res.ok) return null;
+        return await res.json();
+      } catch {
+        return null;
+      } finally {
+        clearTimeout(timer);
+      }
+    };
+
+    // 1. Remotive Public Software Jobs API (free public API)
+    const remotive = await fetchJsonWithTimeout(
+      "https://remotive.com/api/remote-jobs?category=software-dev&limit=12",
+    );
+    if (Array.isArray(remotive?.jobs)) {
+      for (const job of remotive.jobs) {
+        const title = String(job.title || "").trim();
+        const url = String(job.url || "").trim();
+        if (!title || !url) continue;
+        const isIntern = /intern/i.test(title) || /intern/i.test(String(job.job_type || ""));
+        candidates.push({
+          external_id: `remotive:${job.id}`,
+          canonical_url: normalizeCanonicalUrl(url),
+          source: "Remotive Public API",
+          title,
+          organization: String(job.company_name || "Tech Company").trim(),
+          company: String(job.company_name || "Tech Company").trim(),
+          type: isIntern ? "internship" : "job",
+          category: isIntern ? "internship" : "job",
+          location: String(job.candidate_required_location || "Remote").trim(),
+          stipend_or_salary: String(job.salary || "Competitive").trim() || "Competitive",
+          deadline: new Date(Date.now() + 21 * 24 * 60 * 60 * 1000).toISOString().slice(0, 10),
+          description: String(job.description || "").replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim().slice(0, 500),
+          required_skills: Array.isArray(job.tags) && job.tags.length > 0 ? job.tags.slice(0, 6) : ["Software Engineering"],
+          apply_url: url,
+          apply_link: url,
+        });
+      }
+    }
+
+    // 2. Arbeitnow Public Job Board API (free public API)
+    const arbeitnow = await fetchJsonWithTimeout("https://www.arbeitnow.com/api/job-board-api");
+    if (Array.isArray(arbeitnow?.data)) {
+      for (const job of arbeitnow.data.slice(0, 12)) {
+        const title = String(job.title || "").trim();
+        const url = String(job.url || "").trim();
+        if (!title || !url) continue;
+        const isIntern = /intern/i.test(title) || (Array.isArray(job.job_types) && job.job_types.some((t) => /intern/i.test(t)));
+        candidates.push({
+          external_id: `arbeitnow:${job.slug}`,
+          canonical_url: normalizeCanonicalUrl(url),
+          source: "Arbeitnow Public API",
+          title,
+          organization: String(job.company_name || "Tech Partner").trim(),
+          company: String(job.company_name || "Tech Partner").trim(),
+          type: isIntern ? "internship" : "job",
+          category: isIntern ? "internship" : "job",
+          location: String(job.location || (job.remote ? "Remote" : "Global")).trim(),
+          stipend_or_salary: "Competitive",
+          deadline: new Date(Date.now() + 21 * 24 * 60 * 60 * 1000).toISOString().slice(0, 10),
+          description: String(job.description || "").replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim().slice(0, 500),
+          required_skills: Array.isArray(job.tags) && job.tags.length > 0 ? job.tags.slice(0, 6) : ["Engineering"],
+          apply_url: url,
+          apply_link: url,
+        });
+      }
+    }
+
+    let inserted = 0;
+    let skippedDuplicates = 0;
+    const nowIso = new Date().toISOString();
+
+    for (const item of candidates) {
+      if (existingExternalIds.has(item.external_id) || existingCanonicalUrls.has(item.canonical_url)) {
+        skippedDuplicates += 1;
+        continue;
+      }
+      existingExternalIds.add(item.external_id);
+      existingCanonicalUrls.add(item.canonical_url);
+
+      const docRef = db.collection("opportunities").doc();
+      await docRef.set({
+        id: docRef.id,
+        ...item,
+        is_active: false, // Pending admin review before student visibility
+        approval_status: "pending",
+        created_at: nowIso,
+        updated_at: nowIso,
+      });
+      inserted += 1;
+    }
+
+    return {
+      success: true,
+      fetched: candidates.length,
+      inserted,
+      skippedDuplicates,
+    };
+  }
+
   const HANDLERS = {
     submitQuizAttempt: handleSubmitQuizAttempt,
     getQuizLeaderboard: handleGetQuizLeaderboard,
@@ -949,6 +1374,11 @@ export function createSkillNovaApi({ auth, db, FieldValue, env = process.env }) 
     recordAuditEvent: handleRecordAuditEvent,
     toggleDiscussionLike: handleToggleDiscussionLike,
     processScheduledReleases: handleProcessScheduledReleases,
+    checkUsernameAvailability: handleCheckUsernameAvailability,
+    submitStudentAccessRequest: handleSubmitStudentAccessRequest,
+    approveStudentAccessRequest: handleApproveStudentAccessRequest,
+    rejectStudentAccessRequest: handleRejectStudentAccessRequest,
+    syncExternalOpportunities: handleSyncExternalOpportunities,
   };
 
   async function dispatch({ method, action, headers = {}, body = {} }) {

@@ -3,7 +3,7 @@ import { NavLink, Outlet, useNavigate } from 'react-router-dom';
 import {
   LayoutDashboard, BookOpen, MessageSquare, Rocket,
   User, Code2, HelpCircle, LogOut, ChevronRight,
-  Briefcase, Calendar, PanelLeftClose, PanelLeftOpen, Layers
+  Briefcase, Calendar, PanelLeftClose, PanelLeftOpen
 } from 'lucide-react';
 import { Header } from '../components/common/Header';
 import { useAuth } from '../context/AuthContext';
@@ -38,16 +38,16 @@ export const StudentLayout: React.FC = () => {
     });
   };
 
-  // Updated student navigation per Section 12:
+  // Student navigation items (Notification Center removed from sidebar per specification)
   const navItems = [
     { label: 'Dashboard', icon: LayoutDashboard, path: '/student/dashboard' },
     { label: 'My Enrolled Courses', icon: BookOpen, path: '/student/courses' },
-    { label: 'Python Code Lab', icon: Code2, path: '/student/python-lab', badge: 'Python 3' },
-    { label: 'Discussion Room', icon: MessageSquare, path: '/student/discussion', badge: 'Community' },
-    { label: 'Quizzes', icon: HelpCircle, path: '/student/quizzes', badge: 'Drill' },
-    { label: 'Opportunities', icon: Briefcase, path: '/student/opportunities', badge: 'Careers' },
-    { label: 'Saturday Special', icon: Calendar, path: '/student/saturday-special', badge: 'Live' },
-    { label: 'Pathfinders', icon: Rocket, path: '/student/pathfinders', badge: 'Blast!' },
+    { label: 'Python Code Lab', icon: Code2, path: '/student/python-lab' },
+    { label: 'Discussion Room', icon: MessageSquare, path: '/student/discussion' },
+    { label: 'Quizzes', icon: HelpCircle, path: '/student/quizzes' },
+    { label: 'Opportunities', icon: Briefcase, path: '/student/opportunities' },
+    { label: 'Saturday Special', icon: Calendar, path: '/student/saturday-special' },
+    { label: 'Pathfinders', icon: Rocket, path: '/student/pathfinders' },
     { label: 'My Profile', icon: User, path: '/student/profile' },
   ];
 
@@ -56,7 +56,7 @@ export const StudentLayout: React.FC = () => {
       className={`h-screen w-screen max-w-full overflow-hidden bg-[#F5F9FF] dark:bg-[#050816] text-slate-900 dark:text-[#F4F7FF] flex flex-col font-sans selection:bg-[#00A8FF]/20 transition-colors duration-300 student-layout-root ${isCollapsed ? 'sidebar-collapsed' : ''
         }`}
       style={{
-        '--header-height': '4rem',
+        '--header-height': '3.5rem',
         '--sidebar-width': isCollapsed ? '5rem' : '16rem',
       } as React.CSSProperties}
     >
@@ -68,7 +68,7 @@ export const StudentLayout: React.FC = () => {
       <div className="flex-1 flex overflow-hidden relative">
         {/* Responsive Stationary & Collapsible Sidebar */}
         <aside
-          className={`fixed lg:relative inset-y-0 left-0 z-50 lg:z-30 h-full bg-white dark:bg-[#0B1530] border-r border-[#DFE9F6] dark:border-white/10 flex flex-col shrink-0 transition-transform duration-300 shadow-2xl lg:shadow-sm ${isCollapsed ? 'w-64 lg:w-20' : 'w-64'
+          className={`fixed lg:relative inset-y-0 left-0 z-50 lg:z-30 h-full bg-white dark:bg-[#0B1530] border-r border-[#DFE9F6] dark:border-white/10 flex flex-col shrink-0 transition-all duration-300 shadow-2xl lg:shadow-sm ${isCollapsed ? 'w-64 lg:w-20' : 'w-64'
             } ${sidebarOpen ? 'translate-x-0' : '-translate-x-full lg:translate-x-0'
             }`}
         >
@@ -84,8 +84,9 @@ export const StudentLayout: React.FC = () => {
               onClick={toggleCollapsed}
               className={`p-1.5 rounded-xl hover:bg-slate-200 dark:hover:bg-white/10 text-slate-600 dark:text-[#9BAAC5] hover:text-slate-900 dark:hover:text-white transition ${isCollapsed ? 'mx-auto' : ''
                 }`}
-              title={isCollapsed ? 'Expand Sidebar (Ctrl+B)' : 'Collapse Sidebar to Icons'}
+              title={isCollapsed ? 'Expand Sidebar' : 'Collapse Sidebar'}
               aria-label={isCollapsed ? 'Expand Sidebar' : 'Collapse Sidebar'}
+              aria-expanded={!isCollapsed}
             >
               {isCollapsed ? (
                 <PanelLeftOpen className="w-4 h-4 text-[#176BFF] dark:text-[#00E5FF]" />
@@ -136,7 +137,7 @@ export const StudentLayout: React.FC = () => {
                   key={item.path}
                   to={item.path}
                   onClick={() => setSidebarOpen(false)}
-                  title={isCollapsed ? `${item.label}${item.badge ? ` (${item.badge})` : ''}` : undefined}
+                  title={isCollapsed ? item.label : undefined}
                   className={({ isActive }) =>
                     `student-nav-item flex items-center rounded-xl text-xs font-bold transition-all group relative ${isCollapsed
                       ? 'justify-center p-3'
@@ -151,17 +152,6 @@ export const StudentLayout: React.FC = () => {
                     <Icon className="w-4 h-4 shrink-0 transition-transform group-hover:scale-110" />
                     {!isCollapsed && <span className="truncate student-nav-label">{item.label}</span>}
                   </div>
-
-                  {!isCollapsed && item.badge && (
-                    <span className="student-badge text-[9px] font-black uppercase tracking-wider px-2 py-0.5 rounded-full bg-[#EAF3FF] dark:bg-[#00A8FF]/20 text-[#176BFF] dark:text-[#00E5FF] border border-[#00A8FF]/30 shrink-0">
-                      {item.badge}
-                    </span>
-                  )}
-
-                  {/* Dot indicator when collapsed if item has badge */}
-                  {isCollapsed && item.badge && (
-                    <span className="absolute top-2 right-2 w-2 h-2 rounded-full bg-[#00E5FF] ring-2 ring-white dark:ring-[#0B1530]" />
-                  )}
                 </NavLink>
               );
             })}
@@ -185,18 +175,6 @@ export const StudentLayout: React.FC = () => {
               </div>
               {!isCollapsed && <ChevronRight className="w-3.5 h-3.5 text-red-400" />}
             </button>
-
-            {!isCollapsed && (
-              <div className="px-2 pt-1 text-[11px] flex items-center justify-between text-[#1F2937] dark:text-[#CBD5E1]">
-                <span className="font-bold text-[#111827] dark:text-[#CBD5E1] truncate">
-                  {currentUser?.year_of_study || 'Student Account'}
-                </span>
-                <span className="text-emerald-700 dark:text-emerald-400 font-extrabold flex items-center gap-1 shrink-0">
-                  <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
-                  VERIFIED
-                </span>
-              </div>
-            )}
           </div>
         </aside>
 

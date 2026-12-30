@@ -954,6 +954,12 @@ export interface DiscussionPost {
 
   replies_count: number;
 
+  attachment_url?: string;
+
+  attachment_name?: string;
+
+  link_url?: string;
+
   created_at: string;
 }
 
@@ -976,6 +982,12 @@ export interface DiscussionReply {
 
   code_snippet?: string;
 
+  attachment_url?: string;
+
+  attachment_name?: string;
+
+  link_url?: string;
+
   created_at: string;
 }
 
@@ -995,6 +1007,12 @@ export interface MentorRequestReply {
   message?: string;
 
   code_snippet?: string;
+
+  attachment_url?: string;
+
+  attachment_name?: string;
+
+  link_url?: string;
 
   created_at: string;
 }
@@ -1122,6 +1140,14 @@ export interface HomepageSettings {
 
   live_meeting_updated_at?: string;
 
+  payment_qr_code_url?: string;
+
+  payment_amount?: string;
+
+  payment_upi_id?: string;
+
+  payment_instructions?: string;
+
   updated_at: string;
 }
 
@@ -1158,6 +1184,8 @@ export interface StudentAccessRequest {
 
   email: string;
 
+  username?: string;
+
   phone: string;
 
   college: string;
@@ -1168,7 +1196,17 @@ export interface StudentAccessRequest {
 
   target_course: string;
 
+  target_course_id?: string;
+
+  payment_upi_id?: string;
+
   payment_reference: string;
+
+  payment_screenshot_path?: string;
+
+  payment_screenshot_bucket?: string;
+
+  payment_screenshot_url?: string;
 
   status: "pending" | "approved" | "rejected";
 

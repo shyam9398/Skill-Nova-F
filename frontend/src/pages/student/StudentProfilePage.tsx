@@ -5,11 +5,7 @@ import {
   BookOpen,
   Award,
   ShieldCheck,
-  Sun,
-  Moon,
-  Sparkles,
   Check,
-  Lock,
   Save,
   Camera,
   AlertCircle,
@@ -25,10 +21,8 @@ import {
 import { dataService } from '../../services/dataService';
 import { storageService } from '../../services/storageService';
 import { useAuth } from '../../context/AuthContext';
-import { useTheme } from '../../context/ThemeContext';
 
 export const StudentProfilePage: React.FC = () => {
-  const { theme, setTheme } = useTheme();
   const { currentUser, refreshUser } = useAuth();
 
   // Active user resolution
@@ -412,195 +406,6 @@ export const StudentProfilePage: React.FC = () => {
           </form>
         </div>
 
-        {/* SECTION 2: INSTITUTIONAL & ACADEMIC FIELDS (Strictly Read-Only) */}
-        <div className="space-y-4 pt-4 border-t border-slate-200 dark:border-white/10">
-          <div className="flex items-center justify-between">
-            <div className="space-y-0.5">
-              <h3 className="text-sm font-bold text-slate-900 dark:text-white flex items-center gap-2">
-                <Lock className="w-4 h-4 text-amber-500" />
-                <span>Institutional & Academic Credentials (Strictly Read-Only)</span>
-              </h3>
-              <p className="text-xs text-slate-500 dark:text-[#9BAAC2]">
-                These verified attributes are managed exclusively by SkillNova Institutional Administration and cannot be altered by students.
-              </p>
-            </div>
-            <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-amber-500/10 text-amber-500 border border-amber-500/30 uppercase font-bold flex items-center gap-1">
-              <Lock className="w-3 h-3" />
-              Locked by Admin
-            </span>
-          </div>
-
-          <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3.5 pt-1">
-            {/* Username */}
-            <div className="p-3.5 rounded-2xl bg-slate-50 dark:bg-[#060B18] border border-slate-200 dark:border-white/5 space-y-1">
-              <div className="flex items-center justify-between">
-                <span className="text-[11px] font-semibold text-slate-500 dark:text-[#9BAAC2] uppercase tracking-wider">
-                  Username
-                </span>
-                <Lock className="w-3 h-3 text-slate-400" />
-              </div>
-              <p className="text-xs font-mono font-bold text-slate-900 dark:text-white">
-                {user.username || user.email?.split('@')[0] || 'student'}
-              </p>
-            </div>
-
-            {/* Email Address */}
-            <div className="p-3.5 rounded-2xl bg-slate-50 dark:bg-[#060B18] border border-slate-200 dark:border-white/5 space-y-1">
-              <div className="flex items-center justify-between">
-                <span className="text-[11px] font-semibold text-slate-500 dark:text-[#9BAAC2] uppercase tracking-wider">
-                  Email Address
-                </span>
-                <Lock className="w-3 h-3 text-slate-400" />
-              </div>
-              <p className="text-xs font-mono font-bold text-slate-900 dark:text-white truncate">
-                {user.email}
-              </p>
-            </div>
-
-            {/* Role */}
-            <div className="p-3.5 rounded-2xl bg-slate-50 dark:bg-[#060B18] border border-slate-200 dark:border-white/5 space-y-1">
-              <div className="flex items-center justify-between">
-                <span className="text-[11px] font-semibold text-slate-500 dark:text-[#9BAAC2] uppercase tracking-wider">
-                  System Role
-                </span>
-                <Lock className="w-3 h-3 text-slate-400" />
-              </div>
-              <p className="text-xs font-bold text-[#00A3FF] uppercase font-mono">
-                {user.role || 'Student'}
-              </p>
-            </div>
-          </div>
-        </div>
-
-        {/* SECTION 3: THEME CUSTOMIZATION */}
-        <div className="space-y-4 pt-4 border-t border-slate-200 dark:border-white/10">
-          <div className="flex items-center justify-between">
-            <div className="space-y-0.5">
-              <h3 className="text-sm font-bold text-slate-900 dark:text-white flex items-center gap-2">
-                <Sparkles className="w-4 h-4 text-[#00A3FF]" />
-                <span>Portal Theme Customization</span>
-              </h3>
-              <p className="text-xs text-slate-500 dark:text-[#9BAAC2]">
-                Choose your visual workspace aesthetic. Persisted to your profile across all logins.
-              </p>
-            </div>
-            <span className="text-xs font-mono px-2.5 py-1 rounded-md bg-[#00A3FF]/10 text-[#00A3FF] border border-[#00A3FF]/30 font-bold uppercase">
-              Current: {theme}
-            </span>
-          </div>
-
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            {/* Light Theme Card */}
-            <div
-              onClick={() => setTheme('light')}
-              className={`p-5 rounded-2xl border-2 cursor-pointer transition-all space-y-3 relative overflow-hidden ${theme === 'light'
-                ? 'border-[#00A3FF] bg-[#EAF4FF] shadow-lg shadow-[#00A3FF]/15 scale-[1.02]'
-                : 'border-slate-200 dark:border-white/10 bg-slate-50 dark:bg-[#060B18] opacity-80 hover:opacity-100'
-                }`}
-            >
-              <div className="flex items-center justify-between">
-                <div className="flex items-center gap-2.5">
-                  <div className="w-9 h-9 rounded-xl bg-white border border-[#00A3FF]/30 text-[#00A3FF] flex items-center justify-center shadow-sm">
-                    <Sun className="w-5 h-5 text-[#00A3FF]" />
-                  </div>
-                  <div>
-                    <h4 className="text-sm font-bold text-slate-900">Light Theme</h4>
-                    <span className="text-[10px] text-[#00A3FF] font-mono font-bold">Fluorescent Blue Accents</span>
-                  </div>
-                </div>
-                {theme === 'light' && (
-                  <span className="w-6 h-6 rounded-full bg-[#00A3FF] text-white flex items-center justify-center shadow-md">
-                    <Check className="w-3.5 h-3.5" />
-                  </span>
-                )}
-              </div>
-
-              <p className="text-xs text-slate-600 leading-relaxed">
-                Clean light background with electric-blue highlights, clear dark typography, subtle blue shadows, and restrained blue sprinkles.
-              </p>
-
-              <div className="flex items-center gap-2 pt-1">
-                <span className="w-4 h-4 rounded-full bg-white border border-slate-300" title="Clean White" />
-                <span className="w-4 h-4 rounded-full bg-[#00A3FF]" title="Fluorescent Blue" />
-                <span className="w-4 h-4 rounded-full bg-[#176BFF]" title="Electric Accent" />
-                <span className="w-4 h-4 rounded-full bg-[#F0F7FF]" title="Soft Highlight" />
-              </div>
-            </div>
-
-            {/* Dark Theme Card */}
-            <div
-              onClick={() => setTheme('dark')}
-              className={`p-5 rounded-2xl border-2 cursor-pointer transition-all space-y-3 relative overflow-hidden ${theme === 'dark'
-                ? 'border-[#00A3FF] bg-[#0A1A3F] shadow-lg shadow-[#00A3FF]/20 scale-[1.02]'
-                : 'border-slate-200 dark:border-white/10 bg-slate-50 dark:bg-[#060B18] opacity-80 hover:opacity-100'
-                }`}
-            >
-              <div className="flex items-center justify-between">
-                <div className="flex items-center gap-2.5">
-                  <div className="w-9 h-9 rounded-xl bg-[#050811] border border-[#00A3FF]/40 text-[#00D1FF] flex items-center justify-center shadow-sm">
-                    <Moon className="w-5 h-5 text-[#00D1FF]" />
-                  </div>
-                  <div>
-                    <h4 className="text-sm font-bold text-white">Dark Theme</h4>
-                    <span className="text-[10px] text-[#00D1FF] font-mono font-bold">Black & Fluorescent Blue</span>
-                  </div>
-                </div>
-                {theme === 'dark' && (
-                  <span className="w-6 h-6 rounded-full bg-[#00A3FF] text-white flex items-center justify-center shadow-md">
-                    <Check className="w-3.5 h-3.5" />
-                  </span>
-                )}
-              </div>
-
-              <p className="text-xs text-slate-300 leading-relaxed">
-                Deep black background with luminous fluorescent blue bottom glow, falling sparkling particles, and high-contrast text.
-              </p>
-
-              <div className="flex items-center gap-2 pt-1">
-                <span className="w-4 h-4 rounded-full bg-[#050811] border border-white/20" title="Deep Black" />
-                <span className="w-4 h-4 rounded-full bg-[#00A3FF]" title="Fluorescent Blue" />
-                <span className="w-4 h-4 rounded-full bg-[#00D1FF]" title="Luminous Cyan" />
-                <span className="w-4 h-4 rounded-full bg-[#0A1A3F]" title="Bottom Glow" />
-              </div>
-            </div>
-          </div>
-        </div>
-
-        {/* SECTION 4: ENROLLED COURSES SUMMARY (Read-Only) */}
-        <div className="space-y-3 pt-4 border-t border-slate-200 dark:border-white/10">
-          <div className="flex items-center justify-between">
-            <h3 className="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-[#9BAAC2] font-mono flex items-center gap-1.5">
-              <Layers className="w-3.5 h-3.5 text-[#00A3FF]" />
-              Assigned Technology Tracks ({enrolledCourses.length})
-            </h3>
-            <span className="text-[10px] font-mono text-slate-400">Strictly Read-Only</span>
-          </div>
-
-          {enrolledCourses.length === 0 ? (
-            <div className="p-5 rounded-2xl bg-slate-50 dark:bg-[#060B18] border border-slate-200 dark:border-white/5 text-center text-xs text-slate-500 dark:text-[#9BAAC2]">
-              No active course enrollments found for this account.
-            </div>
-          ) : (
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-              {enrolledCourses.map((c: any) => (
-                <div
-                  key={c.id}
-                  className="p-4 rounded-2xl bg-slate-50 dark:bg-[#060B18] border border-slate-200 dark:border-white/5 flex items-center justify-between"
-                >
-                  <div>
-                    <h4 className="text-xs font-bold text-slate-900 dark:text-white">{c.title}</h4>
-                    <p className="text-[11px] text-slate-500 dark:text-[#9BAAC2] font-mono">
-                      Mentor: {c.mentor_name || 'Senior Mentor'}
-                    </p>
-                  </div>
-                  <span className="text-xs font-bold text-[#00A3FF] font-mono">
-                    {c.progressPercentage}%
-                  </span>
-                </div>
-              ))}
-            </div>
-          )}
-        </div>
       </div>
     </div>
   );

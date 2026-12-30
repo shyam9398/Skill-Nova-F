@@ -23,6 +23,29 @@ import { dataService } from '../../services/dataService';
 import { storageService } from '../../services/storageService';
 import type { SaturdaySpecial, SaturdaySpecialResource, SaturdaySpecialResourceType } from '../../types';
 
+const getTopicRelevantCoverImage = (topicTitle: string, topicDesc: string, topicCategory: string): string => {
+  const ctx = `${topicTitle} ${topicDesc} ${topicCategory}`.toLowerCase();
+  if (/ui\/?ux|wireframe|figma|design system|prototyp|user experience|interface design/.test(ctx)) {
+    return 'https://images.unsplash.com/photo-1586717791821-3f44a563fa4c?w=900&auto=format&fit=crop&q=80';
+  }
+  if (/generative ai|genai|llm|chatgpt|prompt|ai tool|machine learning|neural|deep learning|agentic/.test(ctx)) {
+    return 'https://images.unsplash.com/photo-1677442136019-21780ecad995?w=900&auto=format&fit=crop&q=80';
+  }
+  if (/cyber|security|hack|pentest|firewall|network protection|encryption|soc|infosec/.test(ctx)) {
+    return 'https://images.unsplash.com/photo-1550751827-4bd374c3f58b?w=900&auto=format&fit=crop&q=80';
+  }
+  if (/cloud|aws|azure|gcp|docker|kubernetes|devops|ci\/cd|terraform/.test(ctx)) {
+    return 'https://images.unsplash.com/photo-1451187580459-43490279c0fa?w=900&auto=format&fit=crop&q=80';
+  }
+  if (/python|data science|analytics|pandas|sql|database|postgres|mlops/.test(ctx)) {
+    return 'https://images.unsplash.com/photo-1551288049-bebda4e38f71?w=900&auto=format&fit=crop&q=80';
+  }
+  if (/react|next|node|web|frontend|backend|api|javascript|typescript|full.?stack/.test(ctx)) {
+    return 'https://images.unsplash.com/photo-1498050108023-c5249f4df085?w=900&auto=format&fit=crop&q=80';
+  }
+  return 'https://images.unsplash.com/photo-1517245386807-bb43f82c33c4?w=900&auto=format&fit=crop&q=80';
+};
+
 interface StagedSaturdayFile {
   id: string;
   file?: File;
@@ -272,7 +295,7 @@ export const AdminSaturdaySpecialPage: React.FC = () => {
         doc_url: docUrl.trim(),
         resources_url: additionalResourcesUrl.trim() || notesUrl.trim() || docUrl.trim(),
         additional_resources_url: additionalResourcesUrl.trim(),
-        cover_image: coverImageUrl.trim() || 'https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?w=800&auto=format&fit=crop&q=80',
+        cover_image: coverImageUrl.trim() || getTopicRelevantCoverImage(title, description, category),
         release_status: releaseStatus,
         scheduled_release_at: scheduledIso,
         is_published: isPublished,
@@ -624,6 +647,54 @@ export const AdminSaturdaySpecialPage: React.FC = () => {
                   onChange={(e) => setDescription(e.target.value)}
                   className="w-full bg-slate-50 dark:bg-[#15233A] border border-slate-300 dark:border-[#1F2E47] rounded-xl p-3 text-slate-900 dark:text-[#F0F5FF] placeholder-slate-400 dark:placeholder-slate-500 outline-none focus:border-[#176BFF] transition"
                 />
+              </div>
+
+              {/* Topic-Relevant Cover Image Preview & Upload */}
+              <div className="p-4 rounded-2xl bg-slate-50 dark:bg-[#0A101D] border border-slate-200 dark:border-[#1F2E47] space-y-3">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <span className="font-bold text-slate-800 dark:text-[#F0F5FF]">
+                    Topic Cover Image
+                  </span>
+                  <div className="flex items-center gap-2">
+                    <button
+                      type="button"
+                      onClick={() => setCoverImageUrl(getTopicRelevantCoverImage(title, description, category))}
+                      className="px-3 py-1.5 rounded-xl bg-[#EAF3FF] dark:bg-[#00A8FF]/15 text-[#176BFF] dark:text-[#00E5FF] font-bold text-[11px] hover:opacity-90 transition"
+                    >
+                      Auto-Match Topic Image
+                    </button>
+                    <label className="px-3 py-1.5 rounded-xl bg-white dark:bg-[#15233A] border border-slate-300 dark:border-[#1F2E47] text-slate-700 dark:text-white font-bold text-[11px] cursor-pointer hover:border-[#176BFF] transition">
+                      Upload Image
+                      <input
+                        type="file"
+                        accept="image/*"
+                        className="hidden"
+                        onChange={async (e) => {
+                          const file = e.target.files?.[0];
+                          if (!file || !file.type.startsWith('image/')) return;
+                          const uploaded = await storageService.uploadSaturdaySpecialFile(file, 'covers');
+                          if (uploaded.success && uploaded.url) {
+                            setCoverImageUrl(uploaded.url);
+                          }
+                        }}
+                      />
+                    </label>
+                  </div>
+                </div>
+                <div className="flex items-center gap-3">
+                  <img
+                    src={coverImageUrl.trim() || getTopicRelevantCoverImage(title, description, category)}
+                    alt="Session Cover Preview"
+                    className="w-24 h-16 rounded-xl object-cover border border-slate-200 dark:border-white/10 shrink-0"
+                  />
+                  <input
+                    type="url"
+                    value={coverImageUrl}
+                    onChange={(e) => setCoverImageUrl(e.target.value)}
+                    placeholder="Auto-matched from topic title & description, or paste/upload custom image URL..."
+                    className="flex-1 bg-white dark:bg-[#15233A] border border-slate-300 dark:border-[#1F2E47] rounded-xl px-3 py-2 text-slate-900 dark:text-[#F0F5FF] outline-none focus:border-[#176BFF]"
+                  />
+                </div>
               </div>
 
               {/* Media Links Grid */}

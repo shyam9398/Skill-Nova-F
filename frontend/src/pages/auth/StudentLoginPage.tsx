@@ -1,12 +1,10 @@
 import React, { useState, useRef } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { GraduationCap, ArrowRight, Lock, AlertCircle, Sparkles, HelpCircle, Sun, Moon } from 'lucide-react';
+import { GraduationCap, ArrowRight, ArrowLeft, AlertCircle, Sparkles, HelpCircle } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
-import { useTheme } from '../../context/ThemeContext';
 import mountainJourneyImg from '../../assets/mountain-journey.jpg';
 
 export const StudentLoginPage: React.FC = () => {
-  const { theme, toggleTheme } = useTheme();
   const [username, setUsername] = useState('');
   const [password, setPassword] = useState('');
   const [searchParams] = React.useMemo(() => [new URLSearchParams(window.location.search)], []);
@@ -95,21 +93,22 @@ export const StudentLoginPage: React.FC = () => {
 
         <div className="flex items-center gap-2.5">
           <button
-            onClick={toggleTheme}
-            className="p-2.5 rounded-xl border border-white/15 bg-white/10 hover:bg-white/15 text-amber-300 backdrop-blur-md transition shadow-xs"
-            title={theme === 'dark' ? 'Switch to Light Theme' : 'Switch to Dark Theme'}
-            aria-label="Toggle theme"
+            type="button"
+            onClick={() => {
+              const ref = document.referrer || '';
+              const isProtected = ref.includes('/student/') || ref.includes('/admin/');
+              if (window.history.length > 1 && !isProtected && ref.startsWith(window.location.origin)) {
+                navigate(-1);
+              } else {
+                navigate('/');
+              }
+            }}
+            className="flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white/10 hover:bg-white/20 focus:outline-hidden focus:ring-2 focus:ring-[#00A3FF] border border-white/15 text-xs font-bold text-white transition backdrop-blur-md shadow-xs"
+            aria-label="Go back"
           >
-            {theme === 'dark' ? <Sun className="w-4 h-4" /> : <Moon className="w-4 h-4 text-white" />}
+            <ArrowLeft className="w-3.5 h-3.5 text-[#00D9FF]" />
+            <span>Back</span>
           </button>
-
-          <Link
-            to="/admin/login"
-            className="flex items-center gap-1.5 px-4 py-2 rounded-xl bg-white/10 hover:bg-white/20 border border-white/15 text-xs font-bold text-white transition backdrop-blur-md shadow-xs"
-          >
-            <Lock className="w-3.5 h-3.5 text-[#00A8FF]" />
-            <span>Admin Portal</span>
-          </Link>
         </div>
       </nav>
 

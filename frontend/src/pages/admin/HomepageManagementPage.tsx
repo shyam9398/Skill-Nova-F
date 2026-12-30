@@ -21,12 +21,13 @@ const LinkedinIcon = ({ className = "w-4 h-4" }: { className?: string }) => (
   </svg>
 );
 import { dataService } from '../../services/dataService';
+import { storageService } from '../../services/firebase/storageService';
 import { LiveMeetingManagementCard } from '../../components/admin/LiveMeetingManagementCard';
 import { ProjectShowcaseManagementCard } from '../../components/admin/ProjectShowcaseManagementCard';
 import type { HomepageSettings, HomepageCourse } from '../../types';
 
 export const HomepageManagementPage: React.FC = () => {
-  const [activeTab, setActiveTab] = useState<'meeting' | 'projects' | 'video' | 'courses' | 'whatsapp' | 'instagram' | 'linkedin' | 'preview'>('meeting');
+  const [activeTab, setActiveTab] = useState<'meeting' | 'projects' | 'video' | 'courses' | 'whatsapp' | 'payment' | 'instagram' | 'linkedin' | 'preview'>('meeting');
 
   const [settings, setSettings] = useState<HomepageSettings>(dataService.getHomepageSettings());
   const [courses, setCourses] = useState<HomepageCourse[]>(dataService.getHomepageCourses());
@@ -49,6 +50,12 @@ export const HomepageManagementPage: React.FC = () => {
   const [linkedinUrl, setLinkedinUrl] = useState(settings.linkedin_url);
   const [linkedinName, setLinkedinName] = useState(settings.linkedin_display_name);
   const [linkedinActive, setLinkedinActive] = useState(settings.linkedin_is_active);
+
+  const [paymentQrUrl, setPaymentQrUrl] = useState(settings.payment_qr_code_url || '');
+  const [paymentAmount, setPaymentAmount] = useState(settings.payment_amount || '');
+  const [paymentUpiId, setPaymentUpiId] = useState(settings.payment_upi_id || '');
+  const [paymentInstructions, setPaymentInstructions] = useState(settings.payment_instructions || '');
+  const [isUploadingPaymentQr, setIsUploadingPaymentQr] = useState(false);
 
   // New course modal state
   const [showAddCourse, setShowAddCourse] = useState(false);
@@ -126,10 +133,14 @@ Module 3: Capstone Deployment
         instagram_is_active: instagramActive,
         linkedin_url: linkedinUrl,
         linkedin_display_name: linkedinName,
-        linkedin_is_active: linkedinActive
+        linkedin_is_active: linkedinActive,
+        payment_qr_code_url: paymentQrUrl,
+        payment_amount: paymentAmount,
+        payment_upi_id: paymentUpiId,
+        payment_instructions: paymentInstructions
       });
 
-      showToastMsg('Homepage configuration published and saved to Supabase successfully!');
+      showToastMsg('Homepage configuration published and saved to Firebase successfully!');
     } catch (e: any) {
       showToastMsg(e?.message || 'Failed to publish settings.', 'error');
     } finally {
@@ -294,6 +305,18 @@ Module 3: Capstone Deployment
         >
           <MessageCircle className="w-4 h-4" />
           <span>WhatsApp & QR Code</span>
+        </button>
+
+        <button
+          onClick={() => setActiveTab('payment')}
+          className={`px-4 py-2.5 rounded-xl text-xs font-bold transition flex items-center gap-2 whitespace-nowrap ${
+            activeTab === 'payment'
+              ? 'bg-[#176BFF] text-white shadow-xs'
+              : 'text-[#73839B] hover:text-[#15243B] hover:bg-white'
+          }`}
+        >
+          <QrCode className="w-4 h-4" />
+          <span>Payment Configuration</span>
         </button>
 
         <button
@@ -688,6 +711,150 @@ Module 3: Capstone Deployment
             <p className="text-[11px] text-[#73839B] max-w-xs">
               Students scanning this code on the public homepage will be redirected directly to your official WhatsApp community.
             </p>
+          </div>
+        </div>
+      )}
+
+      {/* Tab: Payment Configuration */}
+      {activeTab === 'payment' && (
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 bg-white rounded-3xl border border-[#DFE9F6] p-6 md:p-8 shadow-xs">
+          <div className="space-y-4">
+            <div className="pb-2 border-b border-[#DFE9F6]">
+              <h3 className="text-base font-bold text-[#15243B]">Course Payment Configuration</h3>
+              <p className="text-xs text-[#73839B]">
+                Configure the official Payment QR image, course price, UPI ID, and instructions displayed on the public Request Student Access modal.
+              </p>
+            </div>
+
+            <div>
+              <label className="text-xs font-bold text-[#73839B] block mb-1">Upload or Replace Payment QR Image</label>
+              <div className="flex flex-col sm:flex-row gap-2">
+                <label className="flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-[#EAF3FF] hover:bg-[#DFE9F6] text-[#176BFF] border border-[#00A3FF]/25 text-xs font-bold cursor-pointer transition shrink-0">
+                  <Upload className="w-4 h-4" />
+                  <span>{isUploadingPaymentQr ? 'Uploading...' : 'Upload QR Image'}</span>
+                  <input
+                    type="file"
+                    accept="image/*"
+                    className="hidden"
+                    disabled={isUploadingPaymentQr}
+                    onChange={async (e) => {
+                      const file = e.target.files?.[0];
+                      if (!file) return;
+                      if (!file.type.startsWith('image/')) {
+                        showToastMsg('Please select a valid image file.', 'error');
+                        return;
+                      }
+                      if (file.size > 5 * 1024 * 1024) {
+                        showToastMsg('QR image must be under 5MB.', 'error');
+                        return;
+                      }
+                      setIsUploadingPaymentQr(true);
+                      const uploaded = await storageService.uploadHomepageAssetFile(file, 'payment-qr');
+                      setIsUploadingPaymentQr(false);
+                      if (uploaded.success && uploaded.url) {
+                        setPaymentQrUrl(uploaded.url);
+                        showToastMsg('Payment QR image uploaded! Click Save Payment Settings to publish.');
+                      } else {
+                        showToastMsg(uploaded.error || 'Failed to upload QR image.', 'error');
+                      }
+                    }}
+                  />
+                </label>
+                <input
+                  type="text"
+                  value={paymentQrUrl}
+                  onChange={(e) => setPaymentQrUrl(e.target.value)}
+                  placeholder="Or paste Payment QR image URL..."
+                  className="flex-1 px-4 py-2.5 rounded-xl bg-[#F5F9FF] border border-[#DFE9F6] text-xs text-[#15243B] focus:border-[#176BFF]"
+                />
+              </div>
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div>
+                <label className="text-xs font-bold text-[#73839B] block mb-1">Course Price / Payment Amount *</label>
+                <input
+                  type="text"
+                  value={paymentAmount}
+                  onChange={(e) => setPaymentAmount(e.target.value)}
+                  placeholder="e.g. ₹4,999"
+                  className="w-full px-4 py-2.5 rounded-xl bg-[#F5F9FF] border border-[#DFE9F6] text-xs text-[#15243B] focus:border-[#176BFF]"
+                />
+              </div>
+
+              <div>
+                <label className="text-xs font-bold text-[#73839B] block mb-1">Official UPI ID (Optional)</label>
+                <input
+                  type="text"
+                  value={paymentUpiId}
+                  onChange={(e) => setPaymentUpiId(e.target.value)}
+                  placeholder="e.g. skillnova@upi"
+                  className="w-full px-4 py-2.5 rounded-xl bg-[#F5F9FF] border border-[#DFE9F6] text-xs text-[#15243B] focus:border-[#176BFF]"
+                />
+              </div>
+            </div>
+
+            <div>
+              <label className="text-xs font-bold text-[#73839B] block mb-1">Payment Instructions</label>
+              <textarea
+                rows={3}
+                value={paymentInstructions}
+                onChange={(e) => setPaymentInstructions(e.target.value)}
+                placeholder="Scan the QR code using any UPI app (GPay, PhonePe, Paytm), pay the course fee, and upload your transaction screenshot below."
+                className="w-full px-4 py-2.5 rounded-xl bg-[#F5F9FF] border border-[#DFE9F6] text-xs text-[#15243B] focus:border-[#176BFF]"
+              />
+            </div>
+
+            <button
+              type="button"
+              onClick={handleSaveAll}
+              disabled={isPublishing}
+              className="w-full py-3 rounded-xl bg-gradient-to-r from-[#176BFF] to-[#00A3FF] hover:opacity-95 text-white text-xs font-bold shadow-md shadow-[#176BFF]/20 flex items-center justify-center gap-2 transition"
+            >
+              <Save className="w-4 h-4" />
+              <span>{isPublishing ? 'Saving...' : 'Save Payment Settings'}</span>
+            </button>
+          </div>
+
+          {/* Live Payment Section Preview */}
+          <div className="space-y-4 p-6 bg-[#F5F9FF] rounded-2xl border border-[#DFE9F6]">
+            <div className="flex items-center justify-between">
+              <span className="text-xs font-bold text-[#15243B]">Live Student Payment Section Preview</span>
+              <span className="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-[#EAF3FF] text-[#176BFF]">
+                Public Preview
+              </span>
+            </div>
+
+            <div className="bg-white rounded-2xl border border-[#DFE9F6] p-5 space-y-4 shadow-xs text-center">
+              {paymentAmount && (
+                <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 text-xs font-black">
+                  Course Fee: {paymentAmount}
+                </div>
+              )}
+
+              <div className="flex justify-center">
+                {paymentQrUrl ? (
+                  <div className="p-3 bg-white rounded-2xl border border-[#DFE9F6] shadow-xs">
+                    <img src={paymentQrUrl} alt="Payment QR Preview" className="w-44 h-44 object-contain" />
+                  </div>
+                ) : (
+                  <div className="w-44 h-44 rounded-2xl border-2 border-dashed border-[#CBD5E1] flex flex-col items-center justify-center text-xs text-[#73839B] gap-2">
+                    <QrCode className="w-8 h-8 text-[#9BAAC5]" />
+                    <span>No Payment QR configured</span>
+                  </div>
+                )}
+              </div>
+
+              {paymentUpiId && (
+                <div className="text-xs font-mono font-bold text-[#15243B] bg-[#F5F9FF] px-3 py-1.5 rounded-xl border border-[#DFE9F6] inline-block">
+                  UPI ID: {paymentUpiId}
+                </div>
+              )}
+
+              <p className="text-xs text-[#475569] leading-relaxed">
+                {paymentInstructions || 'Payment instructions will appear here once configured.'}
+              </p>
+            </div>
           </div>
         </div>
       )}

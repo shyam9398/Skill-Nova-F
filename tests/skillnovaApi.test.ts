@@ -72,6 +72,14 @@ function createInMemoryFirebase(seedDocs = {}, seedTokens = {}) {
               const d = docs.get(fullPath);
               return { exists: d !== undefined, id, data: () => (d ? { ...d } : undefined) };
             },
+            async set(data, opts) {
+              const prev = docs.get(fullPath);
+              docs.set(fullPath, opts?.merge && prev ? { ...prev, ...data } : { ...data });
+            },
+            async update(data) {
+              const prev = docs.get(fullPath) || {};
+              docs.set(fullPath, { ...prev, ...data });
+            },
           };
         },
         async add(data) {
@@ -160,6 +168,17 @@ function createInMemoryFirebase(seedDocs = {}, seedTokens = {}) {
     },
     async deleteUser(uid) {
       authUsers.delete(uid);
+    },
+    async updateUser(uid, updates) {
+      const u = authUsers.get(uid) || { uid };
+      authUsers.set(uid, { ...u, ...updates });
+      return authUsers.get(uid);
+    },
+    async getUserByEmail(email) {
+      for (const u of authUsers.values()) {
+        if (u.email === email) return u;
+      }
+      throw new Error("auth/user-not-found");
     },
   };
 
@@ -634,5 +653,391 @@ describe("backend/server/skillnovaApi.mjs", () => {
       body: { quiz_id: "qz-live" },
     });
     expect(liveRes.status).toBe(403);
+  });
+
+  it("handles student access request submission without plaintext password, approval activation, and rejection", async () => {
+    const { db, auth } = createInMemoryFirebase(
+      {
+        "roles/admin1": { role: "admin" },
+        "courses/c-py": { id: "c-py", title: "Python", is_published: true },
+      },
+      {
+        "tok-admin": { uid: "admin1", email: "admin@skillnova.edu", role: "admin" },
+      },
+    );
+    const store = db._docs;
+    const api = createSkillNovaApi({ auth, db, FieldValue: {}, env: {} });
+
+    // 1. Check username availability
+    const avail1 = await api.dispatch({
+      method: "POST",
+      action: "checkUsernameAvailability",
+      body: { username: "mohancharan27" },
+    });
+    expect(avail1.status).toBe(200);
+    expect(avail1.body.data.available).toBe(true);
+
+    // 2. Submit student access request (creates disabled Auth user, no plaintext password in Firestore)
+    const submitRes = await api.dispatch({
+      method: "POST",
+      action: "submitStudentAccessRequest",
+      body: {
+        full_name: "Mohan Charan",
+        phone: "9876543210",
+        username: "mohancharan27",
+        password: "Pass1234",
+        payment_upi_id: "mohan@okaxis",
+        payment_reference: "TXN998877",
+        target_course: "Python",
+        target_course_id: "c-py",
+        payment_screenshot_path: "access-requests/proof.png",
+        payment_screenshot_bucket: "skillnova-form-submissions",
+      },
+    });
+    expect(submitRes.status).toBe(200);
+    const reqId = submitRes.body.data.request.id;
+    const savedReq = store.get(`student_access_requests/${reqId}`);
+    expect(savedReq).toBeDefined();
+    expect(savedReq.password).toBeUndefined();
+    expect(savedReq.status).toBe("pending");
+
+    // 3. Username is now unavailable
+    const avail2 = await api.dispatch({
+      method: "POST",
+      action: "checkUsernameAvailability",
+      body: { username: "mohancharan27" },
+    });
+    expect(avail2.body.data.available).toBe(false);
+
+    // 4. Admin approves request -> creates usernames, profiles, students, course_enrollments
+    const approveRes = await api.dispatch({
+      method: "POST",
+      action: "approveStudentAccessRequest",
+      headers: { authorization: "Bearer tok-admin" },
+      body: {
+        request_id: reqId,
+        assigned_batch: "Batch 2027",
+        assigned_course_id: "c-py",
+      },
+    });
+    expect(approveRes.status).toBe(200);
+    expect(approveRes.body.data.username).toBe("mohancharan27");
+    const uid = approveRes.body.data.uid;
+    expect(store.get("usernames/mohancharan27")?.uid).toBe(uid);
+    expect(store.get(`profiles/${uid}`)?.username).toBe("mohancharan27");
+    expect(store.get(`students/${uid}`)?.status).toBe("active");
+    expect(store.get(`course_enrollments/${uid}_c-py`)?.status).toBe("enrolled");
+    expect(store.get(`student_access_requests/${reqId}`)?.status).toBe("approved");
+
+    // 5. Submit a second request and reject it
+    const submitRes2 = await api.dispatch({
+      method: "POST",
+      action: "submitStudentAccessRequest",
+      body: {
+        full_name: "Rejected User",
+        phone: "9876543211",
+        username: "rejecteduser1",
+        password: "Pass1234",
+        payment_upi_id: "rej@okaxis",
+        payment_reference: "TXN000",
+        target_course: "Python",
+        target_course_id: "c-py",
+      },
+    });
+    expect(submitRes2.status).toBe(200);
+    const reqId2 = submitRes2.body.data.request.id;
+
+    const rejectRes = await api.dispatch({
+      method: "POST",
+      action: "rejectStudentAccessRequest",
+      headers: { authorization: "Bearer tok-admin" },
+      body: { request_id: reqId2, reason: "Invalid screenshot" },
+    });
+    expect(rejectRes.status).toBe(200);
+    expect(store.get(`student_access_requests/${reqId2}`)?.status).toBe("rejected");
+  });
+
+  it("syncs external opportunities as pending admin approval and deduplicates by external_id and canonical_url", async () => {
+    const { db, auth } = createInMemoryFirebase(
+      {
+        "roles/admin1": { role: "admin" },
+        "opportunities/existing-1": {
+          id: "existing-1",
+          external_id: "remotive:101",
+          canonical_url: "https://remotive.com/remote-jobs/101",
+          title: "Existing Job",
+          is_active: true,
+        },
+      },
+      {
+        "tok-admin": { uid: "admin1", email: "admin@skillnova.edu", role: "admin" },
+      },
+    );
+    const store = db._docs;
+
+    const originalFetch = globalThis.fetch;
+    globalThis.fetch = async (url: any) => {
+      const u = String(url);
+      if (u.includes("remotive.com")) {
+        return {
+          ok: true,
+          json: async () => ({
+            jobs: [
+              {
+                id: 101,
+                title: "Existing Job",
+                company_name: "Acme",
+                url: "https://remotive.com/remote-jobs/101?utm_source=api",
+              },
+              {
+                id: 102,
+                title: "Python Backend Intern",
+                company_name: "NovaLabs",
+                url: "https://remotive.com/remote-jobs/102",
+                tags: ["Python", "API"],
+              },
+            ],
+          }),
+        } as any;
+      }
+      return {
+        ok: true,
+        json: async () => ({ data: [] }),
+      } as any;
+    };
+
+    try {
+      const api = createSkillNovaApi({ auth, db, FieldValue: {}, env: {} });
+      const syncRes = await api.dispatch({
+        method: "POST",
+        action: "syncExternalOpportunities",
+        headers: { authorization: "Bearer tok-admin" },
+        body: {},
+      });
+      expect(syncRes.status).toBe(200);
+      expect(syncRes.body.data.fetched).toBe(2);
+      expect(syncRes.body.data.inserted).toBe(1);
+      expect(syncRes.body.data.skippedDuplicates).toBe(1);
+
+      const allOpps = Array.from(store.entries())
+        .filter(([k]) => k.startsWith("opportunities/"))
+        .map(([, v]) => v);
+      const inserted = allOpps.find((o) => o.external_id === "remotive:102");
+      expect(inserted).toBeDefined();
+      expect(inserted.is_active).toBe(false);
+      expect(inserted.approval_status).toBe("pending");
+      expect(inserted.type).toBe("internship");
+    } finally {
+      globalThis.fetch = originalFetch;
+    }
+  });
+
+  it("rejects duplicate pending access requests, invalid usernames/passwords, and unauthorized/invalid tokens", async () => {
+    const { db, auth } = createInMemoryFirebase(
+      {
+        "roles/student1": { role: "student" },
+        "user_roles/student1": { role: "student" },
+        "courses/c-py": { id: "c-py", title: "Python", is_published: true },
+      },
+      {
+        "tok-student": { uid: "student1", email: "s1@student.skillnova.edu", role: "student" },
+      },
+    );
+    const api = createSkillNovaApi({ auth, db, FieldValue: {}, env: {} });
+
+    // Invalid username with spaces
+    const badUser = await api.dispatch({
+      method: "POST",
+      action: "submitStudentAccessRequest",
+      body: {
+        full_name: "Mohan Charan",
+        phone: "9876543210",
+        username: "Mohan Charan",
+        password: "Pass1234",
+        payment_upi_id: "mohan@okaxis",
+        payment_reference: "TXN1",
+      },
+    });
+    expect(badUser.status).toBe(400);
+
+    // Invalid password length (!= 8)
+    const badPass = await api.dispatch({
+      method: "POST",
+      action: "submitStudentAccessRequest",
+      body: {
+        full_name: "Mohan Charan",
+        phone: "9876543210",
+        username: "mohancharan27",
+        password: "short",
+        payment_upi_id: "mohan@okaxis",
+        payment_reference: "TXN1",
+      },
+    });
+    expect(badPass.status).toBe(400);
+
+    // Valid first submission
+    const ok1 = await api.dispatch({
+      method: "POST",
+      action: "submitStudentAccessRequest",
+      body: {
+        full_name: "Mohan Charan",
+        phone: "9876543210",
+        username: "mohancharan27",
+        password: "Pass1234",
+        payment_upi_id: "mohan@okaxis",
+        payment_reference: "TXN1",
+        target_course_id: "c-py",
+      },
+    });
+    expect(ok1.status).toBe(200);
+    const reqId = ok1.body.data.request.id;
+
+    // Duplicate pending request rejected with 409
+    const dupPending = await api.dispatch({
+      method: "POST",
+      action: "submitStudentAccessRequest",
+      body: {
+        full_name: "Mohan Charan",
+        phone: "9876543210",
+        username: "mohancharan27",
+        password: "Pass1234",
+        payment_upi_id: "mohan@okaxis",
+        payment_reference: "TXN2",
+        target_course_id: "c-py",
+      },
+    });
+    expect(dupPending.status).toBe(409);
+
+    // Missing / invalid / student tokens blocked from admin endpoints
+    for (const action of ["approveStudentAccessRequest", "rejectStudentAccessRequest", "syncExternalOpportunities"]) {
+      const noAuth = await api.dispatch({ method: "POST", action, body: { request_id: reqId } });
+      expect(noAuth.status).toBe(401);
+
+      const badTok = await api.dispatch({
+        method: "POST",
+        action,
+        headers: { authorization: "Bearer expired-or-invalid-token" },
+        body: { request_id: reqId },
+      });
+      expect(badTok.status).toBe(401);
+
+      const studentTok = await api.dispatch({
+        method: "POST",
+        action,
+        headers: { authorization: "Bearer tok-student" },
+        body: { request_id: reqId },
+      });
+      expect(studentTok.status).toBe(403);
+    }
+  });
+
+  it("handles external feed network failures and malformed responses without corrupting existing approved opportunities", async () => {
+    const { db, auth } = createInMemoryFirebase(
+      {
+        "roles/admin1": { role: "admin" },
+        "opportunities/approved-1": {
+          id: "approved-1",
+          external_id: "arbeitnow:slug-1",
+          canonical_url: "https://www.arbeitnow.com/jobs/slug-1",
+          title: "Admin Curated Title",
+          is_active: true,
+          approval_status: "approved",
+        },
+      },
+      {
+        "tok-admin": { uid: "admin1", email: "admin@skillnova.edu", role: "admin" },
+      },
+    );
+    const store = db._docs;
+    const originalFetch = globalThis.fetch;
+
+    // 1. Network failure on Remotive, malformed/valid mix on Arbeitnow
+    globalThis.fetch = async (url: any) => {
+      if (String(url).includes("remotive.com")) {
+        throw new Error("Network timeout");
+      }
+      return {
+        ok: true,
+        json: async () => ({
+          data: [
+            { slug: "slug-1", title: "Overwritten Title", url: "https://www.arbeitnow.com/jobs/slug-1" },
+            { slug: "bad-no-url", title: "Missing URL" },
+            { slug: "slug-2", title: "Software Engineer", company_name: "Beta", url: "https://www.arbeitnow.com/jobs/slug-2" },
+          ],
+        }),
+      } as any;
+    };
+
+    try {
+      const api = createSkillNovaApi({ auth, db, FieldValue: {}, env: {} });
+      const res = await api.dispatch({
+        method: "POST",
+        action: "syncExternalOpportunities",
+        headers: { authorization: "Bearer tok-admin" },
+        body: {},
+      });
+      expect(res.status).toBe(200);
+      expect(res.body.data.inserted).toBe(1);
+      expect(res.body.data.skippedDuplicates).toBe(1);
+
+      // Existing approved opportunity is untouched
+      const existing = store.get("opportunities/approved-1");
+      expect(existing?.title).toBe("Admin Curated Title");
+      expect(existing?.is_active).toBe(true);
+      expect(existing?.approval_status).toBe("approved");
+    } finally {
+      globalThis.fetch = originalFetch;
+    }
+  });
+
+  it("toggles discussion likes atomically per authenticated user and rejects unauthenticated requests", async () => {
+    const { db, auth } = createInMemoryFirebase(
+      {
+        "roles/s1": { role: "student" },
+        "user_roles/s1": { role: "student" },
+        "discussion_posts/post-1": {
+          id: "post-1",
+          author_id: "s2",
+          title: "React Question",
+          content: "How does useEffect work?",
+          likes_count: 0,
+          liked_by: [],
+        },
+      },
+      {
+        "tok-s1": { uid: "s1", email: "s1@student.skillnova.edu", role: "student" },
+      },
+    );
+    const store = db._docs;
+    const api = createSkillNovaApi({ auth, db, FieldValue: {}, env: {} });
+
+    const unauth = await api.dispatch({
+      method: "POST",
+      action: "toggleDiscussionLike",
+      body: { post_id: "post-1" },
+    });
+    expect(unauth.status).toBe(401);
+
+    const likeRes = await api.dispatch({
+      method: "POST",
+      action: "toggleDiscussionLike",
+      headers: { authorization: "Bearer tok-s1" },
+      body: { post_id: "post-1" },
+    });
+    expect(likeRes.status).toBe(200);
+    expect(likeRes.body.data.liked).toBe(true);
+    expect(likeRes.body.data.likes_count).toBe(1);
+    expect(store.get("discussion_posts/post-1")?.liked_by).toEqual(["s1"]);
+
+    const unlikeRes = await api.dispatch({
+      method: "POST",
+      action: "toggleDiscussionLike",
+      headers: { authorization: "Bearer tok-s1" },
+      body: { post_id: "post-1" },
+    });
+    expect(unlikeRes.status).toBe(200);
+    expect(unlikeRes.body.data.liked).toBe(false);
+    expect(unlikeRes.body.data.likes_count).toBe(0);
+    expect(store.get("discussion_posts/post-1")?.liked_by).toEqual([]);
   });
 });

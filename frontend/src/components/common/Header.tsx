@@ -2,10 +2,9 @@ import React, { useState, useEffect, useRef } from 'react';
 import { Link, useNavigate, useLocation } from 'react-router-dom';
 import {
   Bell, Shield, GraduationCap, Users, LogOut,
-  Menu, Sparkles, ChevronDown, Sun, Moon, User as UserIcon
+  Menu, Sparkles, ChevronDown, User as UserIcon
 } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
-import { useTheme } from '../../context/ThemeContext';
 import { dataService } from '../../services/dataService';
 import type { Notification } from '../../types';
 
@@ -15,7 +14,6 @@ interface HeaderProps {
 
 export const Header: React.FC<HeaderProps> = ({ onToggleSidebar }) => {
   const { currentUser, role, logout } = useAuth();
-  const { theme, toggleTheme } = useTheme();
   const [notifications, setNotifications] = useState<Notification[]>(
     currentUser ? dataService.getNotifications(currentUser.id) : []
   );
@@ -83,10 +81,12 @@ export const Header: React.FC<HeaderProps> = ({ onToggleSidebar }) => {
     };
   }, []);
 
+  const isStudent = role === 'student';
+
   return (
-    <header className="h-16 bg-white/95 dark:bg-[#070D1E]/95 backdrop-blur-md border-b border-[#DFE9F6] dark:border-white/10 px-4 md:px-8 flex items-center justify-between sticky top-0 z-40 shadow-sm transition-all">
-      {/* Brand & Sidebar Toggle */}
-      <div className="flex items-center gap-3">
+    <header className={`${isStudent ? 'h-14 py-1' : 'h-16'} bg-white/95 dark:bg-[#070D1E]/95 backdrop-blur-md border-b border-[#DFE9F6] dark:border-white/10 px-4 md:px-8 flex items-center justify-between sticky top-0 z-40 shadow-sm transition-all`}>
+      {/* Left: Sidebar Toggle (and Brand for non-student) */}
+      <div className={`flex items-center gap-3 ${isStudent ? 'w-10 lg:w-10 shrink-0' : ''}`}>
         {onToggleSidebar && (
           <button
             onClick={onToggleSidebar}
@@ -97,32 +97,54 @@ export const Header: React.FC<HeaderProps> = ({ onToggleSidebar }) => {
           </button>
         )}
 
-        <Link to="/" className="flex items-center gap-3 group">
-          <div className="w-9 h-9 rounded-xl bg-gradient-to-tr from-[#176BFF] via-[#00A3FF] to-[#00D9FF] p-0.5 shadow-md shadow-[#00A3FF]/20 group-hover:scale-105 transition-transform">
-            <div className="w-full h-full bg-white dark:bg-[#0D1833] rounded-[10px] flex items-center justify-center">
-              <Sparkles className="w-4 h-4 text-[#176BFF] dark:text-[#00A8FF]" />
+        {!isStudent && (
+          <Link to="/" className="flex items-center gap-3 group">
+            <div className="w-9 h-9 rounded-xl bg-gradient-to-tr from-[#176BFF] via-[#00A3FF] to-[#00D9FF] p-0.5 shadow-md shadow-[#00A3FF]/20 group-hover:scale-105 transition-transform">
+              <div className="w-full h-full bg-white dark:bg-[#0D1833] rounded-[10px] flex items-center justify-center">
+                <Sparkles className="w-4 h-4 text-[#176BFF] dark:text-[#00A8FF]" />
+              </div>
+            </div>
+            <div>
+              <div className="flex items-center gap-1.5">
+                <span className="text-xl font-black tracking-tight text-black dark:text-[#F4F7FF]">
+                  Skill<span className="text-[#176BFF] dark:text-[#00A8FF]">Nova</span>
+                </span>
+                <span className="text-[10px] uppercase font-bold tracking-wider px-2 py-0.5 rounded-full bg-[#EAF3FF] dark:bg-[#00A8FF]/20 text-[#00A3FF] dark:text-[#00E5FF] border border-[#00A3FF]/25">
+                  Portal
+                </span>
+              </div>
+              <p className="text-[10px] text-black dark:text-[#9BAAC5] -mt-0.5 font-semibold hidden sm:block">
+                Your Path to Success Starts Here.
+              </p>
+            </div>
+          </Link>
+        )}
+      </div>
+
+      {/* Centered Brand for Student Portal */}
+      {isStudent && (
+        <Link to="/student/dashboard" className="flex items-center gap-2.5 group mx-auto">
+          <div className="w-8 h-8 rounded-xl bg-gradient-to-tr from-[#176BFF] via-[#00A3FF] to-[#00D9FF] p-0.5 shadow-md shadow-[#00A3FF]/20 group-hover:scale-105 transition-transform shrink-0">
+            <div className="w-full h-full bg-white dark:bg-[#0D1833] rounded-[9px] flex items-center justify-center">
+              <Sparkles className="w-3.5 h-3.5 text-[#176BFF] dark:text-[#00A8FF]" />
             </div>
           </div>
-          <div>
-            <div className="flex items-center gap-1.5">
-              <span className="text-xl font-black tracking-tight text-black dark:text-[#F4F7FF]">
-                Skill<span className="text-[#176BFF] dark:text-[#00A8FF]">Nova</span>
-              </span>
-              <span className="text-[10px] uppercase font-bold tracking-wider px-2 py-0.5 rounded-full bg-[#EAF3FF] dark:bg-[#00A8FF]/20 text-[#00A3FF] dark:text-[#00E5FF] border border-[#00A3FF]/25">
-                Portal
-              </span>
-            </div>
-            <p className="text-[10px] text-black dark:text-[#9BAAC5] -mt-0.5 font-semibold hidden sm:block">
+          <div className="text-center sm:text-left">
+            <span className="text-lg sm:text-xl font-black tracking-tight text-black dark:text-[#F4F7FF] block leading-tight">
+              Skill<span className="text-[#176BFF] dark:text-[#00A8FF]">Nova</span>
+            </span>
+            <p className="text-[9px] sm:text-[10px] text-[#475569] dark:text-[#9BAAC5] -mt-0.5 font-semibold">
               Your Path to Success Starts Here.
             </p>
           </div>
         </Link>
-      </div>
+      )}
 
-      {/* Right Controls: Role Pill, Notifications, User Profile & Logout */}
-      <div className="flex items-center gap-3">
-        {/* Role Identity Badge & Menu */}
-        <div ref={roleDropdownRef} className="relative">
+      {/* Right Controls: Notifications (and Admin/Staff controls when not student) */}
+      <div className={`flex items-center gap-3 ${isStudent ? 'w-10 justify-end shrink-0' : ''}`}>
+        {/* Role Identity Badge & Menu (Admin/Sub-Admin only) */}
+        {!isStudent && (
+          <div ref={roleDropdownRef} className="relative">
           <button
             onClick={() => setShowRoleDropdown(!showRoleDropdown)}
             className="flex items-center gap-2 px-3 py-1.5 rounded-xl bg-[#EAF3FF] dark:bg-[#0B1530] hover:bg-[#DFE9F6] dark:hover:bg-[#132247] border border-[#DFE9F6] dark:border-white/10 text-xs font-semibold text-[#15243B] dark:text-[#F4F7FF] transition shadow-xs"
@@ -153,25 +175,14 @@ export const Header: React.FC<HeaderProps> = ({ onToggleSidebar }) => {
               </div>
 
               <div className="pt-2 border-t border-[#DFE9F6] dark:border-white/10 space-y-1">
-                {role === 'student' ? (
-                  <Link
-                    to="/student/profile"
-                    onClick={() => setShowRoleDropdown(false)}
-                    className="w-full flex items-center gap-2 px-3 py-2 rounded-xl text-xs font-semibold text-[#15243B] dark:text-[#F4F7FF] hover:bg-[#F5F9FF] dark:hover:bg-[#132247] transition"
-                  >
-                    <UserIcon className="w-4 h-4 text-[#00A3FF]" />
-                    <span>My Profile & Settings</span>
-                  </Link>
-                ) : (
-                  <Link
-                    to="/admin/dashboard"
-                    onClick={() => setShowRoleDropdown(false)}
-                    className="w-full flex items-center gap-2 px-3 py-2 rounded-xl text-xs font-semibold text-[#15243B] dark:text-[#F4F7FF] hover:bg-[#F5F9FF] dark:hover:bg-[#132247] transition"
-                  >
-                    <Shield className="w-4 h-4 text-[#00A3FF]" />
-                    <span>Admin Dashboard</span>
-                  </Link>
-                )}
+                <Link
+                  to="/admin/dashboard"
+                  onClick={() => setShowRoleDropdown(false)}
+                  className="w-full flex items-center gap-2 px-3 py-2 rounded-xl text-xs font-semibold text-[#15243B] dark:text-[#F4F7FF] hover:bg-[#F5F9FF] dark:hover:bg-[#132247] transition"
+                >
+                  <Shield className="w-4 h-4 text-[#00A3FF]" />
+                  <span>Admin Dashboard</span>
+                </Link>
 
                 <button
                   type="button"
@@ -187,7 +198,8 @@ export const Header: React.FC<HeaderProps> = ({ onToggleSidebar }) => {
               </div>
             </div>
           )}
-        </div>
+          </div>
+        )}
 
         {/* Floating Notifications Dropdown Popover */}
         <div ref={notificationsRef} className="relative">
@@ -267,48 +279,32 @@ export const Header: React.FC<HeaderProps> = ({ onToggleSidebar }) => {
           )}
         </div>
 
-        {/* Global Theme Toggle Button */}
-        <button
-          onClick={toggleTheme}
-          className={`p-2 sm:p-2.5 rounded-xl border transition-all duration-300 flex items-center justify-center shrink-0 shadow-xs ${
-            theme === 'dark'
-              ? 'bg-[#0D1833] hover:bg-[#132247] border-white/10 text-amber-300 hover:text-amber-200 shadow-[0_0_12px_rgba(255,215,0,0.2)]'
-              : 'bg-white hover:bg-[#EAF3FF] border-[#DFE9F6] text-[#176BFF] hover:text-[#00A8FF]'
-          }`}
-          title={theme === 'dark' ? 'Switch to Clean Light Theme' : 'Switch to Cosmic Dark Theme'}
-          aria-label="Toggle dark/light theme"
-        >
-          {theme === 'dark' ? (
-            <Sun className="w-4 h-4" />
-          ) : (
-            <Moon className="w-4 h-4" />
-          )}
-        </button>
+        {/* User Info & Logout (Admin/Sub-Admin only) */}
+        {!isStudent && (
+          <div className="flex items-center gap-2 pl-2 border-l border-[#DFE9F6] dark:border-white/10">
+            <div className="hidden md:block text-right">
+              <div className="text-xs font-bold text-black dark:text-[#F4F7FF] truncate max-w-[130px]">
+                {currentUser?.full_name || 'SkillNova User'}
+              </div>
+              <div className="text-[10px] text-black dark:text-[#9BAAC5] font-semibold">
+                {currentUser?.role === 'admin'
+                  ? 'Super Administrator'
+                  : currentUser?.role === 'sub_admin'
+                  ? 'Faculty Mentor'
+                  : currentUser?.year_of_study || 'Student'}
+              </div>
+            </div>
 
-        {/* User Info & Logout */}
-        <div className="flex items-center gap-2 pl-2 border-l border-[#DFE9F6] dark:border-white/10">
-          <div className="hidden md:block text-right">
-            <div className="text-xs font-bold text-black dark:text-[#F4F7FF] truncate max-w-[130px]">
-              {currentUser?.full_name || 'SkillNova User'}
-            </div>
-            <div className="text-[10px] text-black dark:text-[#9BAAC5] font-semibold">
-              {currentUser?.role === 'admin'
-                ? 'Super Administrator'
-                : currentUser?.role === 'sub_admin'
-                ? 'Faculty Mentor'
-                : currentUser?.year_of_study || 'Student'}
-            </div>
+            <button
+              type="button"
+              onClick={handleLogout}
+              title="Sign Out"
+              className="p-2 rounded-xl text-[#73839B] dark:text-[#9BAAC5] hover:text-red-600 dark:hover:text-red-400 hover:bg-red-50 dark:hover:bg-red-950/20 border border-transparent hover:border-red-200 dark:hover:border-red-800/30 transition"
+            >
+              <LogOut className="w-4 h-4" />
+            </button>
           </div>
-
-          <button
-            type="button"
-            onClick={handleLogout}
-            title="Sign Out"
-            className="p-2 rounded-xl text-[#73839B] dark:text-[#9BAAC5] hover:text-red-600 dark:hover:text-red-400 hover:bg-red-50 dark:hover:bg-red-950/20 border border-transparent hover:border-red-200 dark:hover:border-red-800/30 transition"
-          >
-            <LogOut className="w-4 h-4" />
-          </button>
-        </div>
+        )}
       </div>
     </header>
   );

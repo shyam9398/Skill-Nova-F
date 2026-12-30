@@ -124,10 +124,6 @@ export const ExperienceSkillNovaSection: React.FC<{
       {/* 2. Prominent Course Listing Section with Fee, Duration, Timeline, Curriculum & Enroll */}
       <div className="space-y-8">
         <div className="text-center max-w-2xl mx-auto space-y-2">
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#E1EEFD] dark:bg-[#00A8FF]/20 text-[#176BFF] dark:text-[#00E5FF] text-xs font-mono font-bold border border-[#00D9FF]/40">
-            <BookOpen className="w-3.5 h-3.5 text-[#00A3FF]" />
-            <span>INDUSTRY CERTIFICATION COHORTS</span>
-          </div>
           <h2 className="text-3xl font-black text-[#15243B] dark:text-[#F4F7FF]">
             Available Programs & Live Tracks
           </h2>
@@ -300,10 +296,6 @@ export const ExperienceSkillNovaSection: React.FC<{
         <div className="dark-section dark-card max-w-6xl mx-auto rounded-3xl bg-[#080E1C] border border-[#00D9FF]/30 p-6 md:p-10 shadow-2xl space-y-6 text-white relative overflow-hidden">
           <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-4 border-b border-white/10">
             <div>
-              <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#00D9FF]/20 text-[#00D9FF] text-xs font-mono font-bold border border-[#00D9FF]/40 mb-1">
-                <Layers className="w-3.5 h-3.5" />
-                ACADEMIC BLUEPRINT
-              </div>
               <h3 className="text-2xl font-black text-white">
                 Detailed Curriculum Syllabus
               </h3>

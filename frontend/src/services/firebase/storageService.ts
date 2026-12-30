@@ -1,4 +1,4 @@
-import { ref, uploadBytes, getDownloadURL, deleteObject } from "firebase/storage";
+import { ref, uploadBytes, uploadBytesResumable, getDownloadURL, deleteObject } from "firebase/storage";
 import { storage, isFirebaseConfigured } from "./firebaseClient";
 
 export interface UploadedFileResult {
@@ -80,6 +80,178 @@ export const storageService = {
         mimeType: file.type || "application/octet-stream",
         sizeBytes: file.size,
         error: err?.message || "Failed to upload Saturday Special file.",
+      };
+    }
+  },
+
+  async uploadHomepageAssetFile(
+    file: File,
+    folder = "payment-qr",
+  ): Promise<UploadedFileResult> {
+    const safeName = sanitizeFileName(file.name);
+    const relativePath = `${folder}/${Date.now()}_${safeName}`;
+    const bucket = "skillnova-forms-assets";
+    const fullPath = `${bucket}/${relativePath}`;
+
+    if (!isFirebaseConfigured) {
+      return {
+        success: true,
+        bucket,
+        path: relativePath,
+        url: URL.createObjectURL(file),
+        fileName: file.name,
+        mimeType: file.type || "image/png",
+        sizeBytes: file.size,
+      };
+    }
+
+    try {
+      const storageRef = ref(storage, fullPath);
+      await uploadBytes(storageRef, file, {
+        contentType: file.type || "image/png",
+      });
+      const url = await getDownloadURL(storageRef);
+
+      return {
+        success: true,
+        bucket,
+        path: relativePath,
+        url,
+        fileName: file.name,
+        mimeType: file.type || "image/png",
+        sizeBytes: file.size,
+      };
+    } catch (err: any) {
+      return {
+        success: false,
+        bucket,
+        path: relativePath,
+        url: "",
+        fileName: file.name,
+        mimeType: file.type || "image/png",
+        sizeBytes: file.size,
+        error: err?.message || "Failed to upload homepage asset.",
+      };
+    }
+  },
+
+  async uploadPaymentScreenshotFile(
+    file: File,
+    onProgress?: (percent: number) => void,
+  ): Promise<UploadedFileResult> {
+    const safeName = sanitizeFileName(file.name);
+    const uniquePrefix =
+      typeof crypto !== "undefined" && typeof crypto.randomUUID === "function"
+        ? crypto.randomUUID().slice(0, 8)
+        : Math.random().toString(36).slice(2, 10);
+    const relativePath = `access-requests/${Date.now()}_${uniquePrefix}_${safeName}`;
+    const bucket = "skillnova-form-submissions";
+    const fullPath = `${bucket}/${relativePath}`;
+
+    if (!isFirebaseConfigured) {
+      onProgress?.(100);
+      return {
+        success: true,
+        bucket,
+        path: relativePath,
+        url: URL.createObjectURL(file),
+        fileName: file.name,
+        mimeType: file.type || "image/png",
+        sizeBytes: file.size,
+      };
+    }
+
+    try {
+      const storageRef = ref(storage, fullPath);
+      await new Promise<void>((resolve, reject) => {
+        const task = uploadBytesResumable(storageRef, file, {
+          contentType: file.type || "image/png",
+        });
+        task.on(
+          "state_changed",
+          (snapshot) => {
+            if (snapshot.totalBytes > 0) {
+              const pct = Math.round((snapshot.bytesTransferred / snapshot.totalBytes) * 100);
+              onProgress?.(pct);
+            }
+          },
+          (err) => reject(err),
+          () => resolve(),
+        );
+      });
+
+      return {
+        success: true,
+        bucket,
+        path: relativePath,
+        url: "",
+        fileName: file.name,
+        mimeType: file.type || "image/png",
+        sizeBytes: file.size,
+      };
+    } catch (err: any) {
+      const code = err?.code ? ` (${err.code})` : "";
+      const serverHint =
+        err?.code === "storage/unknown"
+          ? " — verify Firebase Storage is enabled in Firebase Console, storage.rules are deployed, and CORS allows this origin."
+          : "";
+      return {
+        success: false,
+        bucket,
+        path: relativePath,
+        url: "",
+        fileName: file.name,
+        mimeType: file.type || "image/png",
+        sizeBytes: file.size,
+        error: `${err?.message || "Failed to upload payment screenshot."}${code}${serverHint}`,
+      };
+    }
+  },
+
+  async uploadDiscussionImage(file: File): Promise<UploadedFileResult> {
+    const safeName = sanitizeFileName(file.name);
+    const relativePath = `images/${Date.now()}_${safeName}`;
+    const bucket = "discussion-attachments";
+    const fullPath = `${bucket}/${relativePath}`;
+
+    if (!isFirebaseConfigured) {
+      return {
+        success: true,
+        bucket,
+        path: relativePath,
+        url: URL.createObjectURL(file),
+        fileName: file.name,
+        mimeType: file.type || "image/png",
+        sizeBytes: file.size,
+      };
+    }
+
+    try {
+      const storageRef = ref(storage, fullPath);
+      await uploadBytes(storageRef, file, {
+        contentType: file.type || "image/png",
+      });
+      const url = await getDownloadURL(storageRef);
+
+      return {
+        success: true,
+        bucket,
+        path: relativePath,
+        url,
+        fileName: file.name,
+        mimeType: file.type || "image/png",
+        sizeBytes: file.size,
+      };
+    } catch (err: any) {
+      return {
+        success: false,
+        bucket,
+        path: relativePath,
+        url: "",
+        fileName: file.name,
+        mimeType: file.type || "image/png",
+        sizeBytes: file.size,
+        error: err?.message || "Failed to upload discussion image.",
       };
     }
   },

@@ -2,7 +2,7 @@ import React, { useState, useEffect, useRef, useCallback } from 'react';
 import Editor from '@monaco-editor/react';
 import {
   Play, Square, RotateCcw, Trash2, Save, Send, Code2,
-  Terminal, Sparkles, CheckCircle2, AlertCircle,
+  Sparkles, CheckCircle2, AlertCircle,
   Loader2, Edit3, FolderOpen, Plus, X, Download, ChevronDown,
   FileCode2, FileText
 } from 'lucide-react';
@@ -224,7 +224,6 @@ export const PythonCodingLab: React.FC<PythonCodingLabProps> = ({
     STARTER_SNIPPETS[0].code
   );
 
-  const [inputLines, setInputLines] = useState<string>('');
   const [outputLogs, setOutputLogs] = useState<{ type: 'stdout' | 'stderr' | 'info'; text: string }[]>([
     { type: 'info', text: 'SkillNova Python 3.12 WebAssembly Runtime ready.\nClick "Run Code" to execute in browser thread.\n' }
   ]);
@@ -233,7 +232,11 @@ export const PythonCodingLab: React.FC<PythonCodingLabProps> = ({
   const [isRuntimeReady, setIsRuntimeReady] = useState(false);
   const [runtimeStatusMessage, setRuntimeStatusMessage] = useState('Initializing WebAssembly runtime...');
   const [executionTimeMs, setExecutionTimeMs] = useState<number | null>(null);
-  const [activeMobileTab, setActiveMobileTab] = useState<'editor' | 'input' | 'output'>('editor');
+  const [activeMobileTab, setActiveMobileTab] = useState<'editor' | 'output'>('editor');
+  const [pendingInput, setPendingInput] = useState<{ requestId: string; prompt: string } | null>(null);
+  const [interactiveInputValue, setInteractiveInputValue] = useState('');
+  const interactiveInputRef = useRef<HTMLInputElement | null>(null);
+  const stdinChannelRef = useRef<BroadcastChannel | null>(null);
 
   // Saved Codes State (Supabase student_saved_codes)
   const [savedCodes, setSavedCodes] = useState<StudentSavedCode[]>([]);
@@ -312,6 +315,47 @@ export const PythonCodingLab: React.FC<PythonCodingLabProps> = ({
     };
   }, [isDownloadMenuOpen]);
 
+  // Register Service Worker & BroadcastChannel for interactive Python input()
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    if ('BroadcastChannel' in window) {
+      stdinChannelRef.current = new BroadcastChannel('skillnova-pyodide-stdin');
+    }
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.register('/pyodide-input-sw.js').catch((err) => {
+        console.warn('Pyodide input service worker registration warning:', err);
+      });
+    }
+    return () => {
+      stdinChannelRef.current?.close();
+      stdinChannelRef.current = null;
+    };
+  }, []);
+
+  // Auto-focus interactive console input when Python requests input()
+  useEffect(() => {
+    if (pendingInput) {
+      setTimeout(() => interactiveInputRef.current?.focus(), 20);
+    }
+  }, [pendingInput]);
+
+  const sendInputSignal = useCallback((payload: { type: 'INPUT_SUBMIT' | 'INPUT_CANCEL'; requestId: string; value?: string }) => {
+    stdinChannelRef.current?.postMessage(payload);
+    if (typeof navigator !== 'undefined' && navigator.serviceWorker?.controller) {
+      navigator.serviceWorker.controller.postMessage(payload);
+    }
+  }, []);
+
+  const handleSubmitInteractiveInput = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!pendingInput) return;
+    const val = interactiveInputValue;
+    setOutputLogs((prev) => [...prev, { type: 'stdout', text: `${pendingInput.prompt}${val}\n` }]);
+    sendInputSignal({ type: 'INPUT_SUBMIT', requestId: pendingInput.requestId, value: val });
+    setPendingInput(null);
+    setInteractiveInputValue('');
+  };
+
   // Initialize Pyodide Web Worker
   useEffect(() => {
     let worker: Worker | null = null;
@@ -335,14 +379,22 @@ export const PythonCodingLab: React.FC<PythonCodingLabProps> = ({
           setIsRunning(true);
         } else if (type === 'RUN_COMPLETE') {
           setIsRunning(false);
+          setPendingInput(null);
           setExecutionTimeMs(durationMs);
           setOutputLogs(prev => [...prev, { type: 'info', text: `\n[Program Finished in ${durationMs}ms with Exit Code 0]` }]);
         } else if (type === 'RUNTIME_ERROR') {
           setIsRunning(false);
+          setPendingInput(null);
           setOutputLogs(prev => [...prev, { type: 'stderr', text: `\nTraceback (most recent call last):\n${error}` }]);
         } else if (type === 'INPUT_REQUEST') {
-          // If the worker asks for interactive input and queue is empty
-          setOutputLogs(prev => [...prev, { type: 'info', text: `[Input Requested from User]` }]);
+          const reqId = e.data.requestId;
+          const promptText = e.data.prompt || '';
+          if (reqId) {
+            setPendingInput({ requestId: reqId, prompt: promptText });
+            if (window.innerWidth < 768) {
+              setActiveMobileTab('output');
+            }
+          }
         }
       };
 
@@ -362,9 +414,11 @@ export const PythonCodingLab: React.FC<PythonCodingLabProps> = ({
   const handleRunCode = () => {
     setOutputLogs([{ type: 'info', text: `>>> Executing Python script on ${new Date().toLocaleTimeString()}...\n` }]);
     setExecutionTimeMs(null);
+    setPendingInput(null);
+    setInteractiveInputValue('');
 
-    // Parse input lines array
-    const inputs = inputLines.split('\n');
+    // Interactive input() prompts are handled live inside Console Output
+    const inputs: string[] = [];
 
     if (workerRef.current) {
       workerRef.current.postMessage({
@@ -383,6 +437,10 @@ export const PythonCodingLab: React.FC<PythonCodingLabProps> = ({
   };
 
   const handleStopExecution = () => {
+    if (pendingInput) {
+      sendInputSignal({ type: 'INPUT_CANCEL', requestId: pendingInput.requestId });
+      setPendingInput(null);
+    }
     if (workerRef.current) {
       workerRef.current.terminate();
       setIsRunning(false);
@@ -628,9 +686,6 @@ export const PythonCodingLab: React.FC<PythonCodingLabProps> = ({
           <div>
             <div className="flex items-center gap-2">
               <h2 className="text-sm font-black text-[#15243B]">Python 3 Coding Lab</h2>
-              <span className="text-[10px] font-mono font-bold px-2 py-0.2 rounded-full bg-[#EAF3FF] text-[#00A3FF] border border-[#00A3FF]/20">
-                Pyodide Wasm
-              </span>
             </div>
             <div className="text-[11px] text-[#73839B] flex items-center gap-1.5 mt-0.5">
               <span className={`w-1.5 h-1.5 rounded-full ${isRuntimeReady ? 'bg-emerald-500 animate-pulse' : 'bg-amber-400'}`} />
@@ -906,14 +961,6 @@ export const PythonCodingLab: React.FC<PythonCodingLabProps> = ({
           Editor
         </button>
         <button
-          onClick={() => setActiveMobileTab('input')}
-          className={`flex-1 py-2 rounded-xl text-xs font-bold transition ${
-            activeMobileTab === 'input' ? 'bg-[#176BFF] text-white shadow-xs' : 'text-[#73839B]'
-          }`}
-        >
-          STDIN
-        </button>
-        <button
           onClick={() => setActiveMobileTab('output')}
           className={`flex-1 py-2 rounded-xl text-xs font-bold transition ${
             activeMobileTab === 'output' ? 'bg-[#176BFF] text-white shadow-xs' : 'text-[#73839B]'
@@ -977,34 +1024,12 @@ export const PythonCodingLab: React.FC<PythonCodingLabProps> = ({
           </div>
         </div>
 
-        {/* Right Column: Standard Input & Output Console */}
-        <div className={`md:col-span-5 flex-col space-y-4 ${
+        {/* Right Column: Expanded Interactive Console Output */}
+        <div className={`md:col-span-5 flex-col ${
           activeMobileTab === 'editor' ? 'hidden md:flex' : 'flex'
         }`}>
-          {/* Standard Input (input()) Section */}
-          <div className={`rounded-3xl border border-[#DFE9F6] bg-white p-4 shadow-xs space-y-2 ${
-            activeMobileTab === 'output' ? 'hidden md:block' : 'block'
-          }`}>
-            <div className="flex items-center justify-between text-xs font-bold text-[#15243B]">
-              <span className="flex items-center gap-1.5">
-                <Terminal className="w-3.5 h-3.5 text-[#176BFF]" />
-                Standard Input (stdin for input())
-              </span>
-              <span className="text-[10px] text-[#73839B] font-mono">1 line per prompt</span>
-            </div>
-            <textarea
-              rows={2}
-              value={inputLines}
-              onChange={(e) => setInputLines(e.target.value)}
-              placeholder="Values provided to input() statements (separated by newline)..."
-              className="w-full p-2.5 rounded-xl bg-[#F5F9FF] border border-[#DFE9F6] text-xs font-mono text-[#15243B] focus:outline-hidden focus:border-[#176BFF]"
-            />
-          </div>
-
           {/* Output Terminal Console */}
-          <div className={`flex-1 rounded-3xl overflow-hidden border border-[#DFE9F6] bg-[#15243B] text-[#F5F9FF] shadow-xs flex flex-col ${
-            activeMobileTab === 'input' ? 'hidden md:flex' : 'flex'
-          }`}>
+          <div className="flex-1 rounded-3xl overflow-hidden border border-[#DFE9F6] bg-[#15243B] text-[#F5F9FF] shadow-xs flex flex-col">
             {/* Terminal Header */}
             <div className="h-10 bg-[#101A2D] border-b border-white/10 px-4 flex items-center justify-between text-xs font-bold text-[#9BAAC2]">
               <div className="flex items-center gap-2">
@@ -1027,7 +1052,7 @@ export const PythonCodingLab: React.FC<PythonCodingLabProps> = ({
             </div>
 
             {/* Terminal Content Stream */}
-            <div className="p-4 flex-1 h-[320px] md:h-[360px] overflow-y-auto font-mono text-xs leading-relaxed space-y-1">
+            <div className="p-4 flex-1 h-[440px] md:h-[480px] overflow-y-auto font-mono text-xs leading-relaxed space-y-1">
               {outputLogs.map((log, idx) => (
                 <pre
                   key={idx}
@@ -1042,6 +1067,32 @@ export const PythonCodingLab: React.FC<PythonCodingLabProps> = ({
                   {log.text}
                 </pre>
               ))}
+
+              {/* Interactive stdin prompt when Python calls input() */}
+              {pendingInput && (
+                <form
+                  onSubmit={handleSubmitInteractiveInput}
+                  className="mt-2 p-2.5 rounded-xl bg-[#0D1833] border border-[#00A3FF]/50 flex items-center gap-2"
+                >
+                  <span className="text-[#00E5FF] font-bold shrink-0">
+                    {pendingInput.prompt || 'Input:'}
+                  </span>
+                  <input
+                    ref={interactiveInputRef}
+                    type="text"
+                    value={interactiveInputValue}
+                    onChange={(e) => setInteractiveInputValue(e.target.value)}
+                    placeholder="Type value and press Enter..."
+                    className="flex-1 bg-black/40 border border-white/15 rounded-lg px-2.5 py-1 text-xs font-mono text-white placeholder-slate-400 focus:outline-hidden focus:border-[#00E5FF]"
+                  />
+                  <button
+                    type="submit"
+                    className="px-3 py-1 rounded-lg bg-[#176BFF] hover:bg-[#1358d4] text-white text-[11px] font-bold shrink-0 transition"
+                  >
+                    Enter
+                  </button>
+                </form>
+              )}
             </div>
           </div>
         </div>

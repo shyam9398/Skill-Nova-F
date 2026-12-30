@@ -310,11 +310,6 @@ export const LandingPage: React.FC = () => {
           <div className="grid grid-cols-1 lg:grid-cols-12 min-h-[580px] lg:min-h-[640px] items-center gap-6 lg:gap-8">
             {/* Left Content (Cols 1-6) */}
             <div className="lg:col-span-6 xl:col-span-6 py-12 sm:py-16 lg:py-20 z-10 space-y-6">
-              <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/5 border border-white/10 text-xs font-mono text-[#38BDF8]">
-                <span className="w-2 h-2 rounded-full bg-[#00A3FF] animate-pulse" />
-                <span>Premier Engineering Education • Cohort 2026</span>
-              </div>
-
               <h1 className="text-4xl sm:text-5xl lg:text-6xl font-black text-white tracking-tight leading-[1.1]">
                 Your Path to Success <br className="hidden sm:inline" />
                 Starts <span className="text-transparent bg-clip-text bg-gradient-to-r from-[#00A3FF] via-[#38BDF8] to-[#93C5FD]">Here.</span>
@@ -511,10 +506,6 @@ export const LandingPage: React.FC = () => {
       <section className="py-16 sm:py-20 bg-gradient-to-b from-white to-[#F5F9FF] dark:from-[#050816] dark:to-[#0A0E17] border-t border-[#E2E8F0] dark:border-white/10 text-center relative overflow-hidden transition-colors">
         <div className="absolute inset-0 bg-radial from-[#176BFF]/5 via-transparent to-transparent pointer-events-none" />
         <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 space-y-4 relative z-10">
-          <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[#176BFF]/10 dark:bg-[#176BFF]/20 border border-[#176BFF]/25 text-xs font-mono font-bold text-[#176BFF] dark:text-[#38BDF8]">
-            <Sparkles className="w-3.5 h-3.5" />
-            <span>FOUNDATIONAL COMMITMENT</span>
-          </div>
           <h2 className="text-3xl sm:text-4xl md:text-5xl font-black tracking-tight text-[#0B1220] dark:text-white">
             Knowledge First. <span className="text-transparent bg-clip-text bg-gradient-to-r from-[#176BFF] via-[#00A3FF] to-[#8B5CF6]">Skills for Life.</span>
           </h2>

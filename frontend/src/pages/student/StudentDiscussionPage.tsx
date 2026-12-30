@@ -2,10 +2,12 @@ import React, { useState, useEffect, useRef } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import {
   MessageSquare, UserCheck, Plus, ThumbsUp, MessageCircle, Send,
-  HelpCircle, AlertCircle, Trash2
+  HelpCircle, AlertCircle, Trash2, Image as ImageIcon, Link as LinkIcon, X, ExternalLink
 } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 import { dataService } from '../../services/dataService';
+import { storageService } from '../../services/firebase/storageService';
+import { auth } from '../../services/firebase/firebaseClient';
 import type { DiscussionPost, DiscussionReply, MentorRequest, Course } from '../../types';
 
 export const StudentDiscussionPage: React.FC = () => {
@@ -22,14 +24,21 @@ export const StudentDiscussionPage: React.FC = () => {
   const [showNewPostModal, setShowNewPostModal] = useState(false);
   const [newTitle, setNewTitle] = useState('');
   const [newContent, setNewContent] = useState('');
-  const [newCategory, setNewCategory] = useState<'general' | 'project' | 'resources' | 'tech'>('general');
+  const [newPostImageFile, setNewPostImageFile] = useState<File | null>(null);
+  const [newPostLink, setNewPostLink] = useState('');
+
   const [replyInput, setReplyInput] = useState('');
-  const [filterCategory, setFilterCategory] = useState<string>('all');
+  const [inlineReplyPostId, setInlineReplyPostId] = useState<string | null>(null);
+  const [showReplyAttachMenu, setShowReplyAttachMenu] = useState(false);
+  const [replyImageFile, setReplyImageFile] = useState<File | null>(null);
+  const [replyLink, setReplyLink] = useState('');
+  const [showReplyLinkInput, setShowReplyLinkInput] = useState(false);
 
   // Action loading & feedback state (prevents duplicate submissions & exposes errors)
   const [actionError, setActionError] = useState<string | null>(null);
   const [isCreatingPost, setIsCreatingPost] = useState(false);
   const [isSendingReply, setIsSendingReply] = useState(false);
+  const [deletingReplyId, setDeletingReplyId] = useState<string | null>(null);
   const [isSendingMentorReply, setIsSendingMentorReply] = useState(false);
   const [likingPostId, setLikingPostId] = useState<string | null>(null);
 
@@ -49,6 +58,11 @@ export const StudentDiscussionPage: React.FC = () => {
   const selectedPostIdRef = useRef<string | null>(null);
   const selectedRequestIdRef = useRef<string | null>(null);
 
+  const [isLoadingDiscussions, setIsLoadingDiscussions] = useState(false);
+  const [isLoadingMore, setIsLoadingMore] = useState(false);
+  const [hasMoreDiscussions, setHasMoreDiscussions] = useState(() => dataService.getHasMoreDiscussions());
+  const [quotaWarning, setQuotaWarning] = useState<string | null>(null);
+
   useEffect(() => {
     selectedPostIdRef.current = selectedPost?.id || null;
   }, [selectedPost?.id]);
@@ -58,16 +72,38 @@ export const StudentDiscussionPage: React.FC = () => {
   }, [selectedRequest?.id]);
 
   useEffect(() => {
-    void dataService.syncUsersFromSupabase();
-    void dataService.syncDiscussionsFromSupabase();
-    void dataService.syncDiscussionRepliesFromSupabase();
-    void dataService.syncMentorRequestsFromSupabase();
-    void dataService.syncMentorRequestRepliesFromSupabase();
-    void dataService.syncCoursesFromSupabase();
+    let active = true;
+    const loadInitial = async () => {
+      setIsLoadingDiscussions(true);
+      try {
+        const res = await dataService.fetchDiscussionsPage(10, false);
+        if (!active) return;
+        setDiscussions(res.discussions);
+        setHasMoreDiscussions(res.hasMore);
+        if (res.quotaLimited) {
+          setQuotaWarning('Discussion service is temporarily busy due to free-tier daily quota limits. Showing cached discussions.');
+        } else {
+          setQuotaWarning(null);
+        }
+      } catch (err: any) {
+        if (!active) return;
+        setActionError(err?.message || 'Unable to load discussions right now.');
+      } finally {
+        if (active) setIsLoadingDiscussions(false);
+      }
+    };
+
+    void loadInitial();
+    if (activeTab === 'mentor') {
+      void dataService.syncMentorRequestsFromSupabase();
+      void dataService.syncMentorRequestRepliesFromSupabase();
+      void dataService.syncCoursesFromSupabase();
+    }
 
     const refresh = () => {
       const nextDiscussions = dataService.getDiscussions();
       setDiscussions(nextDiscussions);
+      setHasMoreDiscussions(dataService.getHasMoreDiscussions());
 
       const curPostId = selectedPostIdRef.current;
       if (curPostId) {
@@ -90,8 +126,29 @@ export const StudentDiscussionPage: React.FC = () => {
     };
 
     refresh();
-    return dataService.subscribe(refresh);
-  }, [currentUser]);
+    const unsub = dataService.subscribe(refresh);
+    return () => {
+      active = false;
+      unsub();
+    };
+  }, [currentUser, activeTab]);
+
+  const handleLoadMoreDiscussions = async () => {
+    if (isLoadingMore || !hasMoreDiscussions) return;
+    setIsLoadingMore(true);
+    try {
+      const res = await dataService.fetchDiscussionsPage(10, true);
+      setDiscussions(res.discussions);
+      setHasMoreDiscussions(res.hasMore);
+      if (res.quotaLimited) {
+        setQuotaWarning('Discussion service is temporarily busy due to free-tier daily quota limits. Showing cached discussions.');
+      }
+    } catch (err: any) {
+      setActionError(err?.message || 'Unable to load more discussions.');
+    } finally {
+      setIsLoadingMore(false);
+    }
+  };
 
   // Deep-link via notification URL parameters (?tab=...&post=...&request=...)
   useEffect(() => {
@@ -136,19 +193,34 @@ export const StudentDiscussionPage: React.FC = () => {
     setIsCreatingPost(true);
     setActionError(null);
     try {
+      let attachmentUrl: string | undefined;
+      let attachmentName: string | undefined;
+      if (newPostImageFile) {
+        const uploaded = await storageService.uploadDiscussionImage(newPostImageFile);
+        if (!uploaded.success) {
+          throw new Error(uploaded.error || 'Failed to upload discussion image.');
+        }
+        attachmentUrl = uploaded.url;
+        attachmentName = uploaded.fileName;
+      }
+
       const created = await dataService.createDiscussionPost({
         title: newTitle.trim(),
         content: newContent.trim(),
-        category: newCategory,
+        category: 'general',
         author_id: currentUser?.id,
         author_name: currentUser?.full_name,
         author_avatar: currentUser?.avatar_url,
-        author_batch: currentUser?.year_of_study || 'Batch 2027',
-        tags: [newCategory.toUpperCase(), 'SkillNova']
+        attachment_url: attachmentUrl,
+        attachment_name: attachmentName,
+        link_url: newPostLink.trim() || undefined,
+        tags: ['SkillNova']
       });
 
       setNewTitle('');
       setNewContent('');
+      setNewPostImageFile(null);
+      setNewPostLink('');
       setShowNewPostModal(false);
       setSelectedPost(created);
     } catch (err: any) {
@@ -158,24 +230,45 @@ export const StudentDiscussionPage: React.FC = () => {
     }
   };
 
-  const handleSendReply = async (e: React.FormEvent) => {
+  const handleSendReply = async (e: React.FormEvent, targetPostOverride?: DiscussionPost) => {
     e.preventDefault();
-    if (!replyInput.trim() || !selectedPost || isSendingReply) return;
+    const targetPost = targetPostOverride || selectedPost;
+    if (!replyInput.trim() || !targetPost || isSendingReply) return;
 
     setIsSendingReply(true);
     setActionError(null);
     try {
+      let attachmentUrl: string | undefined;
+      let attachmentName: string | undefined;
+      if (replyImageFile) {
+        const uploaded = await storageService.uploadDiscussionImage(replyImageFile);
+        if (!uploaded.success) {
+          throw new Error(uploaded.error || 'Failed to upload reply image.');
+        }
+        attachmentUrl = uploaded.url;
+        attachmentName = uploaded.fileName;
+      }
+
       await dataService.addDiscussionReply({
-        post_id: selectedPost.id,
+        post_id: targetPost.id,
         content: replyInput.trim(),
         author_id: currentUser?.id,
         author_name: currentUser?.full_name,
         author_avatar: currentUser?.avatar_url,
-        author_role: currentUser?.role || 'student'
+        author_role: currentUser?.role || 'student',
+        attachment_url: attachmentUrl,
+        attachment_name: attachmentName,
+        link_url: replyLink.trim() || undefined
       });
 
       setReplyInput('');
-      setPostReplies(dataService.getDiscussionReplies(selectedPost.id));
+      setReplyImageFile(null);
+      setReplyLink('');
+      setShowReplyAttachMenu(false);
+      setShowReplyLinkInput(false);
+      setInlineReplyPostId(null);
+      setSelectedPost(targetPost);
+      setPostReplies(dataService.getDiscussionReplies(targetPost.id));
     } catch (err: any) {
       setActionError(err?.message || 'Failed to send reply. Please try again.');
     } finally {
@@ -211,7 +304,9 @@ export const StudentDiscussionPage: React.FC = () => {
   };
 
   const handleDeleteReply = async (replyId: string) => {
+    if (deletingReplyId === replyId) return;
     if (!window.confirm('Delete this reply?')) return;
+    setDeletingReplyId(replyId);
     setActionError(null);
     try {
       await dataService.deleteDiscussionReply(replyId);
@@ -220,6 +315,8 @@ export const StudentDiscussionPage: React.FC = () => {
       }
     } catch (err: any) {
       setActionError(err?.message || 'Failed to delete reply.');
+    } finally {
+      setDeletingReplyId(null);
     }
   };
 
@@ -280,10 +377,7 @@ export const StudentDiscussionPage: React.FC = () => {
     }
   };
 
-  const filteredDiscussions = discussions.filter(d => {
-    if (filterCategory === 'all') return true;
-    return d.category === filterCategory;
-  });
+  const filteredDiscussions = discussions;
 
   return (
     <div className="space-y-6 animate-fadeIn max-w-6xl mx-auto text-slate-900 dark:text-white">
@@ -292,9 +386,6 @@ export const StudentDiscussionPage: React.FC = () => {
         <div>
           <h1 className="text-2xl font-black text-slate-900 dark:text-white flex items-center gap-2">
             Discussion Room
-            <span className="text-xs font-bold text-[#176BFF] dark:text-[#00D1FF] px-2.5 py-0.5 rounded-full bg-[#EAF3FF] dark:bg-[#00A8FF]/20 border border-[#00A3FF]/25">
-              Community Hub
-            </span>
           </h1>
           <p className="text-xs text-slate-600 dark:text-[#9BAAC2] mt-0.5">
             Collaborate with fellow engineers in General Discussion or consult faculty in private Request a Mentor.
@@ -344,28 +435,23 @@ export const StudentDiscussionPage: React.FC = () => {
         </div>
       )}
 
-      {/* ================= CHANNEL A: GENERAL DISCUSSION ================= */}
+      {/* ================= CHANNEL A: GENERAL DISCUSSION (Single-Column Thread Layout) ================= */}
       {activeTab === 'general' && (
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
-          {/* Left Column: Discussion Posts Feed */}
-          <div className="lg:col-span-7 space-y-4">
-            {/* Filter and New Post Trigger */}
+        <div className="space-y-4">
+          {quotaWarning && (
+            <div className="p-3.5 rounded-2xl bg-amber-50 dark:bg-amber-500/15 border border-amber-300 dark:border-amber-500/30 text-amber-800 dark:text-amber-200 text-xs flex items-center gap-2">
+              <AlertCircle className="w-4 h-4 shrink-0" />
+              <span>{quotaWarning}</span>
+            </div>
+          )}
+
+          {/* Discussion Posts Feed */}
+          <div className="space-y-4">
+            {/* Header Action Bar */}
             <div className="flex items-center justify-between gap-3 bg-white dark:bg-[#0B1530] p-3.5 rounded-2xl border border-slate-200 dark:border-white/10 shadow-xs">
-              <div className="flex items-center gap-1.5 overflow-x-auto">
-                {['all', 'general', 'tech', 'project', 'resources'].map(cat => (
-                  <button
-                    key={cat}
-                    onClick={() => setFilterCategory(cat)}
-                    className={`px-3 py-1 rounded-xl text-xs font-semibold capitalize transition ${
-                      filterCategory === cat
-                        ? 'bg-[#EAF3FF] dark:bg-[#00A8FF]/20 text-[#176BFF] dark:text-[#00E5FF] border border-[#00A3FF]/30'
-                        : 'text-slate-600 dark:text-[#9BAAC2] hover:bg-slate-100 dark:hover:bg-white/5'
-                    }`}
-                  >
-                    {cat}
-                  </button>
-                ))}
-              </div>
+              <span className="text-xs font-bold text-slate-700 dark:text-slate-200">
+                All Discussions ({filteredDiscussions.length})
+              </span>
 
               <button
                 onClick={() => setShowNewPostModal(true)}
@@ -377,14 +463,20 @@ export const StudentDiscussionPage: React.FC = () => {
             </div>
 
             {/* Posts List */}
-            {filteredDiscussions.length === 0 ? (
+            {isLoadingDiscussions && filteredDiscussions.length === 0 ? (
               <div className="p-8 text-center bg-white dark:bg-[#0B1530] rounded-2xl border border-slate-200 dark:border-white/10 text-xs text-slate-500 dark:text-[#9BAAC2]">
-                No discussions in this category yet. Be the first to start a conversation!
+                Loading discussions...
+              </div>
+            ) : filteredDiscussions.length === 0 ? (
+              <div className="p-8 text-center bg-white dark:bg-[#0B1530] rounded-2xl border border-slate-200 dark:border-white/10 text-xs text-slate-500 dark:text-[#9BAAC2]">
+                No discussions yet. Be the first to start a conversation!
               </div>
             ) : (
               filteredDiscussions.map(post => {
                 const isSelected = selectedPost?.id === post.id;
+                const isInlineOpen = inlineReplyPostId === post.id;
                 const hasLiked = currentUser ? post.liked_by_user_ids.includes(currentUser.id) : false;
+                const inlineReplies = isInlineOpen ? dataService.getDiscussionReplies(post.id) : [];
 
                 return (
                   <div
@@ -404,11 +496,8 @@ export const StudentDiscussionPage: React.FC = () => {
                           className="w-9 h-9 rounded-full object-cover border border-slate-200 dark:border-white/10"
                         />
                         <div>
-                          <div className="text-xs font-bold text-slate-900 dark:text-white flex items-center gap-1.5">
+                          <div className="text-xs font-bold text-slate-900 dark:text-white">
                             {post.author_name}
-                            <span className="text-[10px] font-mono text-[#00A3FF] dark:text-[#00E5FF] bg-[#EAF3FF] dark:bg-[#00A8FF]/20 px-2 py-0.2 rounded-full">
-                              {post.author_batch}
-                            </span>
                           </div>
                           <div className="text-[10px] text-slate-500 dark:text-[#9BAAC2]">
                             {new Date(post.created_at).toLocaleDateString()}
@@ -417,10 +506,7 @@ export const StudentDiscussionPage: React.FC = () => {
                       </div>
 
                       <div className="flex items-center gap-2">
-                        <span className="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-slate-100 dark:bg-[#15233A] text-[#176BFF] dark:text-[#00D1FF] border border-slate-200 dark:border-white/10">
-                          {post.category}
-                        </span>
-                        {currentUser?.id === post.author_id && (
+                        {(currentUser?.id === post.author_id || auth.currentUser?.uid === post.author_id || currentUser?.role === 'admin' || currentUser?.role === 'sub_admin') && (
                           <button
                             type="button"
                             onClick={(e) => {
@@ -443,129 +529,254 @@ export const StudentDiscussionPage: React.FC = () => {
                       {post.content}
                     </p>
 
-                    <div className="flex items-center gap-4 mt-4 pt-3 border-t border-slate-200 dark:border-white/10 text-xs text-slate-500 dark:text-[#9BAAC2]">
-                      <button
-                        type="button"
-                        disabled={likingPostId === post.id}
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          void handleLikePost(post.id);
-                        }}
-                        className={`flex items-center gap-1.5 font-semibold transition disabled:opacity-60 ${
-                          hasLiked ? 'text-[#176BFF] dark:text-[#00D1FF]' : 'hover:text-[#176BFF] dark:hover:text-[#00D1FF]'
-                        }`}
-                      >
-                        <ThumbsUp className={`w-3.5 h-3.5 ${hasLiked ? 'fill-current' : ''}`} />
-                        <span>{post.likes_count} Likes</span>
-                      </button>
+                    {(post.attachment_url || post.link_url) && (
+                      <div className="mt-3 space-y-2" onClick={(e) => e.stopPropagation()}>
+                        {post.attachment_url && (
+                          <img
+                            src={post.attachment_url}
+                            alt={post.attachment_name || 'Attachment'}
+                            className="max-h-48 rounded-xl border border-slate-200 dark:border-white/10 object-cover"
+                          />
+                        )}
+                        {post.link_url && (
+                          <a
+                            href={post.link_url}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="inline-flex items-center gap-1.5 px-3 py-1 rounded-lg bg-[#EAF3FF] dark:bg-[#00A8FF]/15 text-[#176BFF] dark:text-[#00E5FF] text-[11px] font-semibold hover:underline"
+                          >
+                            <ExternalLink className="w-3 h-3" />
+                            <span className="truncate max-w-[240px]">{post.link_url}</span>
+                          </a>
+                        )}
+                      </div>
+                    )}
 
-                      <div className="flex items-center gap-1.5 font-semibold text-[#00A3FF] dark:text-[#00D1FF]">
-                        <MessageCircle className="w-3.5 h-3.5" />
-                        <span>{post.replies_count} Replies</span>
+                    <div className="flex items-center justify-between gap-4 mt-4 pt-3 border-t border-slate-200 dark:border-white/10 text-xs text-slate-500 dark:text-[#9BAAC2]">
+                      <div className="flex items-center gap-4">
+                        <button
+                          type="button"
+                          disabled={likingPostId === post.id}
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            void handleLikePost(post.id);
+                          }}
+                          className={`flex items-center gap-1.5 font-semibold transition disabled:opacity-60 ${
+                            hasLiked ? 'text-[#176BFF] dark:text-[#00D1FF]' : 'hover:text-[#176BFF] dark:hover:text-[#00D1FF]'
+                          }`}
+                        >
+                          <ThumbsUp className={`w-3.5 h-3.5 ${hasLiked ? 'fill-current' : ''}`} />
+                          <span>{post.likes_count} Likes</span>
+                        </button>
+
+                        <button
+                          type="button"
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            const nextOpen = isInlineOpen ? null : post.id;
+                            setSelectedPost(post);
+                            setInlineReplyPostId(nextOpen);
+                            setShowReplyAttachMenu(false);
+                            if (nextOpen) {
+                              void dataService.fetchRepliesForPost(post.id);
+                            }
+                          }}
+                          className="flex items-center gap-1.5 font-semibold text-[#176BFF] dark:text-[#00D1FF] hover:underline"
+                        >
+                          <MessageCircle className="w-3.5 h-3.5" />
+                          <span>{post.replies_count} Replies • Reply</span>
+                        </button>
                       </div>
                     </div>
+
+                    {/* Inline Compact Reply Composer & Thread (directly below this discussion) */}
+                    {isInlineOpen && (
+                      <div
+                        className="mt-4 pt-4 border-t border-slate-200 dark:border-white/10 space-y-3"
+                        onClick={(e) => e.stopPropagation()}
+                      >
+                        <div className="flex items-center justify-between">
+                          <span className="text-[11px] font-bold text-slate-700 dark:text-slate-200">
+                            Thread ({inlineReplies.length})
+                          </span>
+                          <button
+                            type="button"
+                            onClick={() => setInlineReplyPostId(null)}
+                            className="text-[11px] text-slate-500 hover:text-slate-800 dark:hover:text-white flex items-center gap-1"
+                          >
+                            <X className="w-3.5 h-3.5" />
+                            <span>Close</span>
+                          </button>
+                        </div>
+
+                        {inlineReplies.length > 0 && (
+                          <div className="space-y-2 max-h-56 overflow-y-auto pr-1">
+                            {inlineReplies.map((reply) => (
+                              <div
+                                key={reply.id}
+                                className="p-2.5 rounded-xl bg-slate-50 dark:bg-[#101A2D] border border-slate-200 dark:border-white/10 text-xs space-y-1"
+                              >
+                                <div className="flex items-center justify-between gap-2">
+                                  <span className="font-bold text-[11px] text-slate-900 dark:text-white">
+                                    {reply.author_name}
+                                  </span>
+                                  <div className="flex items-center gap-1.5 shrink-0">
+                                    <span className="text-[10px] text-slate-500 dark:text-[#9BAAC2]">
+                                      {new Date(reply.created_at).toLocaleDateString()}
+                                    </span>
+                                    {(currentUser?.id === reply.author_id || auth.currentUser?.uid === reply.author_id || currentUser?.role === 'admin' || currentUser?.role === 'sub_admin') && (
+                                      <button
+                                        type="button"
+                                        disabled={deletingReplyId === reply.id}
+                                        onClick={() => void handleDeleteReply(reply.id)}
+                                        title="Delete reply"
+                                        aria-label="Delete reply"
+                                        className="text-slate-400 hover:text-rose-500 disabled:opacity-50 transition"
+                                      >
+                                        <Trash2 className="w-3 h-3" />
+                                      </button>
+                                    )}
+                                  </div>
+                                </div>
+                                <p className="text-[11px] text-slate-700 dark:text-slate-300 whitespace-pre-wrap">
+                                  {reply.content}
+                                </p>
+                                {reply.attachment_url && (
+                                  <img
+                                    src={reply.attachment_url}
+                                    alt={reply.attachment_name || 'Reply attachment'}
+                                    className="max-h-36 rounded-lg border border-slate-200 dark:border-white/10 object-cover mt-1"
+                                  />
+                                )}
+                                {reply.link_url && (
+                                  <a
+                                    href={reply.link_url}
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                    className="inline-flex items-center gap-1 text-[10px] text-[#176BFF] dark:text-[#00E5FF] hover:underline"
+                                  >
+                                    <ExternalLink className="w-3 h-3" />
+                                    <span className="truncate max-w-[200px]">{reply.link_url}</span>
+                                  </a>
+                                )}
+                              </div>
+                            ))}
+                          </div>
+                        )}
+
+                        {/* Compact Inline Reply Form with + Attachment Control */}
+                        <form onSubmit={(e) => handleSendReply(e, post)} className="space-y-2">
+                          {(replyImageFile || showReplyLinkInput) && (
+                            <div className="flex flex-wrap items-center gap-2 text-[11px]">
+                              {replyImageFile && (
+                                <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-[#EAF3FF] dark:bg-[#00A8FF]/20 text-[#176BFF] dark:text-[#00E5FF] font-semibold">
+                                  <ImageIcon className="w-3 h-3" />
+                                  <span className="truncate max-w-[140px]">{replyImageFile.name}</span>
+                                  <button type="button" onClick={() => setReplyImageFile(null)}>
+                                    <X className="w-3 h-3" />
+                                  </button>
+                                </span>
+                              )}
+                              {showReplyLinkInput && (
+                                <div className="flex items-center gap-1.5 flex-1 min-w-[180px]">
+                                  <input
+                                    type="url"
+                                    value={replyLink}
+                                    onChange={(e) => setReplyLink(e.target.value)}
+                                    placeholder="https://..."
+                                    className="flex-1 px-2.5 py-1 rounded-lg bg-slate-50 dark:bg-[#101A2D] border border-slate-200 dark:border-white/10 text-[11px]"
+                                  />
+                                  <button
+                                    type="button"
+                                    onClick={() => {
+                                      setShowReplyLinkInput(false);
+                                      setReplyLink('');
+                                    }}
+                                    className="text-slate-400 hover:text-slate-700"
+                                  >
+                                    <X className="w-3.5 h-3.5" />
+                                  </button>
+                                </div>
+                              )}
+                            </div>
+                          )}
+
+                          <div className="relative flex items-center gap-2">
+                            <button
+                              type="button"
+                              onClick={() => setShowReplyAttachMenu(!showReplyAttachMenu)}
+                              className="p-2 rounded-xl bg-slate-100 dark:bg-[#15233A] hover:bg-slate-200 dark:hover:bg-[#1F2E47] text-[#176BFF] dark:text-[#00E5FF] transition shrink-0"
+                              title="Add image or link"
+                            >
+                              <Plus className="w-4 h-4" />
+                            </button>
+
+                            {showReplyAttachMenu && (
+                              <div className="absolute bottom-11 left-0 z-20 bg-white dark:bg-[#0D1833] border border-slate-200 dark:border-white/10 rounded-xl shadow-lg p-1.5 flex flex-col gap-1 min-w-[140px]">
+                                <label className="flex items-center gap-2 px-2.5 py-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-white/10 text-xs font-semibold cursor-pointer">
+                                  <ImageIcon className="w-3.5 h-3.5 text-[#176BFF]" />
+                                  <span>Image</span>
+                                  <input
+                                    type="file"
+                                    accept="image/*"
+                                    className="hidden"
+                                    onChange={(e) => {
+                                      const f = e.target.files?.[0];
+                                      if (f && f.type.startsWith('image/') && f.size <= 10 * 1024 * 1024) {
+                                        setReplyImageFile(f);
+                                      }
+                                      setShowReplyAttachMenu(false);
+                                    }}
+                                  />
+                                </label>
+                                <button
+                                  type="button"
+                                  onClick={() => {
+                                    setShowReplyLinkInput(true);
+                                    setShowReplyAttachMenu(false);
+                                  }}
+                                  className="flex items-center gap-2 px-2.5 py-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-white/10 text-xs font-semibold text-left"
+                                >
+                                  <LinkIcon className="w-3.5 h-3.5 text-[#176BFF]" />
+                                  <span>Link</span>
+                                </button>
+                              </div>
+                            )}
+
+                            <input
+                              type="text"
+                              value={replyInput}
+                              onChange={(e) => setReplyInput(e.target.value)}
+                              disabled={isSendingReply}
+                              placeholder="Write a reply..."
+                              className="flex-1 px-3 py-2 rounded-xl bg-slate-50 dark:bg-[#101A2D] border border-slate-200 dark:border-white/10 text-xs text-slate-900 dark:text-white placeholder-slate-400 focus:outline-hidden focus:border-[#176BFF] disabled:opacity-60"
+                            />
+                            <button
+                              type="submit"
+                              disabled={isSendingReply || !replyInput.trim()}
+                              className="p-2 rounded-xl bg-[#176BFF] hover:bg-[#1358d4] text-white transition shadow-sm disabled:opacity-50 shrink-0"
+                            >
+                              <Send className="w-4 h-4" />
+                            </button>
+                          </div>
+                        </form>
+                      </div>
+                    )}
                   </div>
                 );
               })
             )}
-          </div>
 
-          {/* Right Column: Discussion Thread & Replies */}
-          <div className="lg:col-span-5">
-            {selectedPost ? (
-              <div className="bg-white dark:bg-[#0B1530] rounded-3xl border border-slate-200 dark:border-white/10 p-5 shadow-sm space-y-4 sticky top-24">
-                <div className="border-b border-slate-200 dark:border-white/10 pb-3">
-                  <div className="flex items-center justify-between gap-2">
-                    <span className="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-[#EAF3FF] dark:bg-[#00A8FF]/20 text-[#176BFF] dark:text-[#00E5FF] font-mono">
-                      {selectedPost.category}
-                    </span>
-                    <span className="text-[10px] text-slate-500 dark:text-[#9BAAC2]">
-                      {selectedPost.replies_count} {selectedPost.replies_count === 1 ? 'Reply' : 'Replies'} • {selectedPost.likes_count} {selectedPost.likes_count === 1 ? 'Like' : 'Likes'}
-                    </span>
-                  </div>
-                  <h3 className="text-base font-bold text-slate-900 dark:text-white mt-2">
-                    {selectedPost.title}
-                  </h3>
-                  <p className="text-xs text-slate-700 dark:text-slate-300 mt-1.5 leading-relaxed">
-                    {selectedPost.content}
-                  </p>
-                </div>
-
-                {/* Replies Thread */}
-                <div className="space-y-3 max-h-72 overflow-y-auto pr-1">
-                  {postReplies.length === 0 ? (
-                    <div className="text-center py-6 text-xs text-slate-500 dark:text-[#9BAAC2]">
-                      No replies yet. Join the conversation!
-                    </div>
-                  ) : (
-                    postReplies.map(reply => {
-                      const isMentorReply = reply.author_role === 'admin' || reply.author_role === 'sub_admin';
-                      return (
-                        <div
-                          key={reply.id}
-                          className={`p-3 rounded-2xl border text-xs space-y-1.5 ${
-                            isMentorReply
-                              ? 'bg-[#EAF3FF]/70 dark:bg-[#15233A] border-[#00A3FF]/30'
-                              : 'bg-slate-50 dark:bg-[#101A2D] border-slate-200 dark:border-white/10'
-                          }`}
-                        >
-                          <div className="flex items-center justify-between gap-2">
-                            <span className="font-bold text-slate-900 dark:text-white text-[11px] flex items-center gap-1.5 flex-wrap">
-                              {reply.author_name}
-                              {isMentorReply && (
-                                <span className="text-[9px] bg-[#176BFF] text-white dark:bg-[#00A8FF]/25 dark:text-[#00E5FF] px-1.5 py-0.5 rounded font-bold uppercase tracking-wider">
-                                  {reply.author_role === 'admin' ? 'MENTOR • ADMIN' : 'MENTOR'}
-                                </span>
-                              )}
-                            </span>
-                            <div className="flex items-center gap-1.5 shrink-0">
-                              <span className="text-[10px] text-slate-500 dark:text-[#9BAAC2]">
-                                {new Date(reply.created_at).toLocaleString([], { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' })}
-                              </span>
-                              {currentUser?.id === reply.author_id && (
-                                <button
-                                  type="button"
-                                  onClick={() => void handleDeleteReply(reply.id)}
-                                  title="Delete reply"
-                                  className="text-slate-400 hover:text-rose-500 transition"
-                                >
-                                  <Trash2 className="w-3 h-3" />
-                                </button>
-                              )}
-                            </div>
-                          </div>
-                          <p className="text-slate-700 dark:text-slate-300 leading-relaxed text-[11px] whitespace-pre-wrap">
-                            {reply.content}
-                          </p>
-                        </div>
-                      );
-                    })
-                  )}
-                </div>
-
-                {/* Reply Input Form */}
-                <form onSubmit={handleSendReply} className="flex gap-2 pt-2 border-t border-slate-200 dark:border-white/10">
-                  <input
-                    type="text"
-                    value={replyInput}
-                    onChange={(e) => setReplyInput(e.target.value)}
-                    disabled={isSendingReply}
-                    placeholder="Write a reply..."
-                    className="flex-1 px-3.5 py-2 rounded-xl bg-slate-50 dark:bg-[#101A2D] border border-slate-200 dark:border-white/10 text-xs text-slate-900 dark:text-white placeholder-slate-400 dark:placeholder-slate-500 focus:outline-hidden focus:border-[#176BFF] disabled:opacity-60"
-                  />
-                  <button
-                    type="submit"
-                    disabled={isSendingReply || !replyInput.trim()}
-                    className="p-2 rounded-xl bg-[#176BFF] hover:bg-[#1358d4] text-white transition shadow-sm disabled:opacity-50"
-                  >
-                    <Send className="w-4 h-4" />
-                  </button>
-                </form>
-              </div>
-            ) : (
-              <div className="bg-white dark:bg-[#0B1530] rounded-3xl border border-slate-200 dark:border-white/10 p-8 text-center text-xs text-slate-500 dark:text-[#9BAAC2] shadow-xs">
-                <MessageSquare className="w-10 h-10 text-[#00A3FF] mx-auto mb-2 opacity-50" />
-                Select any discussion on the left to read and participate in the community thread.
+            {hasMoreDiscussions && (
+              <div className="flex justify-center pt-2">
+                <button
+                  type="button"
+                  onClick={() => void handleLoadMoreDiscussions()}
+                  disabled={isLoadingMore}
+                  className="px-5 py-2.5 rounded-xl bg-white dark:bg-[#0B1530] border border-slate-200 dark:border-white/15 text-xs font-bold text-[#176BFF] dark:text-[#00E5FF] hover:border-[#176BFF] transition shadow-xs disabled:opacity-50"
+                >
+                  {isLoadingMore ? 'Loading more...' : 'Load More Discussions'}
+                </button>
               </div>
             )}
           </div>
@@ -663,7 +874,7 @@ export const StudentDiscussionPage: React.FC = () => {
             <h3 className="text-base font-bold text-slate-900 dark:text-white">Start a Community Discussion</h3>
             <form onSubmit={handleCreatePost} className="space-y-3.5">
               <div>
-                <label className="text-xs font-semibold text-slate-700 dark:text-[#9BAAC2]">Title</label>
+                <label className="text-xs font-semibold text-slate-700 dark:text-[#9BAAC2]">Discussion Title *</label>
                 <input
                   type="text"
                   required
@@ -675,21 +886,7 @@ export const StudentDiscussionPage: React.FC = () => {
               </div>
 
               <div>
-                <label className="text-xs font-semibold text-slate-700 dark:text-[#9BAAC2]">Category</label>
-                <select
-                  value={newCategory}
-                  onChange={(e: any) => setNewCategory(e.target.value)}
-                  className="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-[#101A2D] border border-slate-200 dark:border-white/10 text-xs text-slate-900 dark:text-white mt-1"
-                >
-                  <option value="general" className="bg-white dark:bg-[#0D1833] text-slate-900 dark:text-white">General</option>
-                  <option value="tech" className="bg-white dark:bg-[#0D1833] text-slate-900 dark:text-white">Technology</option>
-                  <option value="project" className="bg-white dark:bg-[#0D1833] text-slate-900 dark:text-white">Project Collaboration</option>
-                  <option value="resources" className="bg-white dark:bg-[#0D1833] text-slate-900 dark:text-white">Learning Resources</option>
-                </select>
-              </div>
-
-              <div>
-                <label className="text-xs font-semibold text-slate-700 dark:text-[#9BAAC2]">Content</label>
+                <label className="text-xs font-semibold text-slate-700 dark:text-[#9BAAC2]">Discussion Content *</label>
                 <textarea
                   rows={4}
                   required
@@ -698,6 +895,44 @@ export const StudentDiscussionPage: React.FC = () => {
                   placeholder="Share details, architecture questions, or insights..."
                   className="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-[#101A2D] border border-slate-200 dark:border-white/10 text-xs text-slate-900 dark:text-white placeholder-slate-400 dark:placeholder-slate-500 mt-1"
                 />
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                  <label className="text-xs font-semibold text-slate-700 dark:text-[#9BAAC2] block mb-1">
+                    Image Attachment (Optional)
+                  </label>
+                  <label className="flex items-center gap-2 px-3 py-2 rounded-xl bg-slate-50 dark:bg-[#101A2D] border border-slate-200 dark:border-white/10 text-xs cursor-pointer hover:border-[#176BFF] transition">
+                    <ImageIcon className="w-4 h-4 text-[#176BFF] shrink-0" />
+                    <span className="truncate text-slate-600 dark:text-slate-300">
+                      {newPostImageFile ? newPostImageFile.name : 'Attach image...'}
+                    </span>
+                    <input
+                      type="file"
+                      accept="image/*"
+                      className="hidden"
+                      onChange={(e) => {
+                        const f = e.target.files?.[0];
+                        if (f && f.type.startsWith('image/') && f.size <= 10 * 1024 * 1024) {
+                          setNewPostImageFile(f);
+                        }
+                      }}
+                    />
+                  </label>
+                </div>
+
+                <div>
+                  <label className="text-xs font-semibold text-slate-700 dark:text-[#9BAAC2] block mb-1">
+                    Reference Link (Optional)
+                  </label>
+                  <input
+                    type="url"
+                    value={newPostLink}
+                    onChange={(e) => setNewPostLink(e.target.value)}
+                    placeholder="https://..."
+                    className="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-[#101A2D] border border-slate-200 dark:border-white/10 text-xs text-slate-900 dark:text-white placeholder-slate-400"
+                  />
+                </div>
               </div>
 
               <div className="flex justify-end gap-2 pt-2">

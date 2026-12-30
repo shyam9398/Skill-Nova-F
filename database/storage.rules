@@ -73,5 +73,12 @@ service firebase.storage {
       allow create, update: if isStaff() && isValidSize(20);
       allow delete: if isStaff();
     }
+
+    // 9. discussion-attachments (authenticated student/staff discussion images)
+    match /discussion-attachments/{allPaths=**} {
+      allow read: if isSignedIn();
+      allow create: if isSignedIn() && isValidSize(10) && request.resource.contentType.matches('image/.*');
+      allow delete: if isStaff();
+    }
   }
 }

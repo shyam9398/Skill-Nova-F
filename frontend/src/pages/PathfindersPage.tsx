@@ -4,17 +4,6 @@ import { Rocket, Sparkles, Compass, Shield, ArrowRight, Stars, Zap } from 'lucid
 export const PathfindersPage: React.FC = () => {
   return (
     <div className="space-y-8 animate-fadeIn max-w-5xl mx-auto">
-      {/* Top Banner */}
-      <div className="flex items-center justify-between">
-        <div className="flex items-center gap-2">
-          <span className="px-3 py-1 rounded-full text-xs font-bold bg-[#EAF3FF] text-[#176BFF] border border-[#00A3FF]/30 flex items-center gap-1.5 font-mono">
-            <Sparkles className="w-3.5 h-3.5 text-[#00A3FF]" />
-            Stealth Project In Development
-          </span>
-          <span className="text-xs text-[#73839B] font-mono">v3.0 Preview</span>
-        </div>
-      </div>
-
       {/* Hero Showcase Card */}
       <div className="relative rounded-3xl overflow-hidden border border-[#DFE9F6] dark:border-white/10 bg-gradient-to-b from-[#F5F9FF] via-[#EAF3FF] to-white dark:from-[#0B1530] dark:via-[#0D1833] dark:to-[#050816] p-8 md:p-16 text-center shadow-xl transition-colors">
         {/* Glowing Background Radial Accents */}

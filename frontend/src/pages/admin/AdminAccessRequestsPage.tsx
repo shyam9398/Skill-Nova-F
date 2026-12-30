@@ -1,9 +1,10 @@
 import React, { useState, useEffect } from 'react';
 import {
   UserPlus, CheckCircle2, XCircle, Clock, Search, Filter,
-  Shield, Check, AlertCircle, ArrowRight, UserCheck, MessageSquare, BookOpen, Layers
+  Shield, Check, AlertCircle, ArrowRight, UserCheck, MessageSquare, BookOpen, Layers, Image as ImageIcon, X
 } from 'lucide-react';
 import { dataService } from '../../services/dataService';
+import { storageService } from '../../services/firebase/storageService';
 import type { StudentAccessRequest, Course } from '../../types';
 
 export const AdminAccessRequestsPage: React.FC = () => {
@@ -22,6 +23,26 @@ export const AdminAccessRequestsPage: React.FC = () => {
   // Rejection modal state
   const [rejectingRequest, setRejectingRequest] = useState<StudentAccessRequest | null>(null);
   const [rejectionReason, setRejectionReason] = useState('');
+
+  // Screenshot preview modal state
+  const [screenshotModalUrl, setScreenshotModalUrl] = useState<string | null>(null);
+  const [screenshotLoading, setScreenshotLoading] = useState(false);
+
+  const handleViewScreenshot = async (req: StudentAccessRequest) => {
+    if (req.payment_screenshot_url) {
+      setScreenshotModalUrl(req.payment_screenshot_url);
+      return;
+    }
+    if (!req.payment_screenshot_path) return;
+    setScreenshotLoading(true);
+    setScreenshotModalUrl('loading');
+    const url = await storageService.getSignedStorageUrl(
+      req.payment_screenshot_bucket || 'skillnova-form-submissions',
+      req.payment_screenshot_path
+    );
+    setScreenshotLoading(false);
+    setScreenshotModalUrl(url || 'error');
+  };
 
   useEffect(() => {
     loadData();
@@ -76,7 +97,9 @@ export const AdminAccessRequestsPage: React.FC = () => {
     const matchesSearch =
       r.full_name.toLowerCase().includes(searchQuery.toLowerCase()) ||
       r.email.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      r.college.toLowerCase().includes(searchQuery.toLowerCase()) ||
+      (r.username || '').toLowerCase().includes(searchQuery.toLowerCase()) ||
+      (r.phone || '').toLowerCase().includes(searchQuery.toLowerCase()) ||
+      (r.college || '').toLowerCase().includes(searchQuery.toLowerCase()) ||
       (r.target_course || '').toLowerCase().includes(searchQuery.toLowerCase());
     return matchesStatus && matchesSearch;
   });
@@ -166,26 +189,45 @@ export const AdminAccessRequestsPage: React.FC = () => {
                   <tr key={req.id} className="hover:bg-[#F5F9FF]/60 transition">
                     <td className="py-3.5 px-4">
                       <div className="font-bold text-[#15243B] text-xs">{req.full_name}</div>
-                      <div className="text-[11px] text-[#73839B] font-mono">{req.email}</div>
+                      <div className="text-[11px] text-[#176BFF] font-mono">
+                        {req.username ? `@${req.username}` : req.email}
+                      </div>
                       {req.phone && (
                         <div className="text-[10px] text-emerald-600 font-mono">{req.phone}</div>
                       )}
                     </td>
 
                     <td className="py-3.5 px-4">
-                      <div className="font-medium text-[#15243B]">{req.college}</div>
-                      <div className="text-[10px] text-[#73839B]">{req.branch} • {req.year_of_study}</div>
+                      <div className="font-medium text-[#15243B] text-xs">
+                        {req.created_at ? new Date(req.created_at).toLocaleDateString() : '—'}
+                      </div>
+                      {req.college && (
+                        <div className="text-[10px] text-[#73839B]">{req.college}</div>
+                      )}
                     </td>
 
                     <td className="py-3.5 px-4">
-                      <span className="font-bold text-[#176BFF]">{req.target_course || 'Full Stack'}</span>
+                      <span className="font-bold text-[#176BFF]">{req.target_course || 'Python'}</span>
                       {req.assigned_batch && (
                         <div className="text-[10px] text-emerald-600 font-mono">Assigned: {req.assigned_batch}</div>
                       )}
                     </td>
 
-                    <td className="py-3.5 px-4 font-mono text-[11px] text-[#73839B]">
-                      {req.payment_reference || 'PENDING'}
+                    <td className="py-3.5 px-4 font-mono text-[11px] text-[#73839B] space-y-1">
+                      <div>Txn: <span className="text-[#15243B] font-bold">{req.payment_reference || 'PENDING'}</span></div>
+                      {req.payment_upi_id && (
+                        <div className="text-[10px] text-[#475569]">UPI: {req.payment_upi_id}</div>
+                      )}
+                      {(req.payment_screenshot_path || req.payment_screenshot_url) && (
+                        <button
+                          type="button"
+                          onClick={() => handleViewScreenshot(req)}
+                          className="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg bg-[#EAF3FF] hover:bg-[#DFE9F6] text-[#176BFF] text-[10px] font-sans font-bold transition"
+                        >
+                          <ImageIcon className="w-3 h-3" />
+                          <span>View Screenshot</span>
+                        </button>
+                      )}
                     </td>
 
                     <td className="py-3.5 px-4">
@@ -213,6 +255,9 @@ export const AdminAccessRequestsPage: React.FC = () => {
                           <button
                             onClick={() => {
                               setSelectedRequest(req);
+                              if (req.target_course_id) {
+                                setAssignCourseId(req.target_course_id);
+                              }
                               setAdminNote('');
                             }}
                             className="px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-[11px] flex items-center gap-1 transition shadow-xs"
@@ -262,13 +307,20 @@ export const AdminAccessRequestsPage: React.FC = () => {
                 Candidate: <strong className="text-[#15243B]">{selectedRequest.full_name}</strong>
               </div>
               <div>
-                Email: <span className="font-mono text-[#176BFF]">{selectedRequest.email}</span>
+                Username: <span className="font-mono text-[#176BFF]">{selectedRequest.username || selectedRequest.email}</span>
               </div>
+              {selectedRequest.phone && (
+                <div>
+                  Mobile: <span className="font-mono text-[#15243B]">{selectedRequest.phone}</span>
+                </div>
+              )}
+              {selectedRequest.payment_upi_id && (
+                <div>
+                  UPI ID: <span className="font-mono text-[#15243B]">{selectedRequest.payment_upi_id}</span>
+                </div>
+              )}
               <div>
-                College: <span className="text-[#73839B]">{selectedRequest.college}</span>
-              </div>
-              <div>
-                Ref: <span className="font-mono text-emerald-600 font-bold">{selectedRequest.payment_reference}</span>
+                Txn Ref: <span className="font-mono text-emerald-600 font-bold">{selectedRequest.payment_reference}</span>
               </div>
             </div>
 
@@ -376,6 +428,41 @@ export const AdminAccessRequestsPage: React.FC = () => {
               >
                 {isProcessing ? 'Processing...' : 'Confirm Rejection'}
               </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Payment Screenshot Preview Modal */}
+      {screenshotModalUrl && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#15243B]/75 backdrop-blur-sm animate-fadeIn">
+          <div className="bg-white rounded-3xl border border-[#DFE9F6] p-5 max-w-lg w-full shadow-2xl space-y-4">
+            <div className="flex items-center justify-between pb-2 border-b border-[#DFE9F6]">
+              <div className="flex items-center gap-2">
+                <ImageIcon className="w-4 h-4 text-[#176BFF]" />
+                <h3 className="text-sm font-bold text-[#15243B]">Payment Transaction Screenshot</h3>
+              </div>
+              <button
+                type="button"
+                onClick={() => setScreenshotModalUrl(null)}
+                className="p-1.5 rounded-lg text-[#73839B] hover:text-[#15243B] hover:bg-[#F5F9FF]"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+
+            <div className="flex items-center justify-center min-h-[220px] bg-[#F5F9FF] rounded-2xl border border-[#DFE9F6] p-3">
+              {screenshotLoading || screenshotModalUrl === 'loading' ? (
+                <span className="text-xs text-[#73839B]">Loading screenshot...</span>
+              ) : screenshotModalUrl === 'error' ? (
+                <span className="text-xs text-red-600">Unable to load payment screenshot.</span>
+              ) : (
+                <img
+                  src={screenshotModalUrl}
+                  alt="Payment Transaction Screenshot"
+                  className="max-h-[65vh] w-auto rounded-xl object-contain"
+                />
+              )}
             </div>
           </div>
         </div>

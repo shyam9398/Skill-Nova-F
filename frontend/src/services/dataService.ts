@@ -71,6 +71,7 @@ import {
   where,
   orderBy,
   limit,
+  startAfter,
   onSnapshot,
   writeBatch,
   increment,
@@ -1982,11 +1983,6 @@ class DataService {
         : query(collection(db, "quizzes"), where("status", "in", ["active", "closed", "upcoming"])),
       () => this.syncQuizzesFromSupabase(),
     );
-    watch("discussions", collection(db, "discussion_posts"), () => this.syncDiscussionsFromSupabase());
-    watch("discussion_replies", collection(db, "discussion_replies"), async () => {
-      await this.syncDiscussionRepliesFromSupabase();
-      await this.syncDiscussionsFromSupabase();
-    });
 
     if (isStaff) {
       watch("users", collection(db, "profiles"), () => this.syncUsersFromSupabase());
@@ -2803,6 +2799,23 @@ class DataService {
     });
   }
 
+  public async syncExternalOpportunities(): Promise<{
+    fetched: number;
+    inserted: number;
+    skippedDuplicates: number;
+  }> {
+    if (!isFirebaseConfigured) {
+      return { fetched: 0, inserted: 0, skippedDuplicates: 0 };
+    }
+    const res = await callCloudFunction<any, { fetched: number; inserted: number; skippedDuplicates: number }>(
+      "syncExternalOpportunities",
+      {},
+    );
+    await this.syncOpportunitiesFromSupabase();
+    this.notifySubscribers();
+    return res;
+  }
+
   public async syncOpportunitiesFromSupabase() {
     if (!isFirebaseConfigured) return;
 
@@ -2812,36 +2825,54 @@ class DataService {
         String(b.created_at || "").localeCompare(String(a.created_at || "")),
       );
 
-      this.opportunities = data.map((o: any) => ({
-        id: o.id,
-        title: o.title,
-        organization: o.organization,
-        company: o.organization,
-        category: o.category,
-        type: o.category,
-        description: o.description || "",
-        eligibility: o.eligibility || "Open to all students",
-        required_skills: Array.isArray(o.required_skills)
-          ? o.required_skills
-          : typeof o.required_skills === "string"
-            ? JSON.parse(o.required_skills)
-            : [],
-        requiredSkills: Array.isArray(o.required_skills)
-          ? o.required_skills
-          : typeof o.required_skills === "string"
-            ? JSON.parse(o.required_skills)
-            : [],
-        location: o.location || "Remote",
-        is_remote: o.is_remote ?? false,
-        stipend_salary: o.stipend_salary || "",
-        stipendOrPrize: o.stipend_salary || "",
-        deadline: o.deadline || "",
-        apply_url: o.apply_url || "",
-        applyUrl: o.apply_url || "",
-        is_featured: o.is_featured ?? false,
-        bookmarked: false,
-        created_at: normalizeTimestamp(o.created_at),
-      }));
+      const parseSkills = (raw: any): string[] => {
+        if (Array.isArray(raw)) return raw;
+        if (typeof raw === "string") {
+          try {
+            const parsed = JSON.parse(raw);
+            if (Array.isArray(parsed)) return parsed;
+          } catch {
+            return raw.split(",").map((s) => s.trim()).filter(Boolean);
+          }
+        }
+        return [];
+      };
+
+      this.opportunities = data.map((o: any) => {
+        const skills = parseSkills(o.required_skills ?? o.requiredSkills);
+        const org = o.organization || o.company || "Partner";
+        const cat = o.category || o.type || "internship";
+        const stipend = o.stipend_salary || o.stipend || "";
+        const url = o.apply_url || o.apply_link || "";
+        return {
+          id: o.id,
+          title: o.title,
+          organization: org,
+          company: org,
+          category: cat,
+          type: cat,
+          description: o.description || "",
+          eligibility: o.eligibility || "Open to all students",
+          required_skills: skills,
+          requiredSkills: skills,
+          location: o.location || "Remote",
+          is_remote: o.is_remote ?? /remote/i.test(String(o.location || "")),
+          stipend_salary: stipend,
+          stipendOrPrize: stipend,
+          deadline: o.deadline || "",
+          apply_url: url,
+          apply_link: url,
+          applyUrl: url,
+          is_featured: o.is_featured ?? false,
+          is_active: o.is_active !== false,
+          approval_status: o.approval_status,
+          source: o.source,
+          external_id: o.external_id,
+          canonical_url: o.canonical_url,
+          bookmarked: false,
+          created_at: normalizeTimestamp(o.created_at),
+        };
+      });
 
       this.saveToStorage("opportunities", this.opportunities);
       this.notifySubscribers();
@@ -3004,12 +3035,192 @@ class DataService {
     });
   }
 
+  private discussionsCacheAt = 0;
+  private discussionsLastDoc: any = null;
+  private hasMoreDiscussionsFlag = true;
+  private discussionRepliesFetchedPosts = new Map<string, number>();
+  private firestoreQuotaCooldownUntil = 0;
+
+  private isQuotaExhaustedError(err: any): boolean {
+    const code = String(err?.code || "").toLowerCase();
+    const msg = String(err?.message || err || "").toLowerCase();
+    return code.includes("resource-exhausted") || msg.includes("resource_exhausted") || msg.includes("quota exceeded");
+  }
+
+  public getHasMoreDiscussions(): boolean {
+    return this.hasMoreDiscussionsFlag;
+  }
+
+  public async fetchDiscussionsPage(
+    pageSize = 10,
+    loadMore = false,
+    forceRefresh = false,
+  ): Promise<{ discussions: DiscussionPost[]; hasMore: boolean; fromCache: boolean; quotaLimited?: boolean }> {
+    if (!isFirebaseConfigured) {
+      return { discussions: this.discussions, hasMore: false, fromCache: true };
+    }
+
+    if (Date.now() < this.firestoreQuotaCooldownUntil) {
+      return {
+        discussions: this.discussions,
+        hasMore: false,
+        fromCache: true,
+        quotaLimited: true,
+      };
+    }
+
+    if (!loadMore && !forceRefresh && this.discussions.length > 0 && Date.now() - this.discussionsCacheAt < 60_000) {
+      return {
+        discussions: this.discussions,
+        hasMore: this.hasMoreDiscussionsFlag,
+        fromCache: true,
+      };
+    }
+
+    try {
+      const constraints: any[] = [orderBy("created_at", "desc")];
+      if (loadMore && this.discussionsLastDoc) {
+        constraints.push(startAfter(this.discussionsLastDoc));
+      }
+      constraints.push(limit(pageSize));
+
+      const q = query(collection(db, "discussion_posts"), ...constraints);
+      const snap = await getDocs(q);
+      const mapped = snap.docs.map((docSnap) => {
+        const d: any = { id: docSnap.id, ...docSnap.data() };
+        const likedBy = Array.isArray(d.liked_by)
+          ? d.liked_by
+          : Array.isArray(d.liked_by_user_ids)
+            ? d.liked_by_user_ids
+            : [];
+        return {
+          id: d.id,
+          author_id: d.author_id,
+          author_name: d.author_name || "SkillNova Student",
+          author_role: d.author_role || "student",
+          author_avatar: d.author_avatar,
+          author_batch: d.author_batch,
+          course_id: d.course_id,
+          sub_module_id: d.sub_module_id,
+          title: d.title,
+          content: d.content,
+          category: d.category || "general",
+          tags: Array.isArray(d.tags) ? d.tags : [],
+          likes_count: Number(d.likes_count) || likedBy.length,
+          liked_by_user_ids: likedBy,
+          replies_count: Number(d.replies_count) || 0,
+          attachment_url: d.attachment_url,
+          attachment_name: d.attachment_name,
+          link_url: d.link_url,
+          created_at: normalizeTimestamp(d.created_at),
+        } as DiscussionPost;
+      });
+
+      this.discussionsLastDoc = snap.docs[snap.docs.length - 1] || this.discussionsLastDoc;
+      this.hasMoreDiscussionsFlag = snap.docs.length === pageSize;
+
+      if (loadMore) {
+        const existingIds = new Set(this.discussions.map((p) => p.id));
+        const nextItems = mapped.filter((p) => !existingIds.has(p.id));
+        this.discussions = [...this.discussions, ...nextItems];
+      } else {
+        this.discussions = mapped;
+        this.discussionsCacheAt = Date.now();
+      }
+
+      this.saveToStorage("discussions", this.discussions);
+      this.notifySubscribers();
+      return {
+        discussions: this.discussions,
+        hasMore: this.hasMoreDiscussionsFlag,
+        fromCache: false,
+      };
+    } catch (err: any) {
+      if (this.isQuotaExhaustedError(err)) {
+        this.firestoreQuotaCooldownUntil = Date.now() + 60_000;
+        return {
+          discussions: this.discussions,
+          hasMore: false,
+          fromCache: true,
+          quotaLimited: true,
+        };
+      }
+      throw err;
+    }
+  }
+
+  public async fetchRepliesForPost(postId: string, force = false): Promise<DiscussionReply[]> {
+    if (!postId || !isFirebaseConfigured) {
+      return this.getDiscussionReplies(postId);
+    }
+    if (Date.now() < this.firestoreQuotaCooldownUntil) {
+      return this.getDiscussionReplies(postId);
+    }
+    const lastFetched = this.discussionRepliesFetchedPosts.get(postId) || 0;
+    if (!force && Date.now() - lastFetched < 60_000) {
+      return this.getDiscussionReplies(postId);
+    }
+
+    try {
+      const q = query(
+        collection(db, "discussion_replies"),
+        where("post_id", "==", postId),
+        limit(50),
+      );
+      const snap = await getDocs(q);
+      const fetched: DiscussionReply[] = snap.docs
+        .map((docSnap) => {
+          const r: any = { id: docSnap.id, ...docSnap.data() };
+          return {
+            id: r.id,
+            post_id: r.post_id,
+            author_id: r.author_id,
+            author_name: r.author_name || "SkillNova Student",
+            author_role: r.author_role || "student",
+            author_avatar: r.author_avatar,
+            content: r.content,
+            attachment_url: r.attachment_url,
+            attachment_name: r.attachment_name,
+            link_url: r.link_url,
+            created_at: normalizeTimestamp(r.created_at),
+          } as DiscussionReply;
+        })
+        .sort((a, b) => new Date(a.created_at).getTime() - new Date(b.created_at).getTime());
+
+      this.discussionReplies = [
+        ...this.discussionReplies.filter((r) => r.post_id !== postId),
+        ...fetched,
+      ];
+      this.discussions = this.discussions.map((p) =>
+        p.id === postId ? { ...p, replies_count: fetched.length } : p,
+      );
+      this.discussionRepliesFetchedPosts.set(postId, Date.now());
+      this.saveToStorage("discussionReplies", this.discussionReplies);
+      this.saveToStorage("discussions", this.discussions);
+      this.notifySubscribers();
+      return fetched;
+    } catch (err: any) {
+      if (this.isQuotaExhaustedError(err)) {
+        this.firestoreQuotaCooldownUntil = Date.now() + 60_000;
+        return this.getDiscussionReplies(postId);
+      }
+      throw err;
+    }
+  }
+
   public syncDiscussionsFromSupabase() {
-    if (!isFirebaseConfigured) return Promise.resolve();
+    if (!isFirebaseConfigured || Date.now() < this.firestoreQuotaCooldownUntil) return Promise.resolve();
+    if (this.discussions.length > 0 && Date.now() - this.discussionsCacheAt < 60_000) {
+      return Promise.resolve();
+    }
 
     return this.runWithSyncLock("discussions", async () => {
       try {
-        const data = await fetchCollection<any>("discussion_posts");
+        const data = await fetchCollection<any>(
+          "discussion_posts",
+          orderBy("created_at", "desc"),
+          limit(25),
+        );
         data.sort((a, b) =>
           String(b.created_at || "").localeCompare(String(a.created_at || "")),
         );
@@ -3063,11 +3274,15 @@ class DataService {
   }
 
   public syncDiscussionRepliesFromSupabase() {
-    if (!isFirebaseConfigured) return Promise.resolve();
+    if (!isFirebaseConfigured || Date.now() < this.firestoreQuotaCooldownUntil) return Promise.resolve();
 
     return this.runWithSyncLock("discussionReplies", async () => {
       try {
-        const data = await fetchCollection<any>("discussion_replies");
+        const data = await fetchCollection<any>(
+          "discussion_replies",
+          orderBy("created_at", "desc"),
+          limit(50),
+        );
         data.sort((a, b) =>
           String(a.created_at || "").localeCompare(String(b.created_at || "")),
         );
@@ -8393,8 +8608,7 @@ class DataService {
 
   public async deleteOpportunity(id: string): Promise<boolean> {
     if (isFirebaseConfigured) {
-      const targetId = this.isValidUuid(id) ? id : ensureUuid(id);
-      await deleteDocById("opportunities", targetId);
+      await deleteDocById("opportunities", id);
     }
 
     this.opportunities = this.opportunities.filter((o) => o.id !== id);
@@ -8417,7 +8631,6 @@ class DataService {
 
     if (isFirebaseConfigured) {
       try {
-        const targetId = this.isValidUuid(id) ? id : ensureUuid(id);
         const dbPayload: any = {};
         if (updates.title !== undefined) dbPayload.title = updates.title;
         if (updates.organization !== undefined || updates.company !== undefined) {
@@ -8430,16 +8643,24 @@ class DataService {
         if (updates.location !== undefined) dbPayload.location = updates.location;
         if (updates.stipend !== undefined || updates.stipendOrPrize !== undefined) {
           dbPayload.stipend = updates.stipend || updates.stipendOrPrize;
+          dbPayload.stipend_salary = dbPayload.stipend;
         }
         if (updates.deadline !== undefined) dbPayload.deadline = updates.deadline;
         if (updates.apply_url !== undefined || updates.applyUrl !== undefined) {
           dbPayload.apply_url = updates.apply_url || updates.applyUrl;
+          dbPayload.apply_link = dbPayload.apply_url;
         }
         if (updates.required_skills !== undefined || updates.requiredSkills !== undefined) {
           dbPayload.required_skills = updates.required_skills || updates.requiredSkills;
         }
+        if ((updates as any).is_active !== undefined) {
+          dbPayload.is_active = (updates as any).is_active;
+          if ((updates as any).is_active === true) {
+            dbPayload.approval_status = "approved";
+          }
+        }
 
-        await updateDocById("opportunities", targetId, dbPayload);
+        await updateDocById("opportunities", id, dbPayload);
       } catch (e) {
         console.warn("updateOpportunity firebase error:", e);
       }
@@ -8473,8 +8694,7 @@ class DataService {
 
   public async deleteDiscussionPost(id: string): Promise<boolean> {
     if (isFirebaseConfigured) {
-      const targetId = this.isValidUuid(id) ? id : ensureUuid(id);
-      await deleteDocById("discussion_posts", targetId);
+      await deleteDocById("discussion_posts", id);
     }
 
     this.discussions = this.discussions.filter((d) => d.id !== id);
@@ -8489,28 +8709,36 @@ class DataService {
     return true;
   }
 
+  private replyDeleteInFlight = new Set<string>();
+
   public async deleteDiscussionReply(id: string): Promise<boolean> {
-    const targetReply = this.discussionReplies.find((r) => r.id === id);
+    if (!id || this.replyDeleteInFlight.has(id)) return false;
+    this.replyDeleteInFlight.add(id);
 
-    if (isFirebaseConfigured) {
-      const targetId = this.isValidUuid(id) ? id : ensureUuid(id);
-      await deleteDocById("discussion_replies", targetId);
+    try {
+      const targetReply = this.discussionReplies.find((r) => r.id === id);
+
+      if (isFirebaseConfigured) {
+        await deleteDocById("discussion_replies", id);
+      }
+
+      this.discussionReplies = this.discussionReplies.filter((r) => r.id !== id);
+
+      if (targetReply?.post_id) {
+        const actualCount = this.discussionReplies.filter((r) => r.post_id === targetReply.post_id).length;
+        this.discussions = this.discussions.map((d) =>
+          d.id === targetReply.post_id ? { ...d, replies_count: actualCount } : d,
+        );
+        this.saveToStorage("discussions", this.discussions);
+      }
+
+      this.saveToStorage("discussionReplies", this.discussionReplies);
+      this.notifySubscribers();
+
+      return true;
+    } finally {
+      this.replyDeleteInFlight.delete(id);
     }
-
-    this.discussionReplies = this.discussionReplies.filter((r) => r.id !== id);
-
-    if (targetReply?.post_id) {
-      const actualCount = this.discussionReplies.filter((r) => r.post_id === targetReply.post_id).length;
-      this.discussions = this.discussions.map((d) =>
-        d.id === targetReply.post_id ? { ...d, replies_count: actualCount } : d,
-      );
-      this.saveToStorage("discussions", this.discussions);
-    }
-
-    this.saveToStorage("discussionReplies", this.discussionReplies);
-    this.notifySubscribers();
-
-    return true;
   }
 
   public toggleBookmarkOpportunity(id: string) {
@@ -9548,14 +9776,23 @@ class DataService {
 
       replies_count: 0,
 
+      attachment_url: post.attachment_url,
+
+      attachment_name: post.attachment_name,
+
+      link_url: post.link_url,
+
       created_at: new Date().toISOString(),
     };
 
     if (isFirebaseConfigured) {
+      const authUid = auth.currentUser?.uid;
+      if (!authUid) {
+        throw new Error("Please sign in again before posting a discussion.");
+      }
       const postId = crypto.randomUUID();
-      const uid = this.currentUser?.id || authorId;
       await insertDocWithId("discussion_posts", postId, {
-        author_id: uid,
+        author_id: authUid,
         author_name: newPost.author_name,
         author_role: newPost.author_role,
         author_avatar: newPost.author_avatar || null,
@@ -9566,9 +9803,14 @@ class DataService {
         likes_count: 0,
         liked_by: [],
         replies_count: 0,
+        attachment_url: newPost.attachment_url || null,
+        attachment_name: newPost.attachment_name || null,
+        link_url: newPost.link_url || null,
         created_at: newPost.created_at,
       });
       newPost.id = postId;
+      newPost.author_id = authUid;
+      this.discussionsCacheAt = Date.now();
     }
 
     this.discussions.unshift(newPost);
@@ -9666,24 +9908,37 @@ class DataService {
       author_role: reply.author_role || meta.role,
       author_avatar: reply.author_avatar || meta.avatar,
       content: cleanContent,
+      attachment_url: reply.attachment_url,
+      attachment_name: reply.attachment_name,
+      link_url: reply.link_url,
       created_at: new Date().toISOString(),
     };
 
     try {
-      if (isFirebaseConfigured && postUid) {
+      if (isFirebaseConfigured) {
+        const authUid = auth.currentUser?.uid;
+        if (!authUid) {
+          throw new Error("Please sign in again before replying to a discussion.");
+        }
         const repId = crypto.randomUUID();
-        const uid = this.currentUser?.id || rawAuthorId || authorId;
-        const targetPostId = this.isValidUuid(reply.post_id) ? reply.post_id! : postUid;
+        const targetPostId = reply.post_id || postUid || "";
         await insertDocWithId("discussion_replies", repId, {
           post_id: targetPostId,
-          author_id: uid,
+          author_id: authUid,
           author_name: newReply.author_name,
           author_role: newReply.author_role,
           author_avatar: newReply.author_avatar || null,
           content: newReply.content,
+          attachment_url: newReply.attachment_url || null,
+          attachment_name: newReply.attachment_name || null,
+          link_url: newReply.link_url || null,
           created_at: newReply.created_at,
         });
         newReply.id = repId;
+        newReply.author_id = authUid;
+        if (targetPostId) {
+          this.discussionRepliesFetchedPosts.set(targetPostId, Date.now());
+        }
       }
 
       if (!this.discussionReplies.some((r) => r.id === newReply.id)) {
@@ -10354,6 +10609,10 @@ class DataService {
           live_meeting_is_active: this.homepageSettings.live_meeting_is_active ?? false,
           live_meeting_is_daily_recurring: this.homepageSettings.live_meeting_is_daily_recurring ?? true,
           live_meeting_updated_at: new Date().toISOString(),
+          payment_qr_code_url: this.homepageSettings.payment_qr_code_url || "",
+          payment_amount: this.homepageSettings.payment_amount || "",
+          payment_upi_id: this.homepageSettings.payment_upi_id || "",
+          payment_instructions: this.homepageSettings.payment_instructions || "",
           updated_at: new Date().toISOString(),
         });
       } catch (err) {
@@ -10578,27 +10837,81 @@ class DataService {
     );
   }
 
+  public async checkUsernameAvailability(
+    username: string,
+  ): Promise<{ available: boolean; username: string; reason?: string }> {
+    const clean = username.trim().toLowerCase().replace(/\s+/g, "");
+    if (!clean) return { available: false, username: clean, reason: "Username is required." };
+    if (isFirebaseConfigured) {
+      return await callCloudFunction<any, { available: boolean; username: string; reason?: string }>(
+        "checkUsernameAvailability",
+        { username: clean },
+      );
+    }
+    const exists = this.users.some((u) => (u.username || "").toLowerCase() === clean);
+    return { available: !exists, username: clean };
+  }
+
   public async createStudentAccessRequest(
-    req: Partial<StudentAccessRequest>,
+    req: Partial<StudentAccessRequest> & { password?: string },
   ): Promise<StudentAccessRequest> {
+    const cleanUsername = (req.username || "").trim().toLowerCase().replace(/\s+/g, "");
+    const derivedEmail = (req.email || (cleanUsername ? `${cleanUsername}@student.skillnova.edu` : "")).trim().toLowerCase();
+
+    if (isFirebaseConfigured && req.password) {
+      const res = await callCloudFunction<any, { success: boolean; request: StudentAccessRequest }>(
+        "submitStudentAccessRequest",
+        {
+          full_name: req.full_name,
+          phone: req.phone,
+          username: cleanUsername,
+          password: req.password,
+          payment_upi_id: req.payment_upi_id,
+          payment_reference: req.payment_reference,
+          target_course: req.target_course,
+          target_course_id: req.target_course_id,
+          payment_screenshot_path: req.payment_screenshot_path,
+          payment_screenshot_bucket: req.payment_screenshot_bucket,
+        },
+      );
+      if (res?.request) {
+        this.studentAccessRequests.unshift(res.request);
+        this.saveToStorage("studentAccessRequests", this.studentAccessRequests);
+        this.notifySubscribers();
+        return res.request;
+      }
+    }
+
     const newReq: StudentAccessRequest = {
       id: `req-${Date.now()}`,
 
       full_name: req.full_name || "Prospective Student",
 
-      email: (req.email || "").trim().toLowerCase(),
+      email: derivedEmail,
+
+      username: cleanUsername || undefined,
 
       phone: req.phone || "",
 
-      college: req.college || "Engineering College",
+      college: req.college || "",
 
-      branch: req.branch || "Computer Science",
+      branch: req.branch || "",
 
-      year_of_study: req.year_of_study || "3rd Year",
+      year_of_study: req.year_of_study || "",
 
-      target_course: req.target_course || "Full Stack Web Engineering",
+      target_course: req.target_course || "Python",
+
+      target_course_id: req.target_course_id,
+
+      payment_upi_id: req.payment_upi_id || "",
 
       payment_reference: req.payment_reference || "UPI-PENDING",
+
+      payment_screenshot_path: req.payment_screenshot_path,
+
+      payment_screenshot_bucket: req.payment_screenshot_bucket,
+
+      payment_screenshot_url: req.payment_screenshot_url,
 
       status: "pending",
 
@@ -10617,12 +10930,17 @@ class DataService {
         await insertDocWithId("student_access_requests", reqId, {
           full_name: newReq.full_name,
           email: newReq.email,
+          username: newReq.username || "",
           phone: newReq.phone,
           college: newReq.college,
           branch: newReq.branch,
           year_of_study: newReq.year_of_study,
           target_course: newReq.target_course,
+          target_course_id: newReq.target_course_id || "",
+          payment_upi_id: newReq.payment_upi_id || "",
           payment_reference: newReq.payment_reference,
+          payment_screenshot_path: newReq.payment_screenshot_path || "",
+          payment_screenshot_bucket: newReq.payment_screenshot_bucket || "",
           status: "pending",
           admin_note: newReq.admin_note,
           created_at: newReq.created_at,
@@ -10645,6 +10963,21 @@ class DataService {
 
     note?: string,
   ): Promise<boolean> {
+    if (isFirebaseConfigured) {
+      await callCloudFunction("approveStudentAccessRequest", {
+        request_id: id,
+        assigned_batch: batch,
+        assigned_course_id: courseId,
+        admin_note: note || "Approved by Administrator. Student account activated.",
+      });
+      await Promise.all([
+        this.syncAccessRequestsFromSupabase(),
+        this.syncUsersFromSupabase(),
+      ]);
+      this.notifySubscribers();
+      return true;
+    }
+
     const req = this.studentAccessRequests.find((r) => r.id === id);
 
     if (!req) return false;
@@ -10738,6 +11071,16 @@ class DataService {
     id: string,
     reason?: string,
   ): Promise<boolean> {
+    if (isFirebaseConfigured) {
+      await callCloudFunction("rejectStudentAccessRequest", {
+        request_id: id,
+        reason: reason || "Verification failed or payment reference unverified.",
+      });
+      await this.syncAccessRequestsFromSupabase();
+      this.notifySubscribers();
+      return true;
+    }
+
     const req = this.studentAccessRequests.find((r) => r.id === id);
 
     if (!req) return false;
@@ -12686,6 +13029,9 @@ class DataService {
 
   public async setThemePreference(theme: "light" | "dark"): Promise<void> {
     this.currentTheme = theme;
+    try {
+      localStorage.setItem("skillnova_theme", theme);
+    } catch {}
 
     if (this.currentUser) {
       this.currentUser.theme_preference = theme;

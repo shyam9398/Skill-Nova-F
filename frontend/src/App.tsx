@@ -12,7 +12,8 @@ import { StudentLayout } from './layouts/StudentLayout';
 import { LandingPage } from './pages/LandingPage';
 import { StudentLoginPage } from './pages/auth/StudentLoginPage';
 import { AdminLoginPage } from './pages/auth/AdminLoginPage';
-
+import PrivacyPolicyPage from './pages/PrivacyPolicyPage';
+import TermsAndConditionsPage from './pages/TermsAndConditionsPage';
 // Shared Pages
 import { PathfindersPage } from './pages/PathfindersPage';
 
@@ -57,7 +58,8 @@ export function App() {
             <Route path="/" element={<LandingPage />} />
             <Route path="/student/login" element={<StudentLoginPage />} />
             <Route path="/admin/login" element={<AdminLoginPage />} />
-
+            <Route path="/terms-and-conditions" element={<TermsAndConditionsPage />} />
+            <Route path="/privacy-policy" element={<PrivacyPolicyPage />} />
             {/* Admin Portal Routes (Guarded by ProtectedRoute) */}
             <Route
               path="/admin"
@@ -116,12 +118,12 @@ export function App() {
               <Route path="resources" element={<StudentResourcesFeedPage />} />
             </Route>
 
-          {/* Fallback */}
-          <Route path="*" element={<Navigate to="/" replace />} />
-        </Routes>
-      </BrowserRouter>
-    </ThemeProvider>
-  </AuthProvider>
+            {/* Fallback */}
+            <Route path="*" element={<Navigate to="/" replace />} />
+          </Routes>
+        </BrowserRouter>
+      </ThemeProvider>
+    </AuthProvider>
   );
 }
 

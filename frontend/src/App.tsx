@@ -14,6 +14,7 @@ import { StudentLoginPage } from './pages/auth/StudentLoginPage';
 import { AdminLoginPage } from './pages/auth/AdminLoginPage';
 import PrivacyPolicyPage from './pages/PrivacyPolicyPage';
 import TermsAndConditionsPage from './pages/TermsAndConditionsPage';
+import RefundPolicyPage from './pages/RefundPolicyPage';
 // Shared Pages
 import { PathfindersPage } from './pages/PathfindersPage';
 
@@ -60,6 +61,7 @@ export function App() {
             <Route path="/admin/login" element={<AdminLoginPage />} />
             <Route path="/terms-and-conditions" element={<TermsAndConditionsPage />} />
             <Route path="/privacy-policy" element={<PrivacyPolicyPage />} />
+            <Route path="/refund-policy" element={<RefundPolicyPage />} />
             {/* Admin Portal Routes (Guarded by ProtectedRoute) */}
             <Route
               path="/admin"

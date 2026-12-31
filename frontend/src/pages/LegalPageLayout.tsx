@@ -4,6 +4,7 @@ import {
     ArrowLeft,
     ShieldCheck,
     FileText,
+    RotateCcw,
     Sparkles,
     Mail,
 } from 'lucide-react';
@@ -12,7 +13,7 @@ import { useTheme } from '../context/ThemeContext';
 interface LegalPageLayoutProps {
     title: string;
     description: string;
-    icon: 'privacy' | 'terms';
+    icon: 'privacy' | 'terms' | 'refund';
     children: React.ReactNode;
 }
 
@@ -67,6 +68,8 @@ export const LegalPageLayout: React.FC<LegalPageLayoutProps> = ({
                 <div className="legal-eyebrow inline-flex items-center gap-2 mb-4">
                     {icon === 'privacy' ? (
                         <ShieldCheck size={20} />
+                    ) : icon === 'refund' ? (
+                        <RotateCcw size={20} />
                     ) : (
                         <FileText size={20} />
                     )}

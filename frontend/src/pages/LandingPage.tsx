@@ -625,6 +625,14 @@ export const LandingPage: React.FC = () => {
                     Terms & Conditions
                   </Link>
                 </li>
+                <li>
+                  <Link
+                    to="/refund-policy"
+                    className="hover:text-white transition"
+                  >
+                    Refund Policy
+                  </Link>
+                </li>
               </ul>
             </div>
           </div>
